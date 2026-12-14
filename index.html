@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IMB • OPS — Sistema de Conferência</title>
+  <title>Sistema Conferência — Controle Portuário</title>
 
   <!-- Firebase SDK (Compat v10 - projeto carga-geral) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -18,27 +18,21 @@
       --border: #cbd5e1;
       --border-light: #e2e8f0;
       --text: #0f172a;
-      --text-muted: #64748b;
-      --dark: #0f172a;
-      --dark-hover: #1e293b;
+      --text-muted: #475569;
+      --primary: #0f294a;
+      --primary-hover: #1e3a8a;
       --accent: #0284c7;
       --accent-hover: #0369a1;
-      --accent-soft: #f0f9ff;
-      --accent-border: #bae6fd;
-      --success: #16a34a;
-      --success-hover: #15803d;
-      --success-soft: #f0fdf4;
-      --success-border: #bbf7d0;
+      --accent-light: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
       --warning: #b45309;
-      --warning-soft: #fefce8;
-      --warning-border: #fde047;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
-      --radius: 14px;
-      --radius-sm: 9px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,7 +43,6 @@
       color: var(--text);
       line-height: 1.45;
       font-size: 14px;
-      -webkit-font-smoothing: antialiased;
     }
 
     /* ================= LOGIN ================= */
@@ -59,199 +52,97 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     }
     .login-card {
       background: var(--surface);
       width: 100%;
       max-width: 400px;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      padding: 32px;
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
-    .login-brand {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
+    .login-brand { text-align: center; margin-bottom: 24px; }
+    .login-brand .badge-port {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
       font-size: 11px;
-      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       padding: 4px 10px;
-      border-radius: 7px;
-      margin-bottom: 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
-    .login-brand h1 {
-      font-size: 20px;
-      color: var(--dark);
-      font-weight: 800;
-    }
-    .login-brand p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .login-brand h1 { font-size: 22px; color: var(--primary); font-weight: 800; }
+    .login-brand p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
-    /* ================= TOPBAR (ESTILO DESCARGA-BAGS) ================= */
-    .topbar {
-      background: var(--dark);
+    /* ================= NAVBAR ================= */
+    .navbar {
+      background: var(--primary);
       color: #fff;
-      padding: 10px 18px;
+      padding: 0 20px;
+      min-height: 58px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      z-index: 40;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .imb-badge {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      padding: 6px 10px;
+    .nav-left { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
+    .nav-title { font-weight: 800; font-size: 16px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 8px 12px;
       border-radius: 7px;
-      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .topbar-titles h1 {
-      font-size: 15px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.2;
-    }
-    .topbar-titles p {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .user-info {
-      text-align: right;
-      line-height: 1.2;
-    }
-    .user-info .u-email {
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-      max-width: 210px;
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .nav-right { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 6px 0; }
+    .user-pill {
+      background: rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      max-width: 190px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      display: block;
     }
-    .user-info .u-role {
-      font-size: 10px;
-      font-weight: 700;
-      color: #38bdf8;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    .btn-sair {
-      background: rgba(255,255,255,0.1);
-      color: #f1f5f9;
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sair:hover { background: rgba(255,255,255,0.18); }
-
-    /* ================= STEPPER NAV (ESTILO DESCARGA-BAGS) ================= */
-    .stepper-wrap {
-      max-width: 1320px;
-      margin: 14px auto 0 auto;
-      padding: 0 16px;
-    }
-    .stepper-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-    }
-    .step-tab {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: 11px;
-      padding: 10px 14px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s;
-      box-shadow: var(--shadow);
-    }
-    .step-tab:hover { border-color: #94a3b8; }
-    .step-tab .step-num {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .step-tab .step-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-      margin-top: 2px;
-    }
-    .step-tab.active {
-      background: var(--dark);
-      border-color: var(--dark);
-    }
-    .step-tab.active .step-num { color: #94a3b8; }
-    .step-tab.active .step-label { color: #ffffff; }
 
     /* ================= CONTAINER & LAYOUT ================= */
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .section-head {
+    .container { max-width: 1340px; margin: 0 auto; padding: 20px; }
+    .page-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .section-head h2 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--dark);
-    }
-    .subtitle {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .page-header h2 { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); }
 
-    /* ================= CARDS & SUBCARDS ================= */
+    /* ================= CARDS & KPI ================= */
     .card {
       background: var(--surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 18px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .card-header {
       display: flex;
@@ -263,127 +154,57 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border-light);
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .subcard {
-      background: var(--surface-2);
-      border: 1px solid var(--border-light);
-      border-radius: 11px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .subcard-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* ================= KPI BOXES (ESTILO DESCARGA-BAGS) ================= */
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .kpi-box {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
     }
-    .kpi-box.blue { background: var(--accent-soft); border-color: var(--accent-border); }
-    .kpi-box.green { background: var(--success-soft); border-color: var(--success-border); }
-    .kpi-box.amber { background: var(--warning-soft); border-color: var(--warning-border); }
+    .kpi-box.green { border-left-color: var(--success); }
+    .kpi-box.amber { border-left-color: var(--warning); }
     .kpi-label {
       font-size: 11px;
+      text-transform: uppercase;
       font-weight: 700;
       color: var(--text-muted);
+      letter-spacing: 0.04em;
     }
-    .kpi-box.blue .kpi-label { color: #0369a1; }
-    .kpi-box.green .kpi-label { color: #15803d; }
-    .kpi-box.amber .kpi-label { color: #b45309; }
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--dark);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-box.blue .kpi-value { color: #0369a1; }
-    .kpi-box.green .kpi-value { color: #15803d; }
-    .kpi-box.amber .kpi-value { color: #b45309; }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* ================= PROGRESS BAR ================= */
-    .prog-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .prog-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     /* ================= FORMS & BUTTONS ================= */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
     }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 10px;
-    }
-    label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
     input, select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 7px;
       font-size: 13px;
       color: var(--text);
       background: #fff;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
-    input:disabled {
-      background: #f1f5f9;
-      color: #64748b;
-    }
+    input:disabled { background: #f1f5f9; color: #64748b; }
 
     /* ================= CREATABLE COMBO ================= */
     .combo-wrap { position: relative; width: 100%; }
@@ -391,7 +212,7 @@
     .combo-input { padding-right: 30px !important; }
     .combo-arrow {
       position: absolute;
-      right: 10px;
+      right: 9px;
       color: #64748b;
       font-size: 11px;
       pointer-events: none;
@@ -399,14 +220,14 @@
     }
     .combo-menu {
       position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 3px);
       left: 0;
       right: 0;
       background: #fff;
       border: 1px solid #94a3b8;
-      border-radius: 10px;
-      box-shadow: var(--shadow-md);
-      max-height: 220px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      max-height: 210px;
       overflow-y: auto;
       z-index: 160;
       display: none;
@@ -423,116 +244,147 @@
       border-bottom: 1px solid #f1f5f9;
     }
     .combo-item:last-child { border-bottom: none; }
-    .combo-item:hover, .combo-item.active { background: var(--accent-soft); color: var(--dark); }
+    .combo-item:hover, .combo-item.active { background: #eff6ff; color: var(--primary); }
     .combo-item.combo-create {
-      background: var(--success-soft);
-      color: var(--success-hover);
+      background: #f0fdf4;
+      color: var(--success);
       font-weight: 700;
-      border-top: 1px solid var(--success-border);
+      border-top: 1px solid #bbf7d0;
     }
     .combo-item.combo-create:hover, .combo-item.combo-create.active { background: #dcfce7; }
-    .combo-item.combo-reactivate {
-      background: var(--warning-soft);
-      color: var(--warning);
-      font-weight: 700;
+    .combo-item.combo-reactivate { background: #fefce8; color: var(--warning); font-weight: 700; }
+    .combo-empty { padding: 9px 11px; font-size: 12px; color: #64748b; font-style: italic; }
+    .combo-tag-hint { font-size: 10px; background: #e2e8f0; color: #475569; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+
+    /* ================= WIZARD / ETAPAS DO MODAL OPERAÇÃO ================= */
+    .wizard-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
     }
-    .combo-empty {
-      padding: 9px 11px;
+    .wizard-pill {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
       font-size: 12px;
-      color: #64748b;
-      font-style: italic;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
     }
-    .combo-tag-hint {
-      font-size: 10px;
-      background: #e2e8f0;
-      color: #475569;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 600;
+    .wizard-pill.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+    .wizard-pill.done {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+    }
+    .porao-plano-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .porao-plano-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .porao-plano-title {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--primary);
+    }
+    .plano-resumo-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    /* ================= BUTTONS ================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       padding: 9px 14px;
-      border-radius: var(--radius-sm);
+      border-radius: 7px;
       border: 1px solid transparent;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
       white-space: nowrap;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-dark { background: var(--dark); color: #fff; }
-    .btn-dark:hover:not(:disabled) { background: var(--dark-hover); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: var(--success-hover); }
-    .btn-warning { background: #eab308; color: #0f172a; }
-    .btn-warning:hover:not(:disabled) { background: #ca8a04; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
-    .btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
-    .btn-soft-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
     .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* ================= BADGES ================= */
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
     }
-    .badge-green { background: #dcfce7; color: #15803d; }
-    .badge-amber { background: #fef3c7; color: #b45309; }
-    .badge-blue { background: #e0f2fe; color: #0369a1; }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-blue { background: var(--accent-light); color: var(--accent); }
     .badge-gray { background: #e2e8f0; color: #475569; }
-    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
 
-    /* ================= SUB-TABS ================= */
-    .sub-tabs {
+    /* ================= TABS & TABLES ================= */
+    .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border-light);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
     }
-    .sub-tab-btn {
+    .tab-btn {
       background: var(--surface);
       border: 1px solid var(--border-light);
       color: var(--text-muted);
       padding: 8px 14px;
-      border-radius: 9px;
+      border-radius: 7px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .sub-tab-btn.active {
-      background: var(--dark);
-      color: #fff;
-      border-color: var(--dark);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* ================= TABLES ================= */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      background: #fff;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       background: #f8fafc;
       color: var(--text-muted);
@@ -542,24 +394,44 @@
       letter-spacing: 0.03em;
       padding: 10px;
       text-align: left;
-      border-bottom: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    td {
-      padding: 9px 10px;
-      border-bottom: 1px solid #f1f5f9;
-      white-space: nowrap;
-    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
     tr:hover td { background: #f8fafc; }
     tr.row-conferida td { background: #f8fafc; color: #94a3b8; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* ================= OPERACOES GRID ================= */
-    .op-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-      gap: 14px;
+    /* ================= STICKY DEFAULTS BAR ================= */
+    .defaults-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
     }
+    .defaults-bar-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .defaults-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    /* ================= OPERACOES GRID ================= */
+    .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 16px; }
     .op-card {
       background: var(--surface);
       border: 1px solid var(--border-light);
@@ -570,35 +442,35 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .op-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .op-ship {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--dark);
-    }
+    .op-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .op-ship { font-size: 17px; font-weight: 800; color: var(--primary); }
     .op-meta {
       font-size: 12px;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       gap: 6px 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       padding: 8px 10px;
       background: var(--surface-2);
-      border: 1px solid var(--border-light);
-      border-radius: 9px;
+      border-radius: 7px;
     }
-    .periodo-list {
-      border-top: 1px solid var(--border-light);
-      padding-top: 10px;
-      margin-top: 4px;
+    .plano-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
     }
+    .plano-chip {
+      font-size: 11px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .periodo-list { border-top: 1px solid var(--border-light); padding-top: 10px; margin-top: 6px; }
     .periodo-item {
       display: flex;
       align-items: center;
@@ -606,20 +478,18 @@
       gap: 8px;
       padding: 8px 10px;
       border: 1px solid var(--border-light);
-      border-radius: 9px;
+      border-radius: 7px;
       margin-bottom: 6px;
       background: #fff;
     }
-    .periodo-item.periodo-corrente {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
+    .periodo-item.periodo-corrente { border-color: #93c5fd; background: #f8fbff; }
+    .periodo-item:hover { border-color: var(--accent); }
 
     /* ================= MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -630,12 +500,12 @@
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 580px;
+      max-width: 640px;
       max-height: 92vh;
       overflow-y: auto;
-      border-radius: 14px;
-      box-shadow: 0 24px 50px rgba(0,0,0,0.25);
-      padding: 20px 20px 26px 20px;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+      padding: 20px 20px 28px 20px;
     }
     .modal-header {
       display: flex;
@@ -645,26 +515,22 @@
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border-light);
     }
-    .modal-header h3 { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .modal-header h3 { font-size: 16px; font-weight: 800; color: var(--primary); }
     .modal-footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-top: 18px;
       padding-top: 12px;
       border-top: 1px solid var(--border-light);
     }
 
-    /* ================= ALERTS & TOAST ================= */
-    .alert {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .alert-info { background: var(--accent-soft); color: #075985; border: 1px solid var(--accent-border); }
-    .alert-warn { background: var(--warning-soft); color: #92400e; border: 1px solid var(--warning-border); }
-    .alert-err { background: var(--danger-soft); color: #991b1b; border: 1px solid var(--danger-border); }
+    /* ================= TOAST & ALERTS ================= */
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     #toastContainer {
       position: fixed;
@@ -676,17 +542,17 @@
       gap: 8px;
     }
     .toast {
-      background: var(--dark);
+      background: #0f172a;
       color: #fff;
       padding: 11px 16px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
       box-shadow: var(--shadow-md);
       animation: fadeIn 0.2s ease;
     }
-    .toast.success { background: var(--success-hover); }
-    .toast.error { background: var(--danger); }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
 
     .hidden { display: none !important; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -694,16 +560,11 @@
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    @media (max-width: 640px) {
-      .op-grid { grid-template-columns: 1fr; }
-      .stepper-bar { grid-template-columns: repeat(2, 1fr); }
-    }
-
     @media print {
-      .topbar, .stepper-wrap, .no-print, .sub-tabs, .btn { display: none !important; }
+      .navbar, .no-print, .tabs, .defaults-bar, .btn { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; padding: 0; }
-      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
     }
   </style>
 </head>
@@ -713,9 +574,9 @@
 <div id="loginView" class="login-wrapper">
   <div class="login-card">
     <div class="login-brand">
-      <div class="brand-pill">IMB • OPS</div>
-      <h1>Sistema de Conferência</h1>
-      <p>Porto de Imbituba — Pesagens &amp; Turnos</p>
+      <span class="badge-port">Porto de Imbituba</span>
+      <h1>Sistema Conferência</h1>
+      <p>Controle Operacional de Pesagens &amp; Turnos</p>
     </div>
     <div id="loginError" class="alert alert-err hidden"></div>
     <form id="loginForm">
@@ -727,7 +588,7 @@
         <label for="loginPass">Senha</label>
         <input type="password" id="loginPass" required placeholder="••••••••" autocomplete="current-password" />
       </div>
-      <button type="submit" id="btnLoginSubmit" class="btn btn-dark" style="width:100%; margin-top:8px;">
+      <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="width:100%; margin-top:8px;">
         Entrar no Sistema
       </button>
     </form>
@@ -736,65 +597,41 @@
 
 <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
 <div id="appView" class="hidden">
-  <!-- TOPBAR ESCURA ESTILO DESCARGA-BAGS -->
-  <header class="topbar no-print">
-    <div class="topbar-left">
-      <div class="imb-badge">IMB • OPS</div>
-      <div class="topbar-titles">
-        <h1>Sistema de Conferência — Pesagens</h1>
-        <p id="topbarClock">Porto de Imbituba</p>
+  <nav class="navbar no-print">
+    <div class="nav-left">
+      <div class="nav-title">🚢 SISTEMA CONFERÊNCIA</div>
+      <div class="nav-links">
+        <button class="nav-btn active" id="navOperacoes" onclick="navegar('operacoes')">Operações &amp; Turnos</button>
+        <button class="nav-btn hidden" id="navConferencia" onclick="navegar('conferencia')">Conferência Ativa</button>
+        <button class="nav-btn" id="navCadastros" onclick="navegar('cadastros')">Cadastros</button>
       </div>
     </div>
-    <div class="topbar-right">
-      <div class="user-info">
-        <span class="u-email" id="userEmailLabel">—</span>
-        <span class="u-role">CONFERENTE</span>
-      </div>
-      <button class="btn-sair" onclick="fazerLogout()">Sair</button>
+    <div class="nav-right">
+      <button class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="abrirModalPoseidonCfg()">
+        ⚙️ Worker Poseidon
+      </button>
+      <span class="user-pill" id="userEmailLabel">—</span>
+      <button class="btn btn-sm btn-danger" onclick="fazerLogout()">Sair</button>
     </div>
-  </header>
-
-  <!-- NAVEGAÇÃO EM ABAS NUMERADAS ESTILO DESCARGA-BAGS -->
-  <div class="stepper-wrap no-print">
-    <div class="stepper-bar">
-      <button class="step-tab active" id="navOperacoes" onclick="navegar('operacoes')">
-        <span class="step-num">1. OPERAÇÕES</span>
-        <span class="step-label">Navios &amp; Turnos</span>
-      </button>
-      <button class="step-tab hidden" id="navConferencia" onclick="navegar('conferencia')">
-        <span class="step-num">2. CONFERÊNCIA</span>
-        <span class="step-label" id="navConfSub">Turno Ativo</span>
-      </button>
-      <button class="step-tab" id="navRelatorioNavio" onclick="navegar('relatorioNavio')">
-        <span class="step-num">3. NAVIO</span>
-        <span class="step-label">Relatório Geral</span>
-      </button>
-      <button class="step-tab" id="navCadastros" onclick="navegar('cadastros')">
-        <span class="step-num">4. ADMIN</span>
-        <span class="step-label">Cadastros</span>
-      </button>
-    </div>
-  </div>
+  </nav>
 
   <div class="container">
 
     <!-- ==================== VIEW 1: OPERAÇÕES & PERÍODOS ==================== -->
     <section id="secOperacoes">
-      <div class="card">
-        <div class="section-head" style="margin-bottom:0;">
-          <div>
-            <h2>Operações Portuárias</h2>
-            <div class="subtitle">Abra o período corrente ou clique em qualquer período anterior para consultar e corrigir lançamentos.</div>
-          </div>
-          <div class="flex-gap">
-            <input type="text" id="filtroOpBusca" placeholder="Filtrar navio, empresa ou produto..." style="width:230px;" oninput="renderOperacoes()" />
-            <select id="filtroOpStatus" style="width:140px;" onchange="renderOperacoes()">
-              <option value="ativa">Ativas</option>
-              <option value="todas">Todas</option>
-              <option value="encerrada">Encerradas</option>
-            </select>
-            <button class="btn btn-dark" onclick="abrirModalOperacao()">+ Nova Operação</button>
-          </div>
+      <div class="page-header">
+        <div>
+          <h2>Operações Portuárias</h2>
+          <div class="page-subtitle">Abra o período corrente ou clique em qualquer período anterior para consultar e corrigir lançamentos.</div>
+        </div>
+        <div class="flex-gap">
+          <input type="text" id="filtroOpBusca" placeholder="Filtrar navio, empresa ou produto..." style="width:250px;" oninput="renderOperacoes()" />
+          <select id="filtroOpStatus" style="width:150px;" onchange="renderOperacoes()">
+            <option value="ativa">Ativas</option>
+            <option value="todas">Todas</option>
+            <option value="encerrada">Encerradas</option>
+          </select>
+          <button class="btn btn-primary" onclick="abrirModalOperacao()">+ Nova Operação</button>
         </div>
       </div>
 
@@ -803,63 +640,59 @@
 
     <!-- ==================== VIEW 2: CONFERÊNCIA DO PERÍODO ==================== -->
     <section id="secConferencia" class="hidden">
-      <!-- CABEÇALHO DO TURNO -->
-      <div class="card">
-        <div class="flex-between" style="margin-bottom:10px;">
-          <div>
-            <div class="flex-gap" style="margin-bottom:6px;">
-              <button class="btn btn-sm btn-outline no-print" onclick="navegar('operacoes')">← Operações</button>
-              <span class="badge badge-blue" id="confBadgeTipo">OPERAÇÃO</span>
-              <span class="badge badge-green" id="confBadgePeriodoStatus">PERÍODO CORRENTE</span>
-            </div>
-            <h2 id="confTituloNavio" style="font-size:19px;">Navio —</h2>
-            <div class="subtitle" id="confSubtituloPeriodo">Empresa • Produto • Período</div>
+      <div class="page-header">
+        <div>
+          <div class="flex-gap" style="margin-bottom:4px;">
+            <button class="btn btn-sm btn-outline no-print" onclick="navegar('operacoes')">← Voltar às Operações</button>
+            <span class="badge badge-blue" id="confBadgeTipo">OPERAÇÃO</span>
+            <span class="badge badge-green" id="confBadgePeriodoStatus">PERÍODO CORRENTE</span>
           </div>
-          <div class="flex-gap no-print">
-            <button class="btn btn-sm btn-outline" onclick="abrirRelatorioDoNavioAtivo()">📊 Relatório do Navio</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirModalEditarPeriodoAtivo()">🕒 Horário</button>
-            <button class="btn btn-sm btn-outline" id="btnToggleStatusPeriodo" onclick="alternarStatusPeriodoAtivo()">🔒 Encerrar Turno</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirModalEquipePeriodo()">👥 Equipe</button>
-            <button class="btn btn-sm btn-success" onclick="abrirModalManual()">+ Manual</button>
-          </div>
+          <h2 id="confTituloNavio">Navio —</h2>
+          <div class="page-subtitle" id="confSubtituloPeriodo">Empresa • Produto • Período</div>
         </div>
-
-        <div id="bannerPeriodoAnterior" class="alert alert-warn hidden no-print" style="margin-bottom:12px;">
-          <strong>Período Anterior / Encerrado:</strong> modo de consulta e correção liberado. Você pode editar, excluir ou incluir pesagens e paralisações normalmente.
-        </div>
-
-        <!-- KPIs ESTILO DESCARGA-BAGS -->
-        <div class="kpi-grid" style="margin-bottom:0;">
-          <div class="kpi-box">
-            <div class="kpi-label">Viagens Conferidas</div>
-            <div class="kpi-value" id="kpiViagens">0</div>
-            <div class="kpi-sub" id="kpiPendentesPoseidon">Poseidon: aguardando sync</div>
-          </div>
-          <div class="kpi-box blue">
-            <div class="kpi-label">Peso Líquido Conferido</div>
-            <div class="kpi-value" id="kpiPesoTotalTon">0,000 t</div>
-            <div class="kpi-sub" id="kpiPesoTotalKg">0 kg</div>
-          </div>
-          <div class="kpi-box green">
-            <div class="kpi-label">Média por Viagem</div>
-            <div class="kpi-value" id="kpiMediaViagem">0 kg</div>
-            <div class="kpi-sub" id="kpiPoroesResumo">Porões: —</div>
-          </div>
-          <div class="kpi-box amber">
-            <div class="kpi-label">Paralisações</div>
-            <div class="kpi-value" id="kpiParalisacaoMin">0 min</div>
-            <div class="kpi-sub" id="kpiParalisacaoQtd">0 ocorrências</div>
-          </div>
+        <div class="flex-gap no-print">
+          <button class="btn btn-outline" onclick="abrirModalEditarPeriodoAtivo()">🕒 Horário do Período</button>
+          <button class="btn btn-outline" id="btnToggleStatusPeriodo" onclick="alternarStatusPeriodoAtivo()">🔒 Encerrar Período</button>
+          <button class="btn btn-outline" onclick="abrirModalEquipePeriodo()">👥 Equipe do Turno</button>
+          <button class="btn btn-success" onclick="abrirModalManual()">+ Lançamento Manual</button>
         </div>
       </div>
 
-      <!-- CABEÇALHO FIXO / PADRÕES DE LANÇAMENTO RÁPIDO -->
-      <div class="card no-print" style="padding:14px 16px;">
-        <div class="subcard-title" style="margin-bottom:10px;">
-          <span>⚡ Cabeçalho Fixo — Padrões de Lançamento Rápido (selecione ou digite para cadastrar)</span>
-          <button class="btn btn-sm btn-dark" onclick="salvarDefaultsPeriodo()">Salvar Padrões</button>
+      <div id="bannerPeriodoAnterior" class="alert alert-warn hidden no-print">
+        <strong>🕒 Período Anterior / Encerrado em modo de consulta e correção:</strong> você pode editar, excluir ou lançar pesagens, paralisações e equipe normalmente neste turno.
+      </div>
+
+      <!-- KPIs DO PERÍODO -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Viagens Conferidas</div>
+          <div class="kpi-value" id="kpiViagens">0</div>
+          <div class="kpi-sub" id="kpiPendentesPoseidon">Poseidon: aguardando sync</div>
         </div>
-        <div class="form-grid">
+        <div class="kpi-box green">
+          <div class="kpi-label">Peso Líquido Conferido</div>
+          <div class="kpi-value" id="kpiPesoTotalKg">0 kg</div>
+          <div class="kpi-sub" id="kpiPesoTotalTon">0,000 t</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Média por Viagem</div>
+          <div class="kpi-value" id="kpiMediaViagem">0 kg</div>
+          <div class="kpi-sub" id="kpiPoroesResumo">Porões: —</div>
+        </div>
+        <div class="kpi-box amber">
+          <div class="kpi-label">Paralisações</div>
+          <div class="kpi-value" id="kpiParalisacaoMin">0 min</div>
+          <div class="kpi-sub" id="kpiParalisacaoQtd">0 ocorrências</div>
+        </div>
+      </div>
+
+      <!-- BARRA DE PADRÕES DE LANÇAMENTO DO TURNO -->
+      <div class="defaults-bar no-print">
+        <div class="defaults-bar-title">
+          <span>⚡ Padrões de Lançamento Rápido (selecione ou digite para cadastrar novo)</span>
+          <button class="btn btn-sm btn-accent" onclick="salvarDefaultsPeriodo()">Salvar Padrões</button>
+        </div>
+        <div class="defaults-grid">
           <div>
             <label>Terno Padrão</label>
             <div class="combo-wrap" data-combo="defTerno"></div>
@@ -883,19 +716,19 @@
         </div>
       </div>
 
-      <!-- SUB-ABAS DA CONFERÊNCIA -->
-      <div class="sub-tabs no-print">
-        <button class="sub-tab-btn active" id="tabBtnPoseidon" onclick="trocarAbaConf('poseidon')">
+      <!-- ABAS DA CONFERÊNCIA -->
+      <div class="tabs no-print">
+        <button class="tab-btn active" id="tabBtnPoseidon" onclick="trocarAbaConf('poseidon')">
           📡 Captura Poseidon (<span id="countTabPoseidon">0</span>)
         </button>
-        <button class="sub-tab-btn" id="tabBtnConferidas" onclick="trocarAbaConf('conferidas')">
+        <button class="tab-btn" id="tabBtnConferidas" onclick="trocarAbaConf('conferidas')">
           ✅ Pesagens Conferidas (<span id="countTabConferidas">0</span>)
         </button>
-        <button class="sub-tab-btn" id="tabBtnParalisacoes" onclick="trocarAbaConf('paralisacoes')">
+        <button class="tab-btn" id="tabBtnParalisacoes" onclick="trocarAbaConf('paralisacoes')">
           ⏸️ Paralisações (<span id="countTabParalisacoes">0</span>)
         </button>
-        <button class="sub-tab-btn" id="tabBtnResumo" onclick="trocarAbaConf('resumo')">
-          📋 Tally do Período
+        <button class="tab-btn" id="tabBtnResumo" onclick="trocarAbaConf('resumo')">
+          📊 Resumo &amp; Tally
         </button>
       </div>
 
@@ -904,8 +737,11 @@
         <div class="card">
           <div class="card-header">
             <div class="flex-gap">
-              <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon()">
+              <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon(false)">
                 🔄 Sincronizar Poseidon
+              </button>
+              <button class="btn btn-outline" onclick="capturarPoseidon(true)" title="Gera tickets fictícios para testar o fluxo sem o Worker">
+                🧪 Simular Captura (Teste)
               </button>
               <button class="btn btn-success hidden" id="btnConfirmarLotePoseidon" onclick="confirmarSelecionadosPoseidon()">
                 ✅ Confirmar Selecionados (<span id="qtdSelPoseidon">0</span>)
@@ -1026,7 +862,7 @@
               <input type="text" id="parObs" placeholder="Detalhes opcionais" />
             </div>
             <div style="display:flex;align-items:end;">
-              <button type="submit" id="btnSubmitParalisacao" class="btn btn-dark" style="width:100%;">+ Lançar Paralisação</button>
+              <button type="submit" id="btnSubmitParalisacao" class="btn btn-warning" style="width:100%;">+ Lançar Paralisação</button>
             </div>
           </form>
         </div>
@@ -1055,14 +891,14 @@
         </div>
       </div>
 
-      <!-- ABA 4: TALLY DO PERÍODO -->
+      <!-- ABA 4: RESUMO & TALLY -->
       <div id="paneConfResumo" class="hidden">
         <div class="card">
           <div class="card-header">
             <span class="card-title">Boletim / Tally Consolidado do Período</span>
             <div class="flex-gap no-print">
               <button class="btn btn-outline" onclick="exportarCSVPeriodo()">📥 Exportar CSV</button>
-              <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimir Tally</button>
+              <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Tally</button>
             </div>
           </div>
           <div id="conteudoResumoTally"></div>
@@ -1070,46 +906,19 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: RELATÓRIO GERAL DO NAVIO ==================== -->
-    <section id="secRelatorioNavio" class="hidden">
-      <div class="card no-print">
-        <div class="flex-between">
-          <div>
-            <h2>Relatório Geral do Navio</h2>
-            <div class="subtitle">Soma consolidada de todos os períodos, porões, ternos, equipamentos e paralisações da operação.</div>
-          </div>
-          <div class="flex-gap">
-            <select id="selRelatorioNavioOp" style="min-width:260px;" onchange="carregarRelatorioGeralNavio(this.value)">
-              <option value="">Selecione uma operação...</option>
-            </select>
-            <button class="btn btn-outline" onclick="exportarCSVNavioGeral()">📥 CSV Geral</button>
-            <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimir</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="conteudoRelatorioNavio">
-        <div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">
-          Selecione uma operação acima para visualizar o consolidado completo do navio.
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 4: CADASTROS AUXILIARES ==================== -->
+    <!-- ==================== VIEW 3: CADASTROS AUXILIARES ==================== -->
     <section id="secCadastros" class="hidden">
-      <div class="card">
-        <div class="section-head" style="margin-bottom:0;">
-          <div>
-            <h2>Cadastros Operacionais</h2>
-            <div class="subtitle">Todas as opções cadastradas diretamente nos formulários ficam salvas aqui (sem duplicidade).</div>
-          </div>
-          <button class="btn btn-outline" onclick="popularCadastrosIniciais()">
-            ✨ Carregar Padrões Básicos (Imbituba)
-          </button>
+      <div class="page-header">
+        <div>
+          <h2>Cadastros Operacionais</h2>
+          <div class="page-subtitle">Todas as opções cadastradas diretamente nos formulários também ficam organizadas aqui (sem duplicidade).</div>
         </div>
+        <button class="btn btn-outline" onclick="popularCadastrosIniciais()">
+          ✨ Carregar Padrões Básicos (Imbituba)
+        </button>
       </div>
 
-      <div class="sub-tabs" id="tabsCadastros"></div>
+      <div class="tabs" id="tabsCadastros"></div>
 
       <div class="card">
         <div class="card-header">
@@ -1130,46 +939,83 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: NOVA / EDITAR OPERAÇÃO (SEM RECINTO) ==================== -->
+<!-- ==================== MODAL: NOVA / EDITAR OPERAÇÃO (WIZARD 2 ETAPAS) ==================== -->
 <div id="modalOperacao" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="modalOpTitulo">Nova Operação</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalOperacao')">✕</button>
     </div>
+
+    <div class="wizard-steps">
+      <div class="wizard-pill active" id="wizardPill1">1. Dados do Navio</div>
+      <div class="wizard-pill" id="wizardPill2">2. Porões, Decks, Produtos &amp; Toneladas</div>
+    </div>
+
     <form id="formOperacao">
       <input type="hidden" id="opEditId" />
-      <div class="form-group">
-        <label>Navio * (selecione ou digite o nome para cadastrar)</label>
-        <div class="combo-wrap" data-combo="opNavio"></div>
-      </div>
-      <div class="form-group">
-        <label>Cliente / Operador Portuário * (selecione ou cadastre)</label>
-        <div class="combo-wrap" data-combo="opEmpresa"></div>
-      </div>
-      <div class="form-group">
-        <label>Produto / Carga * (selecione ou cadastre)</label>
-        <div class="combo-wrap" data-combo="opProduto"></div>
-      </div>
-      <div class="form-grid">
+
+      <!-- ETAPA 1: DADOS GERAIS DO NAVIO (SEM RECINTO) -->
+      <div id="wizardStep1">
         <div class="form-group">
-          <label>Tipo de Operação *</label>
-          <select id="opTipo" required>
-            <option value="descarga">Descarga</option>
-            <option value="carga">Carga</option>
-          </select>
+          <label>Navio * (selecione ou digite o nome para cadastrar)</label>
+          <div class="combo-wrap" data-combo="opNavio"></div>
         </div>
         <div class="form-group">
-          <label>Status</label>
-          <select id="opStatus">
-            <option value="ativa">Ativa</option>
-            <option value="encerrada">Encerrada</option>
-          </select>
+          <label>Cliente / Operador Portuário * (selecione ou cadastre)</label>
+          <div class="combo-wrap" data-combo="opEmpresa"></div>
+        </div>
+        <div class="form-group">
+          <label>Produto / Carga Principal * (selecione ou cadastre)</label>
+          <div class="combo-wrap" data-combo="opProduto"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tipo de Operação *</label>
+            <select id="opTipo" required>
+              <option value="descarga">Descarga</option>
+              <option value="carga">Carga</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="opStatus">
+              <option value="ativa">Ativa</option>
+              <option value="encerrada">Encerrada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="fecharModal('modalOperacao')">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="avancarParaEtapa2()">Próximo: Porões e Carga →</button>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="fecharModal('modalOperacao')">Cancelar</button>
-        <button type="submit" class="btn btn-dark">Salvar Operação</button>
+
+      <!-- ETAPA 2: PLANO POR PORÃO / DECK / PRODUTO / QUANTIDADE PLANEJADA (t) -->
+      <div id="wizardStep2" class="hidden">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <strong style="font-size:13px;color:var(--primary);">Plano de Carga por Porão</strong>
+            <div class="page-subtitle">Defina porão, deck, produto e quantidade planejada em toneladas (ex.: 9000 ou 10200).</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-accent" onclick="adicionarLinhaPoraoPlano()">+ Adicionar Porão</button>
+        </div>
+
+        <div id="listaPoroesPlano"></div>
+
+        <div class="plano-resumo-bar">
+          <div><strong>Porões configurados:</strong> <span id="resumoQtdPoroes">0</span></div>
+          <div><strong>Total Planejado:</strong> <span id="resumoTotalTonPlano">0,000 t</span> (<span id="resumoTotalKgPlano">0 kg</span>)</div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="voltarParaEtapa1()">← Voltar</button>
+          <div class="flex-gap">
+            <button type="button" class="btn btn-outline" onclick="fecharModal('modalOperacao')">Cancelar</button>
+            <button type="submit" class="btn btn-success">Salvar Operação</button>
+          </div>
+        </div>
       </div>
     </form>
   </div>
@@ -1211,9 +1057,9 @@
           <input type="datetime-local" id="perFim" required />
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="fecharModal('modalPeriodo')">Cancelar</button>
-        <button type="submit" id="btnSubmitPeriodo" class="btn btn-dark">Criar e Abrir Período</button>
+        <button type="submit" id="btnSubmitPeriodo" class="btn btn-primary">Criar e Abrir Período</button>
       </div>
     </form>
   </div>
@@ -1277,7 +1123,7 @@
         <label>Observação</label>
         <input type="text" id="pesObs" placeholder="Opcional" />
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="fecharModal('modalPesagem')">Cancelar</button>
         <button type="submit" class="btn btn-success">Confirmar Pesagem</button>
       </div>
@@ -1292,7 +1138,7 @@
       <h3>Edição em Massa (<span id="massaCountTitle">0</span> pesagens)</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEdicaoMassa')">✕</button>
     </div>
-    <p class="subtitle" style="margin-bottom:12px;">Preencha apenas os campos que deseja alterar nos registros selecionados. Campos em branco serão mantidos.</p>
+    <p class="page-subtitle" style="margin-bottom:12px;">Preencha apenas os campos que deseja alterar nos registros selecionados. Campos em branco serão mantidos.</p>
     <form id="formEdicaoMassa">
       <div class="form-grid">
         <div class="form-group">
@@ -1318,7 +1164,7 @@
           <div class="combo-wrap" data-combo="massaOrigemDestino"></div>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="fecharModal('modalEdicaoMassa')">Cancelar</button>
         <button type="submit" class="btn btn-warning">Aplicar Alterações</button>
       </div>
@@ -1333,7 +1179,7 @@
       <h3>Equipe Escalada no Período</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEquipe')">✕</button>
     </div>
-    <p class="subtitle" style="margin-bottom:10px;">Selecione ou digite uma função/conferente novo para cadastrar e escalar na hora.</p>
+    <p class="page-subtitle" style="margin-bottom:10px;">Selecione ou digite uma função/conferente novo para cadastrar e escalar na hora.</p>
     <div class="form-grid" style="margin-bottom:12px;">
       <div>
         <label>Função</label>
@@ -1344,12 +1190,33 @@
         <div class="combo-wrap" data-combo="eqAssociado"></div>
       </div>
       <div style="display:flex;align-items:end;">
-        <button type="button" class="btn btn-dark" style="width:100%;" onclick="adicionarMembroEquipe()">+ Adicionar</button>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="adicionarMembroEquipe()">+ Escalar</button>
       </div>
     </div>
     <div id="listaEquipeAtual" style="margin-bottom:12px;"></div>
-    <div class="modal-footer">
+    <div class="modal-footer" style="justify-content:flex-end;">
       <button type="button" class="btn btn-outline" onclick="fecharModal('modalEquipe')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CONFIGURAÇÃO WORKER POSEIDON ==================== -->
+<div id="modalPoseidonCfg" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Configuração da Integração Poseidon</h3>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalPoseidonCfg')">✕</button>
+    </div>
+    <div class="alert alert-info">
+      Informe a URL do seu <strong>Cloudflare Worker</strong> (ou endpoint proxy) que consulta o Poseidon e retorna JSON com <code>registros</code>.
+    </div>
+    <div class="form-group">
+      <label>URL do Endpoint de Pesagens</label>
+      <input type="url" id="cfgPoseidonUrl" placeholder="https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens" />
+    </div>
+    <div class="modal-footer" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="fecharModal('modalPoseidonCfg')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="salvarPoseidonUrl()">Salvar URL</button>
     </div>
   </div>
 </div>
@@ -1358,7 +1225,7 @@
 
 <script>
 // ============================================================================
-// 1. CONFIGURAÇÃO DO FIREBASE E ENDPOINT FIXO DO WORKER POSEIDON
+// 1. CONFIGURAÇÃO DO FIREBASE (Projeto: carga-geral)
 // ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyAbjQJIAqjUiAM4FF-YzEsck7ipnqIIOTA",
@@ -1374,8 +1241,6 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const POSEIDON_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens";
-
 const COL = {
   OPERACOES: 'conf_operacoes',
   PERIODOS: 'conf_periodos',
@@ -1384,8 +1249,10 @@ const COL = {
   CADASTROS: 'conf_cadastros'
 };
 
+const STORAGE_POSEIDON_URL = 'imb_conf_poseidon_url_v1';
+
 // ============================================================================
-// 2. ESTADO GLOBAL
+// 2. ESTADO GLOBAL EM MEMÓRIA
 // ============================================================================
 let currentUser = null;
 let stateOperacoes = [];
@@ -1398,11 +1265,7 @@ let statePesagensPeriodo = [];
 let stateParalisacoesPeriodo = [];
 let statePoseidonRegistros = [];
 
-// Estado do Relatório Geral do Navio
-let relatorioNavioOpAtual = null;
-let relatorioNavioPesagens = [];
-let relatorioNavioParalisacoes = [];
-
+let planoPoroesDraft = [];
 let unsubPesagens = null;
 let unsubParalisacoes = null;
 let abaCadAtual = 'navios';
@@ -1415,32 +1278,32 @@ const CADASTROS_META = {
       { key: 'nome', label: 'Nome do Navio *', type: 'text', required: true, placeholder: 'Ex: DORO' },
       { key: 'imo', label: 'IMO', type: 'text', placeholder: 'Ex: 9451234' },
       { key: 'num_poroes', label: 'Nº de Porões', type: 'number', placeholder: 'Ex: 5' },
-      { key: 'decks', label: 'Decks (vírgula)', type: 'text', placeholder: 'Ex: LH, A, B, C' }
+      { key: 'decks', label: 'Decks (separados por vírgula)', type: 'text', placeholder: 'Ex: LH, A, B, C, HC' }
     ]
   },
   operadores: {
     titulo: 'Clientes / Operadores',
     campos: [
-      { key: 'nome', label: 'Nome *', type: 'text', required: true, placeholder: 'Ex: SCPAR / FERTISANTA' },
+      { key: 'nome', label: 'Nome Fantasia *', type: 'text', required: true, placeholder: 'Ex: SCPAR / FERTISANTA' },
       { key: 'razao_social', label: 'Razão Social', type: 'text', placeholder: 'Opcional' },
       { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: 'Opcional' }
     ]
   },
   cargas: {
     titulo: 'Cargas / Produtos',
-    campos: [{ key: 'nome', label: 'Nome da Carga *', type: 'text', required: true, placeholder: 'Ex: SULFATO DE SÓDIO' }]
+    campos: [{ key: 'nome', label: 'Nome da Carga *', type: 'text', required: true, placeholder: 'Ex: HULHA BETUMINOSA' }]
   },
   ternos: {
     titulo: 'Ternos',
-    campos: [{ key: 'nome', label: 'Terno *', type: 'text', required: true, placeholder: 'Ex: 1, 2, 3' }]
+    campos: [{ key: 'nome', label: 'Terno *', type: 'text', required: true, placeholder: 'Ex: 1, 2, 3...' }]
   },
   poroes: {
     titulo: 'Porões',
-    campos: [{ key: 'nome', label: 'Porão *', type: 'text', required: true, placeholder: 'Ex: 1, 2, 3' }]
+    campos: [{ key: 'nome', label: 'Porão *', type: 'text', required: true, placeholder: 'Ex: 1, 2, 3...' }]
   },
   decks: {
     titulo: 'Decks',
-    campos: [{ key: 'nome', label: 'Deck *', type: 'text', required: true, placeholder: 'Ex: LH, A, B' }]
+    campos: [{ key: 'nome', label: 'Deck *', type: 'text', required: true, placeholder: 'Ex: LH, A, B, HC' }]
   },
   equipamentos: {
     titulo: 'Equipamentos',
@@ -1448,18 +1311,19 @@ const CADASTROS_META = {
   },
   origem_destino: {
     titulo: 'Origem / Destino',
-    campos: [{ key: 'nome', label: 'Local *', type: 'text', required: true, placeholder: 'Ex: A.11 / CAIS' }]
+    campos: [{ key: 'nome', label: 'Local (Origem/Destino) *', type: 'text', required: true, placeholder: 'Ex: A.11 / CAIS / EXTERNO' }]
   },
   funcoes: {
     titulo: 'Funções',
-    campos: [{ key: 'nome', label: 'Função *', type: 'text', required: true, placeholder: 'Ex: CHEFE / BALANCETA' }]
+    campos: [{ key: 'nome', label: 'Nome da Função *', type: 'text', required: true, placeholder: 'Ex: CHEFE / BALANCETA / CONFERENTE' }]
   },
   associados: {
     titulo: 'Associados / Conferentes',
     campos: [
       { key: 'nome', label: 'Nome Completo *', type: 'text', required: true, placeholder: 'Nome do conferente' },
-      { key: 'codigo', label: 'Matrícula', type: 'text', placeholder: 'Opcional' },
-      { key: 'cpf', label: 'CPF', type: 'text', placeholder: 'Opcional' }
+      { key: 'codigo', label: 'Matrícula / Código', type: 'text', placeholder: 'Ex: 1042' },
+      { key: 'cpf', label: 'CPF', type: 'text', placeholder: 'Opcional' },
+      { key: 'observacoes', label: 'Observações', type: 'text', placeholder: 'Opcional' }
     ]
   },
   motivos_paralisacao: {
@@ -1469,22 +1333,8 @@ const CADASTROS_META = {
 };
 
 // ============================================================================
-// 3. UTILITÁRIOS GERAIS & RELÓGIO TOPBAR
+// 3. UTILITÁRIOS GERAIS & NORMALIZAÇÃO
 // ============================================================================
-function atualizarRelogioTopbar() {
-  const el = document.getElementById('topbarClock');
-  if (!el) return;
-  const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mi = String(now.getMinutes()).padStart(2, '0');
-  el.textContent = `Porto de Imbituba • ${dd}/${mm}/${yyyy} • ${hh}:${mi}`;
-}
-setInterval(atualizarRelogioTopbar, 30000);
-atualizarRelogioTopbar();
-
 function toast(msg, type = 'info') {
   const box = document.getElementById('toastContainer');
   const el = document.createElement('div');
@@ -1503,8 +1353,12 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
-function normKey(str) {
-  return String(str ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+function normalizarChave(str) {
+  return String(str ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+function normalizarBusca(str) {
+  return normalizarChave(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 function parsePesoKg(val) {
@@ -1518,8 +1372,21 @@ function parsePesoKg(val) {
   return isNaN(n) ? 0 : n;
 }
 
+function parseTon(val) {
+  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+  if (!val) return 0;
+  let s = String(val).trim().replace(/\s+/g, '');
+  if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (s.includes(',')) s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
 function fmtKg(num) { return Math.round(num || 0).toLocaleString('pt-BR'); }
 function fmtTon(numKg) { return ((numKg || 0) / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+function fmtTonDireto(ton) {
+  return Number(ton || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+}
 
 function isoToPoseidonBR(isoLocal) {
   if (!isoLocal) return '';
@@ -1532,189 +1399,323 @@ function isoToPoseidonBR(isoLocal) {
 function fmtDataHoraBR(isoLocal) { return isoToPoseidonBR(isoLocal); }
 
 function abrirModal(id) { document.getElementById(id).classList.add('open'); }
-function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('open');
+  fecharTodosCombos();
+}
 
 function navegar(tela) {
+  fecharTodosCombos();
   document.getElementById('secOperacoes').classList.toggle('hidden', tela !== 'operacoes');
   document.getElementById('secConferencia').classList.toggle('hidden', tela !== 'conferencia');
-  document.getElementById('secRelatorioNavio').classList.toggle('hidden', tela !== 'relatorioNavio');
   document.getElementById('secCadastros').classList.toggle('hidden', tela !== 'cadastros');
 
   document.getElementById('navOperacoes').classList.toggle('active', tela === 'operacoes');
   document.getElementById('navConferencia').classList.toggle('active', tela === 'conferencia');
-  document.getElementById('navRelatorioNavio').classList.toggle('active', tela === 'relatorioNavio');
   document.getElementById('navCadastros').classList.toggle('active', tela === 'cadastros');
 
   if (tela === 'cadastros') renderTelaCadastro();
-  if (tela === 'relatorioNavio') {
-    atualizarSelectRelatorioNavio();
-    const sel = document.getElementById('selRelatorioNavioOp');
-    if (sel.value) carregarRelatorioGeralNavio(sel.value);
-  }
 }
 
 // ============================================================================
-// 4. COMPONENTE CREATABLE COMBO (SELECIONAR OU CADASTRAR SEM DUPLICIDADE)
+// 4. COMPONENTE UNIVERSAL: CAIXA SELECIONÁVEL + CADASTRO DIRETO SEM DUPLICIDADE
 // ============================================================================
-const COMBOS_CONFIG = {
-  opNavio:            { tipo: 'navios',              placeholder: 'Selecionar ou digitar navio...', required: true },
-  opEmpresa:          { tipo: 'operadores',          placeholder: 'Selecionar ou digitar operador...', required: true },
-  opProduto:          { tipo: 'cargas',              placeholder: 'Selecionar ou digitar produto...', required: true },
-  defTerno:           { tipo: 'ternos',              placeholder: 'Terno...', required: false },
-  defPorao:           { tipo: 'poroes',              placeholder: 'Porão...', required: false },
-  defDeck:            { tipo: 'decks',               placeholder: 'Deck...', required: false },
-  defEquipamento:     { tipo: 'equipamentos',        placeholder: 'Equipamento...', required: false },
-  defOrigemDestino:   { tipo: 'origem_destino',      placeholder: 'Origem/Destino...', required: false },
-  pesTerno:           { tipo: 'ternos',              placeholder: 'Terno...', required: true },
-  pesPorao:           { tipo: 'poroes',              placeholder: 'Porão...', required: true },
-  pesDeck:            { tipo: 'decks',               placeholder: 'Deck...', required: false },
-  pesEquipamento:     { tipo: 'equipamentos',        placeholder: 'Equipamento...', required: false },
-  pesOrigemDestino:   { tipo: 'origem_destino',      placeholder: 'Origem/Destino...', required: false },
-  massaTerno:         { tipo: 'ternos',              placeholder: '(manter atual)', required: false },
-  massaPorao:         { tipo: 'poroes',              placeholder: '(manter atual)', required: false },
-  massaDeck:          { tipo: 'decks',               placeholder: '(manter atual)', required: false },
-  massaEquipamento:   { tipo: 'equipamentos',        placeholder: '(manter atual)', required: false },
-  massaOrigemDestino: { tipo: 'origem_destino',      placeholder: '(manter atual)', required: false },
-  eqFuncao:           { tipo: 'funcoes',             placeholder: 'Selecionar ou cadastrar função...', required: false },
-  eqAssociado:        { tipo: 'associados',          placeholder: 'Selecionar ou cadastrar conferente...', required: false },
-  parMotivo:          { tipo: 'motivos_paralisacao', placeholder: 'Selecionar ou cadastrar motivo...', required: true },
-  parPorao:           { tipo: 'poroes',              placeholder: 'Ex: 1 ou Geral', required: false },
-  parTerno:           { tipo: 'ternos',              placeholder: 'Ex: 1', required: false }
-};
+const COMBOS_REGISTRY = {};
 
-function inicializarCombos() {
-  document.querySelectorAll('.combo-wrap[data-combo]').forEach(wrap => {
-    const id = wrap.dataset.combo;
-    const cfg = COMBOS_CONFIG[id];
-    if (!cfg) return;
+async function cadastrarOpcaoUnica(tipo, valorBruto, silencioso = false) {
+  const nomeCanonico = normalizarChave(valorBruto);
+  if (!nomeCanonico) return '';
 
-    wrap.innerHTML = `
-      <div class="combo-input-box">
-        <input type="text" id="${id}" class="combo-input" autocomplete="off"
-               placeholder="${esc(cfg.placeholder)}" ${cfg.required ? 'required' : ''} />
-        <span class="combo-arrow">▼</span>
-      </div>
-      <div class="combo-menu" id="${id}_menu"></div>
-    `;
-
-    const input = document.getElementById(id);
-    const menu = document.getElementById(`${id}_menu`);
-
-    input.addEventListener('focus', () => abrirMenuCombo(id));
-    input.addEventListener('input', () => abrirMenuCombo(id));
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') menu.classList.remove('open');
-      if (e.key === 'Enter' && menu.classList.contains('open')) {
-        const firstOpt = menu.querySelector('.combo-item');
-        if (firstOpt) { e.preventDefault(); firstOpt.click(); }
-      }
-    });
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.combo-wrap')) {
-      document.querySelectorAll('.combo-menu.open').forEach(m => m.classList.remove('open'));
-    }
-  });
-}
-
-function getOpcoesCombo(tipo) {
-  const todos = stateCadastros[tipo] || [];
-  return todos.filter(x => x.ativo !== false);
-}
-
-function abrirMenuCombo(id) {
-  const cfg = COMBOS_CONFIG[id];
-  const input = document.getElementById(id);
-  const menu = document.getElementById(`${id}_menu`);
-  if (!cfg || !input || !menu) return;
-
-  document.querySelectorAll('.combo-menu.open').forEach(m => { if (m !== menu) m.classList.remove('open'); });
-
-  const digitado = input.value.trim();
-  const digitadoNorm = normKey(digitado);
-  const todos = stateCadastros[cfg.tipo] || [];
-  const ativos = getOpcoesCombo(cfg.tipo);
-
-  const filtrados = ativos.filter(item => !digitadoNorm || normKey(item.nome).includes(digitadoNorm));
-  const existeExato = digitadoNorm ? todos.find(item => normKey(item.nome) === digitadoNorm) : null;
-
-  let html = '';
-  if (filtrados.length === 0 && !digitado) {
-    html += `<div class="combo-empty">Nenhuma opção cadastrada. Digite para criar uma nova.</div>`;
-  } else {
-    html += filtrados.slice(0, 40).map(item => `
-      <div class="combo-item" data-val="${esc(item.nome)}">
-        <span>${esc(item.nome)}</span>
-        ${item.codigo ? `<span class="combo-tag-hint">${esc(item.codigo)}</span>` : ''}
-      </div>
-    `).join('');
-  }
-
-  if (digitado) {
-    if (!existeExato) {
-      const novoLabel = digitado.toUpperCase();
-      html += `<div class="combo-item combo-create" data-create="${esc(novoLabel)}">➕ Cadastrar "${esc(novoLabel)}"</div>`;
-    } else if (existeExato.ativo === false) {
-      html += `<div class="combo-item combo-reactivate" data-reactivate="${esc(existeExato.id)}" data-val="${esc(existeExato.nome)}">♻️ Reativar "${esc(existeExato.nome)}"</div>`;
-    }
-  }
-
-  menu.innerHTML = html;
-  menu.classList.add('open');
-
-  menu.querySelectorAll('.combo-item').forEach(el => {
-    el.addEventListener('mousedown', async (ev) => {
-      ev.preventDefault();
-      if (el.dataset.create) {
-        const salvo = await garantirCadastroNoBanco(cfg.tipo, el.dataset.create);
-        input.value = salvo;
-        menu.classList.remove('open');
-      } else if (el.dataset.reactivate) {
-        await db.collection(COL.CADASTROS).doc(el.dataset.reactivate).update({ ativo: true });
-        input.value = el.dataset.val;
-        toast(`"${el.dataset.val}" reativado!`, 'success');
-        menu.classList.remove('open');
-      } else if (el.dataset.val) {
-        input.value = el.dataset.val;
-        menu.classList.remove('open');
-      }
-    });
-  });
-}
-
-async function garantirCadastroNoBanco(tipo, valorBruto) {
-  const limpo = String(valorBruto ?? '').trim().replace(/\s+/g, ' ');
-  if (!limpo) return '';
-  const chave = normKey(limpo);
-  const todos = stateCadastros[tipo] || [];
-  const existente = todos.find(item => normKey(item.nome) === chave);
+  const listaAtual = stateCadastros[tipo] || [];
+  const existente = listaAtual.find(item => normalizarChave(item.nome) === nomeCanonico);
 
   if (existente) {
     if (existente.ativo === false) {
       await db.collection(COL.CADASTROS).doc(existente.id).update({ ativo: true });
+      if (!silencioso) toast(`Opção "${existente.nome}" reativada!`, 'success');
+    } else {
+      if (!silencioso) toast(`Opção "${existente.nome}" já cadastrada — selecionada.`, 'info');
     }
     return existente.nome;
   }
 
-  const nomePadrao = limpo.toUpperCase();
-  await db.collection(COL.CADASTROS).add({
-    tipo,
-    nome: nomePadrao,
-    ativo: true,
-    criado_em: new Date().toISOString()
+  const novoDoc = { tipo, nome: nomeCanonico, ativo: true, criado_em: new Date().toISOString() };
+  if (!stateCadastros[tipo]) stateCadastros[tipo] = [];
+  stateCadastros[tipo].push({ id: 'temp_' + Date.now(), ...novoDoc });
+  stateCadastros[tipo].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), undefined, { numeric: true }));
+
+  await db.collection(COL.CADASTROS).add(novoDoc);
+  if (!silencioso) toast(`"${nomeCanonico}" cadastrado e salvo!`, 'success');
+  return nomeCanonico;
+}
+
+function initCombo(cfg) {
+  const wrap = document.querySelector(`.combo-wrap[data-combo="${cfg.id}"]`);
+  if (!wrap) return;
+
+  COMBOS_REGISTRY[cfg.id] = { ...cfg, wrap, highlightIdx: -1 };
+
+  wrap.innerHTML = `
+    <div class="combo-input-box">
+      <input
+        type="text"
+        id="${cfg.id}"
+        class="combo-input"
+        autocomplete="off"
+        value="${esc(cfg.initialValue || '')}"
+        placeholder="${esc(cfg.placeholder || 'Selecione ou digite para cadastrar...')}"
+        ${cfg.required ? 'required' : ''}
+      />
+      <span class="combo-arrow">▾</span>
+    </div>
+    <div class="combo-menu" id="menu_${cfg.id}"></div>
+  `;
+
+  const input = wrap.querySelector('input');
+  const menu = wrap.querySelector('.combo-menu');
+
+  input.addEventListener('focus', () => {
+    fecharTodosCombos(cfg.id);
+    renderComboMenu(cfg.id);
+    menu.classList.add('open');
+    setTimeout(() => {
+      if (menu.closest('.modal-box')) {
+        menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }, 30);
   });
-  toast(`Cadastrado em ${CADASTROS_META[tipo]?.titulo || tipo}: ${nomePadrao}`, 'success');
-  return nomePadrao;
+
+  input.addEventListener('input', () => {
+    COMBOS_REGISTRY[cfg.id].highlightIdx = -1;
+    renderComboMenu(cfg.id);
+    menu.classList.add('open');
+    if (typeof COMBOS_REGISTRY[cfg.id].onInput === 'function') {
+      COMBOS_REGISTRY[cfg.id].onInput(input.value);
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const items = menu.querySelectorAll('.combo-item');
+    if (e.key === 'Escape') {
+      menu.classList.remove('open');
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!menu.classList.contains('open')) {
+        renderComboMenu(cfg.id);
+        menu.classList.add('open');
+      }
+      if (items.length > 0) {
+        COMBOS_REGISTRY[cfg.id].highlightIdx = (COMBOS_REGISTRY[cfg.id].highlightIdx + 1) % items.length;
+        atualizarHighlightCombo(cfg.id);
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (items.length > 0) {
+        COMBOS_REGISTRY[cfg.id].highlightIdx = (COMBOS_REGISTRY[cfg.id].highlightIdx - 1 + items.length) % items.length;
+        atualizarHighlightCombo(cfg.id);
+      }
+    } else if (e.key === 'Enter' && menu.classList.contains('open')) {
+      const idx = COMBOS_REGISTRY[cfg.id].highlightIdx;
+      if (idx >= 0 && items[idx]) {
+        e.preventDefault();
+        items[idx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      } else {
+        menu.classList.remove('open');
+      }
+    }
+  });
+}
+
+function atualizarHighlightCombo(id) {
+  const reg = COMBOS_REGISTRY[id];
+  if (!reg) return;
+  const items = reg.wrap.querySelectorAll('.combo-item');
+  items.forEach((el, i) => {
+    el.classList.toggle('active', i === reg.highlightIdx);
+    if (i === reg.highlightIdx) el.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function fecharTodosCombos(excetoId = null) {
+  Object.keys(COMBOS_REGISTRY).forEach(id => {
+    if (id !== excetoId) {
+      const menu = document.getElementById(`menu_${id}`);
+      if (menu) menu.classList.remove('open');
+    }
+  });
+}
+
+document.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('.combo-wrap')) fecharTodosCombos();
+});
+
+function renderComboMenu(id) {
+  const reg = COMBOS_REGISTRY[id];
+  if (!reg) return;
+  const input = document.getElementById(id);
+  const menu = document.getElementById(`menu_${id}`);
+  if (!input || !menu) return;
+
+  const rawVal = input.value;
+  const termoBusca = normalizarBusca(rawVal);
+  const chaveExata = normalizarChave(rawVal);
+
+  const todosDoTipo = stateCadastros[reg.tipo] || [];
+  const ativosMap = new Map();
+
+  todosDoTipo.forEach(item => {
+    if (item.ativo !== false) {
+      ativosMap.set(normalizarChave(item.nome), {
+        nome: item.nome,
+        sub: item.codigo ? `Cód: ${item.codigo}` : (item.num_poroes ? `${item.num_poroes} porões` : '')
+      });
+    }
+  });
+
+  if (typeof reg.getExtraOptions === 'function') {
+    (reg.getExtraOptions() || []).forEach(extra => {
+      const k = normalizarChave(extra);
+      if (k && !ativosMap.has(k)) ativosMap.set(k, { nome: k, sub: 'Plano/Navio' });
+    });
+  }
+
+  const listaOpcoes = Array.from(ativosMap.values()).sort((a, b) =>
+    a.nome.localeCompare(b.nome, undefined, { numeric: true })
+  );
+
+  const filtradas = termoBusca
+    ? listaOpcoes.filter(op => normalizarBusca(op.nome).includes(termoBusca) || normalizarBusca(op.sub).includes(termoBusca))
+    : listaOpcoes;
+
+  const existeAtivo = chaveExata && ativosMap.has(chaveExata);
+  const existeInativo = chaveExata && !existeAtivo
+    ? todosDoTipo.find(item => item.ativo === false && normalizarChave(item.nome) === chaveExata)
+    : null;
+
+  let html = '';
+  if (chaveExata && !existeAtivo && !existeInativo) {
+    html += `
+      <div class="combo-item combo-create" data-action="create" data-val="${esc(chaveExata)}">
+        <span>➕ Cadastrar "<strong>${esc(chaveExata)}</strong>"</span>
+        <span class="combo-tag-hint" style="background:#bbf7d0;color:#15803d;">Novo</span>
+      </div>
+    `;
+  } else if (existeInativo) {
+    html += `
+      <div class="combo-item combo-reactivate" data-action="reactivate" data-val="${esc(existeInativo.nome)}">
+        <span>♻️ Reativar "<strong>${esc(existeInativo.nome)}</strong>"</span>
+        <span class="combo-tag-hint">Inativo</span>
+      </div>
+    `;
+  }
+
+  if (filtradas.length === 0 && !chaveExata) {
+    html += `<div class="combo-empty">Nenhuma opção cadastrada ainda. Digite acima para cadastrar a primeira!</div>`;
+  } else {
+    html += filtradas.map(op => `
+      <div class="combo-item" data-action="select" data-val="${esc(op.nome)}">
+        <span>${esc(op.nome)}</span>
+        ${op.sub ? `<span class="combo-tag-hint">${esc(op.sub)}</span>` : ''}
+      </div>
+    `).join('');
+  }
+
+  menu.innerHTML = html;
+
+  menu.querySelectorAll('.combo-item').forEach(el => {
+    el.addEventListener('mousedown', async (e) => {
+      e.preventDefault();
+      const action = el.dataset.action;
+      const val = el.dataset.val;
+      menu.classList.remove('open');
+
+      if (action === 'create' || action === 'reactivate') {
+        const salvo = await cadastrarOpcaoUnica(reg.tipo, val, false);
+        input.value = salvo;
+      } else {
+        input.value = val;
+      }
+      if (typeof reg.onChange === 'function') reg.onChange(input.value);
+    });
+  });
 }
 
 function getComboVal(id) {
   const el = document.getElementById(id);
   return el ? el.value.trim() : '';
 }
+
 function setComboVal(id, val) {
   const el = document.getElementById(id);
   if (el) el.value = val || '';
+}
+
+async function ensureComboSaved(id) {
+  const reg = COMBOS_REGISTRY[id];
+  const raw = getComboVal(id);
+  if (!reg || !raw) return '';
+
+  const norm = normalizarChave(raw);
+  if (typeof reg.getExtraOptions === 'function') {
+    const extras = (reg.getExtraOptions() || []).map(normalizarChave);
+    if (extras.includes(norm)) {
+      setComboVal(id, norm);
+      return norm;
+    }
+  }
+
+  const salvo = await cadastrarOpcaoUnica(reg.tipo, raw, false);
+  setComboVal(id, salvo);
+  return salvo;
+}
+
+function inicializarTodosCombos() {
+  const getPoroesNavio = () => {
+    const setP = new Set();
+    if (operacaoAtiva && Array.isArray(operacaoAtiva.plano_poroes)) {
+      operacaoAtiva.plano_poroes.forEach(item => { if (item.porao) setP.add(String(item.porao)); });
+    }
+    return [...setP];
+  };
+
+  const getDecksNavio = () => {
+    const setD = new Set();
+    if (operacaoAtiva && Array.isArray(operacaoAtiva.plano_poroes)) {
+      operacaoAtiva.plano_poroes.forEach(item => { if (item.deck) setD.add(String(item.deck)); });
+    }
+    return [...setD];
+  };
+
+  initCombo({ id: 'opNavio', tipo: 'navios', placeholder: 'Selecione ou digite o navio (ex: DORO)' });
+  initCombo({ id: 'opEmpresa', tipo: 'operadores', placeholder: 'Selecione ou digite o cliente/operador' });
+  initCombo({ id: 'opProduto', tipo: 'cargas', placeholder: 'Selecione ou digite o produto/carga principal' });
+
+  initCombo({ id: 'defTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
+  initCombo({ id: 'defPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
+  initCombo({ id: 'defDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio });
+  initCombo({ id: 'defEquipamento', tipo: 'equipamentos', placeholder: 'Selecione ou cadastre' });
+  initCombo({ id: 'defOrigemDestino', tipo: 'origem_destino', placeholder: 'Selecione ou cadastre' });
+
+  initCombo({ id: 'pesTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
+  initCombo({ id: 'pesPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
+  initCombo({ id: 'pesDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio });
+  initCombo({ id: 'pesEquipamento', tipo: 'equipamentos', placeholder: 'Selecione ou cadastre' });
+  initCombo({ id: 'pesOrigemDestino', tipo: 'origem_destino', placeholder: 'Selecione ou cadastre' });
+
+  initCombo({ id: 'massaTerno', tipo: 'ternos', placeholder: '(manter atual)' });
+  initCombo({ id: 'massaPorao', tipo: 'poroes', placeholder: '(manter atual)', getExtraOptions: getPoroesNavio });
+  initCombo({ id: 'massaDeck', tipo: 'decks', placeholder: '(manter atual)', getExtraOptions: getDecksNavio });
+  initCombo({ id: 'massaEquipamento', tipo: 'equipamentos', placeholder: '(manter atual)' });
+  initCombo({ id: 'massaOrigemDestino', tipo: 'origem_destino', placeholder: '(manter atual)' });
+
+  initCombo({ id: 'eqFuncao', tipo: 'funcoes', placeholder: 'Selecione ou cadastre função' });
+  initCombo({ id: 'eqAssociado', tipo: 'associados', placeholder: 'Selecione ou cadastre conferente' });
+
+  initCombo({ id: 'parMotivo', tipo: 'motivos_paralisacao', placeholder: 'Selecione ou cadastre motivo' });
+  initCombo({ id: 'parPorao', tipo: 'poroes', placeholder: 'Ex: 1 ou GERAL', getExtraOptions: getPoroesNavio });
+  initCombo({ id: 'parTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
 }
 
 // ============================================================================
@@ -1762,13 +1763,16 @@ function fazerLogout() {
 }
 
 // ============================================================================
-// 6. SINCRONIZAÇÃO BASE (OPERAÇÕES, PERÍODOS E CADASTROS)
+// 6. SINCRONIZAÇÃO BASE
 // ============================================================================
 function iniciarListenersBase() {
   db.collection(COL.OPERACOES).orderBy('criado_em', 'desc').onSnapshot(snap => {
     stateOperacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderOperacoes();
-    atualizarSelectRelatorioNavio();
+    if (operacaoAtiva) {
+      const att = stateOperacoes.find(o => o.id === operacaoAtiva.id);
+      if (att) operacaoAtiva = att;
+    }
   }, err => console.error('Erro operacoes:', err));
 
   db.collection(COL.PERIODOS).orderBy('inicio', 'desc').onSnapshot(snap => {
@@ -1799,17 +1803,292 @@ function iniciarListenersBase() {
 }
 
 // ============================================================================
-// 7. CRUD OPERAÇÕES & PERÍODOS
+// 7. WIZARD DE OPERAÇÃO (ETAPA 1: NAVIO -> ETAPA 2: PORÕES / PRODUTOS / TON)
 // ============================================================================
+function setWizardStep(step) {
+  const isStep1 = step === 1;
+  document.getElementById('wizardStep1').classList.toggle('hidden', !isStep1);
+  document.getElementById('wizardStep2').classList.toggle('hidden', isStep1);
+
+  const p1 = document.getElementById('wizardPill1');
+  const p2 = document.getElementById('wizardPill2');
+  p1.className = `wizard-pill ${isStep1 ? 'active' : 'done'}`;
+  p2.className = `wizard-pill ${!isStep1 ? 'active' : ''}`;
+}
+
+function abrirModalOperacao(opId = null) {
+  document.getElementById('formOperacao').reset();
+  document.getElementById('opEditId').value = opId || '';
+  document.getElementById('modalOpTitulo').textContent = opId ? 'Editar Operação' : 'Nova Operação';
+
+  if (opId) {
+    const op = stateOperacoes.find(o => o.id === opId);
+    if (op) {
+      setComboVal('opNavio', op.navio || '');
+      setComboVal('opEmpresa', op.empresa || '');
+      setComboVal('opProduto', op.produto || '');
+      document.getElementById('opTipo').value = op.tipo_operacao || 'descarga';
+      document.getElementById('opStatus').value = op.status || 'ativa';
+      planoPoroesDraft = Array.isArray(op.plano_poroes) && op.plano_poroes.length > 0
+        ? op.plano_poroes.map((x, i) => ({
+            uid: 'p_' + i + '_' + Date.now(),
+            porao: x.porao || String(i + 1),
+            deck: x.deck || 'LH',
+            produto: x.produto || op.produto || '',
+            quantidade_planejada_t: Number(x.quantidade_planejada_t) || 0
+          }))
+        : [{
+            uid: 'p_1_' + Date.now(),
+            porao: '1',
+            deck: 'LH',
+            produto: op.produto || '',
+            quantidade_planejada_t: Number(op.total_planejado_t) || 0
+          }];
+    }
+  } else {
+    setComboVal('opNavio', '');
+    setComboVal('opEmpresa', '');
+    setComboVal('opProduto', '');
+    planoPoroesDraft = [{
+      uid: 'p_1_' + Date.now(),
+      porao: '1',
+      deck: 'LH',
+      produto: '',
+      quantidade_planejada_t: 0
+    }];
+  }
+
+  setWizardStep(1);
+  renderListaPoroesPlano();
+  abrirModal('modalOperacao');
+}
+
+function avancarParaEtapa2() {
+  const navio = getComboVal('opNavio');
+  const empresa = getComboVal('opEmpresa');
+  const produto = getComboVal('opProduto');
+
+  if (!navio || !empresa || !produto) {
+    toast('Preencha Navio, Cliente/Operador e Produto principal antes de avançar.', 'error');
+    return;
+  }
+
+  if (planoPoroesDraft.length > 0 && !planoPoroesDraft[0].produto) {
+    planoPoroesDraft[0].produto = normalizarChave(produto);
+  }
+
+  setWizardStep(2);
+  renderListaPoroesPlano();
+}
+
+function voltarParaEtapa1() {
+  sincronizarRascunhoPoroesDaTela();
+  setWizardStep(1);
+}
+
+function sincronizarRascunhoPoroesDaTela() {
+  planoPoroesDraft.forEach(item => {
+    const elPorao = document.getElementById(`planPorao_${item.uid}`);
+    const elDeck = document.getElementById(`planDeck_${item.uid}`);
+    const elProd = document.getElementById(`planProd_${item.uid}`);
+    const elTon = document.getElementById(`planTon_${item.uid}`);
+    if (elPorao) item.porao = elPorao.value.trim();
+    if (elDeck) item.deck = elDeck.value.trim();
+    if (elProd) item.produto = elProd.value.trim();
+    if (elTon) item.quantidade_planejada_t = parseTon(elTon.value);
+  });
+}
+
+function adicionarLinhaPoraoPlano() {
+  sincronizarRascunhoPoroesDaTela();
+  const proximoNum = String(planoPoroesDraft.length + 1);
+  const prodBase = getComboVal('opProduto') ? normalizarChave(getComboVal('opProduto')) : '';
+  planoPoroesDraft.push({
+    uid: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    porao: proximoNum,
+    deck: 'LH',
+    produto: prodBase,
+    quantidade_planejada_t: 0
+  });
+  renderListaPoroesPlano();
+}
+
+function removerLinhaPoraoPlano(uid) {
+  sincronizarRascunhoPoroesDaTela();
+  if (planoPoroesDraft.length <= 1) {
+    toast('Mantenha pelo menos 1 porão no plano.', 'info');
+    return;
+  }
+  planoPoroesDraft = planoPoroesDraft.filter(x => x.uid !== uid);
+  renderListaPoroesPlano();
+}
+
+function atualizarTotaisPlanoNaTela() {
+  sincronizarRascunhoPoroesDaTela();
+  const totalTon = planoPoroesDraft.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
+  const totalKg = totalTon * 1000;
+  document.getElementById('resumoQtdPoroes').textContent = planoPoroesDraft.length;
+  document.getElementById('resumoTotalTonPlano').textContent = `${fmtTonDireto(totalTon)} t`;
+  document.getElementById('resumoTotalKgPlano').textContent = `${fmtKg(totalKg)} kg`;
+}
+
+function renderListaPoroesPlano() {
+  const box = document.getElementById('listaPoroesPlano');
+  if (!box) return;
+
+  box.innerHTML = planoPoroesDraft.map((item, idx) => `
+    <div class="porao-plano-card">
+      <div class="porao-plano-head">
+        <span class="porao-plano-title">Item ${idx + 1} do Plano</span>
+        ${planoPoroesDraft.length > 1
+          ? `<button type="button" class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="removerLinhaPoraoPlano('${item.uid}')">Remover</button>`
+          : ''}
+      </div>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div>
+          <label>Porão *</label>
+          <div class="combo-wrap" data-combo="planPorao_${item.uid}"></div>
+        </div>
+        <div>
+          <label>Deck</label>
+          <div class="combo-wrap" data-combo="planDeck_${item.uid}"></div>
+        </div>
+        <div>
+          <label>Produto do Porão *</label>
+          <div class="combo-wrap" data-combo="planProd_${item.uid}"></div>
+        </div>
+        <div>
+          <label>Qtd. Planejada (t) *</label>
+          <input type="number" step="0.001" min="0" id="planTon_${item.uid}"
+                 value="${item.quantidade_planejada_t || ''}" placeholder="Ex: 9000 ou 10200"
+                 oninput="atualizarTotaisPlanoNaTela()" />
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  planoPoroesDraft.forEach(item => {
+    initCombo({
+      id: `planPorao_${item.uid}`,
+      tipo: 'poroes',
+      initialValue: item.porao,
+      placeholder: 'Ex: 1, 2...',
+      onChange: () => atualizarTotaisPlanoNaTela(),
+      onInput: () => atualizarTotaisPlanoNaTela()
+    });
+    initCombo({
+      id: `planDeck_${item.uid}`,
+      tipo: 'decks',
+      initialValue: item.deck,
+      placeholder: 'Ex: LH, A...',
+      onChange: () => atualizarTotaisPlanoNaTela(),
+      onInput: () => atualizarTotaisPlanoNaTela()
+    });
+    initCombo({
+      id: `planProd_${item.uid}`,
+      tipo: 'cargas',
+      initialValue: item.produto,
+      placeholder: 'Ex: HULHA BETUMINOSA',
+      onChange: () => atualizarTotaisPlanoNaTela(),
+      onInput: () => atualizarTotaisPlanoNaTela()
+    });
+  });
+
+  atualizarTotaisPlanoNaTela();
+}
+
+document.getElementById('formOperacao').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  sincronizarRascunhoPoroesDaTela();
+
+  const editId = document.getElementById('opEditId').value;
+  const navio = await cadastrarOpcaoUnica('navios', getComboVal('opNavio'), true);
+  const empresa = await cadastrarOpcaoUnica('operadores', getComboVal('opEmpresa'), true);
+  const produtoPrincipal = await cadastrarOpcaoUnica('cargas', getComboVal('opProduto'), true);
+
+  if (!navio || !empresa || !produtoPrincipal) {
+    toast('Preencha Navio, Cliente/Operador e Produto principal.', 'error');
+    setWizardStep(1);
+    return;
+  }
+
+  const planoFinal = [];
+  for (const item of planoPoroesDraft) {
+    const poraoNorm = item.porao ? await cadastrarOpcaoUnica('poroes', item.porao, true) : '';
+    const deckNorm = item.deck ? await cadastrarOpcaoUnica('decks', item.deck, true) : '';
+    const prodNorm = item.produto ? await cadastrarOpcaoUnica('cargas', item.produto, true) : produtoPrincipal;
+    const tonNum = parseTon(item.quantidade_planejada_t);
+
+    if (poraoNorm || prodNorm || tonNum > 0) {
+      planoFinal.push({
+        porao: poraoNorm || '1',
+        deck: deckNorm || 'LH',
+        produto: prodNorm || produtoPrincipal,
+        quantidade_planejada_t: tonNum
+      });
+    }
+  }
+
+  const totalPlanejadoTon = planoFinal.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
+
+  const payload = {
+    navio,
+    empresa,
+    produto: produtoPrincipal,
+    tipo_operacao: document.getElementById('opTipo').value,
+    status: document.getElementById('opStatus').value,
+    plano_poroes: planoFinal,
+    total_planejado_t: totalPlanejadoTon
+  };
+
+  try {
+    if (editId) {
+      await db.collection(COL.OPERACOES).doc(editId).update(payload);
+      toast('Operação e plano de porões atualizados!', 'success');
+    } else {
+      payload.criado_em = new Date().toISOString();
+      await db.collection(COL.OPERACOES).add(payload);
+      toast('Operação criada com plano por porão!', 'success');
+    }
+    fecharModal('modalOperacao');
+  } catch (err) {
+    toast('Erro ao salvar operação: ' + err.message, 'error');
+  }
+});
+
+async function excluirOperacao(opId) {
+  const periodos = statePeriodos.filter(p => p.operacao_id === opId);
+  if (periodos.length > 0) {
+    alert('Exclua primeiro os períodos vinculados a esta operação.');
+    return;
+  }
+  if (!confirm('Confirma excluir esta operação?')) return;
+  await db.collection(COL.OPERACOES).doc(opId).delete();
+  toast('Operação excluída.', 'success');
+}
+
+// ============================================================================
+// 8. RENDERIZAÇÃO DAS OPERAÇÕES & PERÍODOS
+// ============================================================================
+function isPeriodoCorrente(periodo) {
+  if (!periodo) return false;
+  if ((periodo.status || 'aberto') === 'encerrado') return false;
+  const periodosDaOp = statePeriodos
+    .filter(p => p.operacao_id === periodo.operacao_id && (p.status || 'aberto') !== 'encerrado')
+    .sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')));
+  return periodosDaOp.length > 0 && periodosDaOp[0].id === periodo.id;
+}
+
 function renderOperacoes() {
   const container = document.getElementById('listaOperacoes');
-  const busca = (document.getElementById('filtroOpBusca').value || '').toLowerCase().trim();
+  const busca = normalizarBusca(document.getElementById('filtroOpBusca').value);
   const statusFiltro = document.getElementById('filtroOpStatus').value;
 
   const filtradas = stateOperacoes.filter(op => {
     if (statusFiltro !== 'todas' && (op.status || 'ativa') !== statusFiltro) return false;
     if (busca) {
-      const alvo = `${op.navio} ${op.empresa} ${op.produto}`.toLowerCase();
+      const planoTexto = (op.plano_poroes || []).map(x => `${x.porao} ${x.deck} ${x.produto}`).join(' ');
+      const alvo = normalizarBusca(`${op.navio} ${op.empresa} ${op.produto} ${planoTexto}`);
       if (!alvo.includes(busca)) return false;
     }
     return true;
@@ -1819,35 +2098,48 @@ function renderOperacoes() {
     container.innerHTML = `
       <div class="card" style="grid-column:1/-1;text-align:center;padding:32px;">
         <p style="color:var(--text-muted);margin-bottom:12px;">Nenhuma operação encontrada com os filtros atuais.</p>
-        <button class="btn btn-dark" onclick="abrirModalOperacao()">+ Criar Primeira Operação</button>
+        <button class="btn btn-primary" onclick="abrirModalOperacao()">+ Criar Primeira Operação</button>
       </div>`;
     return;
   }
 
   container.innerHTML = filtradas.map(op => {
-    const periodosOp = statePeriodos.filter(p => p.operacao_id === op.id);
+    const periodosOp = statePeriodos
+      .filter(p => p.operacao_id === op.id)
+      .sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')));
     const isAtiva = (op.status || 'ativa') === 'ativa';
-    const periodoCorrenteId = (periodosOp.find(p => (p.status || 'aberto') === 'aberto') || periodosOp[0])?.id;
+    const plano = Array.isArray(op.plano_poroes) ? op.plano_poroes : [];
+    const totalPlanoT = plano.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
+
+    const chipsHtml = plano.map(x =>
+      `<span class="plano-chip">Porão ${esc(x.porao)} (${esc(x.deck || 'LH')}) • ${esc(x.produto)} • <strong>${fmtTonDireto(x.quantidade_planejada_t)} t</strong></span>`
+    ).join('');
 
     const periodosHtml = periodosOp.length === 0
       ? `<div style="font-size:12px;color:#64748b;padding:6px 0;">Nenhum período aberto ainda.</div>`
       : periodosOp.map(p => {
-          const isCorrente = p.id === periodoCorrenteId && (p.status || 'aberto') === 'aberto';
-          const isEnc = p.status === 'encerrado';
+          const corrente = isPeriodoCorrente(p);
+          const encerrado = (p.status || 'aberto') === 'encerrado';
+          const badgeHtml = corrente
+            ? `<span class="badge badge-green">CORRENTE</span>`
+            : encerrado
+              ? `<span class="badge badge-gray">ENCERRADO</span>`
+              : `<span class="badge badge-amber">ANTERIOR</span>`;
+
           return `
-            <div class="periodo-item ${isCorrente ? 'periodo-corrente' : ''}">
+            <div class="periodo-item ${corrente ? 'periodo-corrente' : ''}">
               <div>
                 <div class="flex-gap" style="gap:6px;">
                   <span style="font-weight:700;font-size:13px;">${esc(p.turno_label || p.data)}</span>
-                  ${isCorrente ? '<span class="badge badge-blue">CORRENTE</span>' : ''}
-                  ${isEnc ? '<span class="badge badge-gray">ENCERRADO</span>' : (!isCorrente ? '<span class="badge badge-amber">ANTERIOR</span>' : '')}
+                  ${badgeHtml}
                 </div>
                 <div style="font-size:11px;color:#64748b;margin-top:2px;">${fmtDataHoraBR(p.inicio)} → ${fmtDataHoraBR(p.fim)}</div>
               </div>
               <div class="flex-gap">
-                <button class="btn btn-sm ${isCorrente ? 'btn-accent' : 'btn-outline'}" onclick="abrirConferencia('${op.id}', '${p.id}')">
-                  ${isCorrente ? 'Abrir' : 'Abrir / Corrigir'}
+                <button class="btn btn-sm ${corrente ? 'btn-accent' : 'btn-outline'}" onclick="abrirConferencia('${op.id}', '${p.id}')">
+                  ${corrente ? 'Abrir' : 'Abrir / Corrigir'}
                 </button>
+                <button class="btn btn-sm btn-outline" title="Editar horário do período" onclick="abrirModalEditarPeriodo('${p.id}')">🕒</button>
                 <button class="btn btn-sm btn-outline" title="Excluir período" onclick="excluirPeriodo('${p.id}')">🗑️</button>
               </div>
             </div>
@@ -1870,133 +2162,69 @@ function renderOperacoes() {
 
           <div class="op-meta">
             <div><strong>Produto:</strong> ${esc(op.produto)}</div>
+            ${totalPlanoT > 0 ? `<div><strong>Total Plano:</strong> ${fmtTonDireto(totalPlanoT)} t (${plano.length} porão/itens)</div>` : ''}
           </div>
+
+          ${chipsHtml ? `<div class="plano-chips">${chipsHtml}</div>` : ''}
 
           <div class="periodo-list">
             <div class="flex-between" style="margin-bottom:8px;">
-              <strong style="font-size:12px;color:var(--dark);">Períodos / Turnos (${periodosOp.length})</strong>
-              <button class="btn btn-sm btn-dark" onclick="abrirModalPeriodo('${op.id}')">+ Novo Período</button>
+              <strong style="font-size:12px;color:var(--primary);">Períodos / Turnos (${periodosOp.length})</strong>
+              <button class="btn btn-sm btn-primary" onclick="abrirModalPeriodo('${op.id}')">+ Novo Período</button>
             </div>
             ${periodosHtml}
           </div>
         </div>
 
         <div class="flex-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-light);">
-          <div class="flex-gap">
-            <button class="btn btn-sm btn-outline" onclick="abrirModalOperacao('${op.id}')">✏️ Editar</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirRelatorioNavioPorId('${op.id}')">📊 Relatório Navio</button>
-          </div>
-          <button class="btn btn-sm btn-soft-danger" onclick="excluirOperacao('${op.id}')">Excluir</button>
+          <button class="btn btn-sm btn-outline" onclick="abrirModalOperacao('${op.id}')">✏️ Editar Operação / Plano</button>
+          <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="excluirOperacao('${op.id}')">Excluir</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function abrirModalOperacao(opId = null) {
-  document.getElementById('formOperacao').reset();
-  document.getElementById('opEditId').value = opId || '';
-  document.getElementById('modalOpTitulo').textContent = opId ? 'Editar Operação' : 'Nova Operação';
-
-  if (opId) {
-    const op = stateOperacoes.find(o => o.id === opId);
-    if (op) {
-      setComboVal('opNavio', op.navio || '');
-      setComboVal('opEmpresa', op.empresa || '');
-      setComboVal('opProduto', op.produto || '');
-      document.getElementById('opTipo').value = op.tipo_operacao || 'descarga';
-      document.getElementById('opStatus').value = op.status || 'ativa';
-    }
-  } else {
-    setComboVal('opNavio', '');
-    setComboVal('opEmpresa', '');
-    setComboVal('opProduto', '');
-  }
-  abrirModal('modalOperacao');
-}
-
-document.getElementById('formOperacao').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const editId = document.getElementById('opEditId').value;
-  const navio = await garantirCadastroNoBanco('navios', getComboVal('opNavio'));
-  const empresa = await garantirCadastroNoBanco('operadores', getComboVal('opEmpresa'));
-  const produto = await garantirCadastroNoBanco('cargas', getComboVal('opProduto'));
-
-  if (!navio || !empresa || !produto) {
-    toast('Preencha Navio, Cliente/Operador e Produto.', 'error');
-    return;
-  }
-
-  const payload = {
-    navio,
-    empresa,
-    produto,
-    tipo_operacao: document.getElementById('opTipo').value,
-    status: document.getElementById('opStatus').value
-  };
-
-  try {
-    if (editId) {
-      await db.collection(COL.OPERACOES).doc(editId).update(payload);
-      toast('Operação atualizada!', 'success');
-    } else {
-      payload.criado_em = new Date().toISOString();
-      await db.collection(COL.OPERACOES).add(payload);
-      toast('Operação criada com sucesso!', 'success');
-    }
-    fecharModal('modalOperacao');
-  } catch (err) {
-    toast('Erro ao salvar operação: ' + err.message, 'error');
-  }
-});
-
-async function excluirOperacao(opId) {
-  const periodos = statePeriodos.filter(p => p.operacao_id === opId);
-  if (periodos.length > 0) {
-    alert('Exclua primeiro os períodos vinculados a esta operação.');
-    return;
-  }
-  if (!confirm('Confirma excluir esta operação?')) return;
-  await db.collection(COL.OPERACOES).doc(opId).delete();
-  toast('Operação excluída.', 'success');
-}
-
+// ============================================================================
+// 9. PERÍODOS & CONFERÊNCIA DO TURNO
+// ============================================================================
 function abrirModalPeriodo(operacaoId) {
   const op = stateOperacoes.find(o => o.id === operacaoId);
   document.getElementById('perOperacaoId').value = operacaoId;
   document.getElementById('perEditId').value = '';
   document.getElementById('modalPeriodoTitulo').textContent = `Novo Período — ${op ? op.navio : ''}`;
   document.getElementById('btnSubmitPeriodo').textContent = 'Criar e Abrir Período';
-
-  const hoje = new Date().toISOString().slice(0, 10);
-  document.getElementById('perData').value = hoje;
+  document.getElementById('perData').value = new Date().toISOString().slice(0, 10);
   document.getElementById('perTurnoPreset').value = '07:00|12:59';
   atualizarHorariosTurno();
   abrirModal('modalPeriodo');
 }
 
-function abrirModalEditarPeriodoAtivo() {
-  if (!periodoAtivo || !operacaoAtiva) return;
-  document.getElementById('perOperacaoId').value = operacaoAtiva.id;
-  document.getElementById('perEditId').value = periodoAtivo.id;
-  document.getElementById('modalPeriodoTitulo').textContent = `Editar Horário — ${operacaoAtiva.navio}`;
+function abrirModalEditarPeriodo(periodoId) {
+  const p = statePeriodos.find(x => x.id === periodoId);
+  if (!p) return;
+  const op = stateOperacoes.find(o => o.id === p.operacao_id);
+  document.getElementById('perOperacaoId').value = p.operacao_id;
+  document.getElementById('perEditId').value = p.id;
+  document.getElementById('modalPeriodoTitulo').textContent = `Editar Horário do Período — ${op ? op.navio : ''}`;
   document.getElementById('btnSubmitPeriodo').textContent = 'Salvar Alterações';
-
-  document.getElementById('perData').value = periodoAtivo.data || '';
+  document.getElementById('perData').value = p.data || '';
   document.getElementById('perTurnoPreset').value = 'custom';
-  document.getElementById('perInicio').value = periodoAtivo.inicio || '';
-  document.getElementById('perFim').value = periodoAtivo.fim || '';
+  document.getElementById('perInicio').value = p.inicio || '';
+  document.getElementById('perFim').value = p.fim || '';
   abrirModal('modalPeriodo');
+}
+
+function abrirModalEditarPeriodoAtivo() {
+  if (periodoAtivo) abrirModalEditarPeriodo(periodoAtivo.id);
 }
 
 function atualizarHorariosTurno() {
   const data = document.getElementById('perData').value;
   const preset = document.getElementById('perTurnoPreset').value;
   if (!data || preset === 'custom') return;
-
   const [hIni, hFim] = preset.split('|');
   document.getElementById('perInicio').value = `${data}T${hIni}`;
-
   if (hFim === '00:59') {
     const dt = new Date(data + 'T12:00:00');
     dt.setDate(dt.getDate() + 1);
@@ -2046,9 +2274,12 @@ document.getElementById('formPeriodo').addEventListener('submit', async (e) => {
 
 async function alternarStatusPeriodoAtivo() {
   if (!periodoAtivo) return;
-  const novoStatus = (periodoAtivo.status || 'aberto') === 'aberto' ? 'encerrado' : 'aberto';
+  const atualEncerrado = (periodoAtivo.status || 'aberto') === 'encerrado';
+  const novoStatus = atualEncerrado ? 'aberto' : 'encerrado';
   await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ status: novoStatus });
-  toast(novoStatus === 'encerrado' ? 'Período encerrado (continua editável para correções).' : 'Período reaberto como corrente.', 'success');
+  periodoAtivo.status = novoStatus;
+  atualizarCabecalhoPeriodoAtivo();
+  toast(novoStatus === 'encerrado' ? 'Período marcado como encerrado (continua editável).' : 'Período reaberto!', 'info');
 }
 
 async function excluirPeriodo(periodoId) {
@@ -2062,36 +2293,36 @@ async function excluirPeriodo(periodoId) {
   toast('Período excluído.', 'success');
 }
 
-// ============================================================================
-// 8. TELA DE CONFERÊNCIA DO PERÍODO
-// ============================================================================
 function atualizarCabecalhoPeriodoAtivo() {
   if (!operacaoAtiva || !periodoAtivo) return;
-  const periodosOp = statePeriodos.filter(p => p.operacao_id === operacaoAtiva.id);
-  const corrente = periodosOp.find(p => (p.status || 'aberto') === 'aberto') || periodosOp[0];
-  const isCorrente = corrente && corrente.id === periodoAtivo.id && (periodoAtivo.status || 'aberto') === 'aberto';
-  const isEnc = periodoAtivo.status === 'encerrado';
+  const corrente = isPeriodoCorrente(periodoAtivo);
+  const encerrado = (periodoAtivo.status || 'aberto') === 'encerrado';
 
-  document.getElementById('navConfSub').textContent = operacaoAtiva.navio;
+  document.getElementById('navConferencia').textContent = `Conferência: ${operacaoAtiva.navio}`;
   document.getElementById('confBadgeTipo').textContent = (operacaoAtiva.tipo_operacao || '').toUpperCase();
 
-  const badgeSt = document.getElementById('confBadgePeriodoStatus');
-  if (isCorrente) {
-    badgeSt.className = 'badge badge-green';
-    badgeSt.textContent = 'PERÍODO CORRENTE';
-  } else if (isEnc) {
-    badgeSt.className = 'badge badge-gray';
-    badgeSt.textContent = 'PERÍODO ENCERRADO (EDITÁVEL)';
+  const badgeStatus = document.getElementById('confBadgePeriodoStatus');
+  const bannerAnt = document.getElementById('bannerPeriodoAnterior');
+  const btnToggle = document.getElementById('btnToggleStatusPeriodo');
+
+  if (corrente) {
+    badgeStatus.className = 'badge badge-green';
+    badgeStatus.textContent = 'PERÍODO CORRENTE (ABERTO)';
+    bannerAnt.classList.add('hidden');
   } else {
-    badgeSt.className = 'badge badge-amber';
-    badgeSt.textContent = 'PERÍODO ANTERIOR (EDITÁVEL)';
+    badgeStatus.className = encerrado ? 'badge badge-gray' : 'badge badge-amber';
+    badgeStatus.textContent = encerrado ? 'PERÍODO ENCERRADO (EDITÁVEL)' : 'PERÍODO ANTERIOR (EDITÁVEL)';
+    bannerAnt.classList.remove('hidden');
   }
 
-  document.getElementById('bannerPeriodoAnterior').classList.toggle('hidden', isCorrente);
-  document.getElementById('btnToggleStatusPeriodo').textContent = isEnc ? '🔓 Reabrir Turno' : '🔒 Encerrar Turno';
+  btnToggle.textContent = encerrado ? '🔓 Reabrir Período' : '🔒 Encerrar Período';
+
+  const plano = Array.isArray(operacaoAtiva.plano_poroes) ? operacaoAtiva.plano_poroes : [];
+  const totalPlanoT = plano.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
+
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
   document.getElementById('confSubtituloPeriodo').textContent =
-    `${operacaoAtiva.empresa} • ${periodoAtivo.turno_label || periodoAtivo.data} (${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)})`;
+    `${operacaoAtiva.empresa}${totalPlanoT > 0 ? ' • Plano: ' + fmtTonDireto(totalPlanoT) + ' t' : ''} • ${periodoAtivo.turno_label || periodoAtivo.data} (${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)})`;
 }
 
 function abrirConferencia(operacaoId, periodoId) {
@@ -2119,29 +2350,26 @@ function abrirConferencia(operacaoId, periodoId) {
   document.getElementById('poseidonStatusBox').innerHTML =
     'Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.';
   renderTabelaPoseidon();
+  cancelarEdicaoParalisacao();
 
   if (unsubPesagens) unsubPesagens();
-  unsubPesagens = db.collection(COL.PESAGENS)
-    .where('periodo_id', '==', periodoId)
-    .onSnapshot(snap => {
-      statePesagensPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      statePesagensPeriodo.sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
-      atualizarKPIs();
-      renderTabelaConferidas();
-      renderTabelaPoseidon();
-      renderResumoTally();
-    });
+  unsubPesagens = db.collection(COL.PESAGENS).where('periodo_id', '==', periodoId).onSnapshot(snap => {
+    statePesagensPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    statePesagensPeriodo.sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+    atualizarKPIs();
+    renderTabelaConferidas();
+    renderTabelaPoseidon();
+    renderResumoTally();
+  });
 
   if (unsubParalisacoes) unsubParalisacoes();
-  unsubParalisacoes = db.collection(COL.PARALISACOES)
-    .where('periodo_id', '==', periodoId)
-    .onSnapshot(snap => {
-      stateParalisacoesPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      stateParalisacoesPeriodo.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
-      atualizarKPIs();
-      renderTabelaParalisacoes();
-      renderResumoTally();
-    });
+  unsubParalisacoes = db.collection(COL.PARALISACOES).where('periodo_id', '==', periodoId).onSnapshot(snap => {
+    stateParalisacoesPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    stateParalisacoesPeriodo.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
+    atualizarKPIs();
+    renderTabelaParalisacoes();
+    renderResumoTally();
+  });
 
   trocarAbaConf('poseidon');
   navegar('conferencia');
@@ -2150,23 +2378,19 @@ function abrirConferencia(operacaoId, periodoId) {
 async function salvarDefaultsPeriodo() {
   if (!periodoAtivo) return;
   const defaults = {
-    terno: await garantirCadastroNoBanco('ternos', getComboVal('defTerno')),
-    porao: await garantirCadastroNoBanco('poroes', getComboVal('defPorao')),
-    deck: await garantirCadastroNoBanco('decks', getComboVal('defDeck')),
-    equipamento: await garantirCadastroNoBanco('equipamentos', getComboVal('defEquipamento')),
-    origem_destino: await garantirCadastroNoBanco('origem_destino', getComboVal('defOrigemDestino'))
+    terno: await ensureComboSaved('defTerno'),
+    porao: await ensureComboSaved('defPorao'),
+    deck: await ensureComboSaved('defDeck'),
+    equipamento: await ensureComboSaved('defEquipamento'),
+    origem_destino: await ensureComboSaved('defOrigemDestino')
   };
   await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ defaults });
   periodoAtivo.defaults = defaults;
-  setComboVal('defTerno', defaults.terno);
-  setComboVal('defPorao', defaults.porao);
-  setComboVal('defDeck', defaults.deck);
-  setComboVal('defEquipamento', defaults.equipamento);
-  setComboVal('defOrigemDestino', defaults.origem_destino);
-  toast('Padrões de lançamento salvos!', 'success');
+  toast('Padrões de lançamento salvos para este turno!', 'success');
 }
 
 function trocarAbaConf(aba) {
+  fecharTodosCombos();
   ['poseidon', 'conferidas', 'paralisacoes', 'resumo'].forEach(k => {
     const cap = k.charAt(0).toUpperCase() + k.slice(1);
     document.getElementById(`paneConf${cap}`).classList.toggle('hidden', k !== aba);
@@ -2179,18 +2403,16 @@ function atualizarKPIs() {
   const totalViagens = statePesagensPeriodo.length;
   const totalKg = statePesagensPeriodo.reduce((acc, p) => acc + parsePesoKg(p.peso_liquido), 0);
   const mediaKg = totalViagens > 0 ? totalKg / totalViagens : 0;
-
   const poroesSet = new Set(statePesagensPeriodo.map(p => p.porao).filter(Boolean));
   const totalMinPar = stateParalisacoesPeriodo.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
 
   document.getElementById('kpiViagens').textContent = totalViagens;
-  document.getElementById('kpiPesoTotalTon').textContent = `${fmtTon(totalKg)} t`;
   document.getElementById('kpiPesoTotalKg').textContent = `${fmtKg(totalKg)} kg`;
+  document.getElementById('kpiPesoTotalTon').textContent = `${fmtTon(totalKg)} t`;
   document.getElementById('kpiMediaViagem').textContent = `${fmtKg(mediaKg)} kg`;
   document.getElementById('kpiPoroesResumo').textContent = `Porões: ${poroesSet.size > 0 ? [...poroesSet].sort().join(', ') : '—'}`;
   document.getElementById('kpiParalisacaoMin').textContent = `${totalMinPar} min`;
   document.getElementById('kpiParalisacaoQtd').textContent = `${stateParalisacoesPeriodo.length} ocorrência(s)`;
-
   document.getElementById('countTabConferidas').textContent = totalViagens;
   document.getElementById('countTabParalisacoes').textContent = stateParalisacoesPeriodo.length;
 
@@ -2204,16 +2426,49 @@ function atualizarKPIs() {
 }
 
 // ============================================================================
-// 9. CAPTURA POSEIDON (URL FIXA DO WORKER) & CONFERÊNCIA
+// 10. CAPTURA POSEIDON, CONFERÊNCIA, PARALISAÇÕES, EQUIPE, TALLY & CADASTROS
 // ============================================================================
-async function capturarPoseidon() {
+function abrirModalPoseidonCfg() {
+  document.getElementById('cfgPoseidonUrl').value = localStorage.getItem(STORAGE_POSEIDON_URL) || '';
+  abrirModal('modalPoseidonCfg');
+}
+
+function salvarPoseidonUrl() {
+  const url = document.getElementById('cfgPoseidonUrl').value.trim();
+  localStorage.setItem(STORAGE_POSEIDON_URL, url);
+  fecharModal('modalPoseidonCfg');
+  toast('URL do Worker Poseidon salva!', 'success');
+}
+
+async function capturarPoseidon(modoSimulacao = false) {
   if (!periodoAtivo || !operacaoAtiva) return;
   const statusBox = document.getElementById('poseidonStatusBox');
   const btn = document.getElementById('btnSyncPoseidon');
-
   const dataInicioBR = isoToPoseidonBR(periodoAtivo.inicio);
   const dataFimBR = isoToPoseidonBR(periodoAtivo.fim);
   const navio = (operacaoAtiva.navio || '').trim();
+
+  if (modoSimulacao) {
+    const baseDate = dataInicioBR.split(' ')[0] || '14/12/2026';
+    statePoseidonRegistros = [
+      { ticket_id: '901241', placa: 'QHA4B21', entrada: `${baseDate} 07:12`, saida: `${baseDate} 07:24`, peso_liquido: '28450' },
+      { ticket_id: '901242', placa: 'RXL9J88', entrada: `${baseDate} 07:18`, saida: `${baseDate} 07:31`, peso_liquido: '29120' },
+      { ticket_id: '901243', placa: 'MKN3E10', entrada: `${baseDate} 07:25`, saida: `${baseDate} 07:39`, peso_liquido: '27980' },
+      { ticket_id: '901244', placa: 'BCT7A55', entrada: `${baseDate} 07:33`, saida: `${baseDate} 07:46`, peso_liquido: '28890' }
+    ];
+    statusBox.className = 'alert alert-warn';
+    statusBox.innerHTML = `<strong>Modo Simulação:</strong> 4 tickets fictícios carregados para <strong>${esc(navio)}</strong>.`;
+    renderTabelaPoseidon();
+    return;
+  }
+
+  const workerUrl = localStorage.getItem(STORAGE_POSEIDON_URL) || '';
+  if (!workerUrl) {
+    statusBox.className = 'alert alert-warn';
+    statusBox.innerHTML = 'Configure primeiro a URL do seu <strong>Cloudflare Worker</strong> no botão <em>⚙️ Worker Poseidon</em>.';
+    abrirModalPoseidonCfg();
+    return;
+  }
 
   btn.disabled = true;
   btn.textContent = '⏳ Consultando Poseidon...';
@@ -2221,17 +2476,14 @@ async function capturarPoseidon() {
   statusBox.textContent = `Consultando Poseidon para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
 
   try {
-    const resp = await fetch(POSEIDON_WORKER_URL, {
+    const resp = await fetch(workerUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data_inicio: dataInicioBR, data_fim: dataFimBR, navio })
     });
-
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
-    if (!data || !Array.isArray(data.registros)) {
-      throw new Error(data.erro || 'Resposta inesperada do Worker.');
-    }
+    if (!data || !Array.isArray(data.registros)) throw new Error(data.erro || 'Resposta inesperada do Worker.');
 
     statePoseidonRegistros = data.registros;
     statusBox.className = 'alert alert-info';
@@ -2248,10 +2500,7 @@ async function capturarPoseidon() {
 
 function getTicketsConferidosSet() {
   const set = new Set();
-  statePesagensPeriodo.forEach(p => {
-    const t = String(p.ticket || '').trim();
-    if (t) set.add(t);
-  });
+  statePesagensPeriodo.forEach(p => { const t = String(p.ticket || '').trim(); if (t) set.add(t); });
   return set;
 }
 
@@ -2259,7 +2508,7 @@ function renderTabelaPoseidon() {
   const tbody = document.getElementById('tbodyPoseidon');
   const conferidosSet = getTicketsConferidosSet();
   const filtroStatus = document.getElementById('filtroPoseidonStatus').value;
-  const busca = (document.getElementById('filtroPoseidonBusca').value || '').toLowerCase().trim();
+  const busca = normalizarBusca(document.getElementById('filtroPoseidonBusca').value);
 
   const pendentesTotal = statePoseidonRegistros.filter(r => !conferidosSet.has(String(r.ticket_id).trim())).length;
   document.getElementById('countTabPoseidon').textContent = pendentesTotal;
@@ -2272,7 +2521,7 @@ function renderTabelaPoseidon() {
     const jaFoi = conferidosSet.has(tk);
     if (filtroStatus === 'pendentes' && jaFoi) return false;
     if (filtroStatus === 'conferidos' && !jaFoi) return false;
-    if (busca && !`${tk} ${r.placa}`.toLowerCase().includes(busca)) return false;
+    if (busca && !normalizarBusca(`${tk} ${r.placa}`).includes(busca)) return false;
     return true;
   });
 
@@ -2285,8 +2534,6 @@ function renderTabelaPoseidon() {
   tbody.innerHTML = filtrados.map(r => {
     const tk = String(r.ticket_id || '').trim();
     const jaFoi = conferidosSet.has(tk);
-    const kg = parsePesoKg(r.peso_liquido);
-
     return `
       <tr class="${jaFoi ? 'row-conferida' : ''}">
         <td>${jaFoi ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotaoLotePoseidon()" />`}</td>
@@ -2296,7 +2543,7 @@ function renderTabelaPoseidon() {
         <td><strong>${esc(r.placa)}</strong></td>
         <td>${esc(r.entrada || '—')}</td>
         <td>${esc(r.saida || '—')}</td>
-        <td class="num"><strong>${fmtKg(kg)}</strong></td>
+        <td class="num"><strong>${fmtKg(parsePesoKg(r.peso_liquido))}</strong></td>
       </tr>
     `;
   }).join('');
@@ -2316,10 +2563,15 @@ function atualizarBotaoLotePoseidon() {
   document.getElementById('btnConfirmarLotePoseidon').classList.toggle('hidden', qtd === 0);
 }
 
+function obterProdutoPorPorao(porao) {
+  if (!operacaoAtiva || !Array.isArray(operacaoAtiva.plano_poroes)) return operacaoAtiva?.produto || '';
+  const match = operacaoAtiva.plano_poroes.find(x => normalizarChave(x.porao) === normalizarChave(porao));
+  return (match && match.produto) ? match.produto : (operacaoAtiva.produto || '');
+}
+
 function abrirModalConferirTicket(ticketId) {
   const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === String(ticketId).trim());
   if (!reg) return;
-
   document.getElementById('modalPesagemTitulo').textContent = `Conferir Ticket #${reg.ticket_id}`;
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'poseidon';
@@ -2328,14 +2580,12 @@ function abrirModalConferirTicket(ticketId) {
   document.getElementById('pesPlaca').value = reg.placa || '';
   document.getElementById('pesDataHora').value = reg.saida || reg.entrada || fmtDataHoraBR(new Date().toISOString().slice(0, 16));
   document.getElementById('pesLiquido').value = Math.round(parsePesoKg(reg.peso_liquido));
-
   setComboVal('pesTerno', getComboVal('defTerno'));
   setComboVal('pesPorao', getComboVal('defPorao'));
   setComboVal('pesDeck', getComboVal('defDeck'));
   setComboVal('pesEquipamento', getComboVal('defEquipamento'));
   setComboVal('pesOrigemDestino', getComboVal('defOrigemDestino'));
   document.getElementById('pesObs').value = '';
-
   abrirModal('modalPesagem');
 }
 
@@ -2348,21 +2598,18 @@ function abrirModalManual() {
   document.getElementById('pesPlaca').value = '';
   document.getElementById('pesDataHora').value = fmtDataHoraBR(new Date().toISOString().slice(0, 16));
   document.getElementById('pesLiquido').value = '';
-
   setComboVal('pesTerno', getComboVal('defTerno'));
   setComboVal('pesPorao', getComboVal('defPorao'));
   setComboVal('pesDeck', getComboVal('defDeck'));
   setComboVal('pesEquipamento', getComboVal('defEquipamento'));
   setComboVal('pesOrigemDestino', getComboVal('defOrigemDestino'));
   document.getElementById('pesObs').value = '';
-
   abrirModal('modalPesagem');
 }
 
 function abrirModalEditarConferida(pesId) {
   const p = statePesagensPeriodo.find(x => x.id === pesId);
   if (!p) return;
-
   document.getElementById('modalPesagemTitulo').textContent = `Editar Pesagem #${p.ticket}`;
   document.getElementById('pesEditId').value = p.id;
   document.getElementById('pesOrigemRegistro').value = p.origem_registro || 'poseidon';
@@ -2377,14 +2624,12 @@ function abrirModalEditarConferida(pesId) {
   setComboVal('pesEquipamento', p.equipamento || '');
   setComboVal('pesOrigemDestino', p.origem_destino || '');
   document.getElementById('pesObs').value = p.observacao || '';
-
   abrirModal('modalPesagem');
 }
 
 document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!periodoAtivo || !operacaoAtiva) return;
-
   const editId = document.getElementById('pesEditId').value;
   const ticket = document.getElementById('pesTicket').value.trim();
 
@@ -2393,11 +2638,16 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
     return;
   }
 
-  const terno = await garantirCadastroNoBanco('ternos', getComboVal('pesTerno'));
-  const porao = await garantirCadastroNoBanco('poroes', getComboVal('pesPorao'));
-  const deck = await garantirCadastroNoBanco('decks', getComboVal('pesDeck'));
-  const equipamento = await garantirCadastroNoBanco('equipamentos', getComboVal('pesEquipamento'));
-  const origem_destino = await garantirCadastroNoBanco('origem_destino', getComboVal('pesOrigemDestino'));
+  const terno = await ensureComboSaved('pesTerno');
+  const porao = await ensureComboSaved('pesPorao');
+  const deck = await ensureComboSaved('pesDeck');
+  const equipamento = await ensureComboSaved('pesEquipamento');
+  const origem_destino = await ensureComboSaved('pesOrigemDestino');
+
+  if (!terno || !porao) {
+    toast('Informe Terno e Porão.', 'error');
+    return;
+  }
 
   const payload = {
     periodo_id: periodoAtivo.id,
@@ -2405,21 +2655,19 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
     ticket,
     placa: document.getElementById('pesPlaca').value.trim().toUpperCase(),
     empresa: operacaoAtiva.empresa || '',
-    carga: operacaoAtiva.produto || '',
+    carga: obterProdutoPorPorao(porao),
     operacao_tipo: operacaoAtiva.tipo_operacao || '',
     data_hora: document.getElementById('pesDataHora').value.trim(),
     peso_liquido: Number(document.getElementById('pesLiquido').value) || 0,
-    terno,
-    porao,
-    deck,
-    equipamento,
-    origem_destino,
+    terno, porao, deck, equipamento, origem_destino,
     observacao: document.getElementById('pesObs').value.trim(),
     origem_registro: document.getElementById('pesOrigemRegistro').value
   };
 
   try {
     if (editId) {
+      payload.atualizado_em = new Date().toISOString();
+      payload.atualizado_por = currentUser ? currentUser.email : '';
       await db.collection(COL.PESAGENS).doc(editId).update(payload);
       toast('Pesagem atualizada!', 'success');
     } else {
@@ -2438,14 +2686,14 @@ async function confirmarSelecionadosPoseidon() {
   const selecionados = [...document.querySelectorAll('.chk-poseidon:checked')].map(c => c.value);
   if (selecionados.length === 0) return;
 
-  const terno = await garantirCadastroNoBanco('ternos', getComboVal('defTerno') || '1');
-  const porao = await garantirCadastroNoBanco('poroes', getComboVal('defPorao'));
-  const deck = await garantirCadastroNoBanco('decks', getComboVal('defDeck'));
-  const equipamento = await garantirCadastroNoBanco('equipamentos', getComboVal('defEquipamento'));
-  const origem_destino = await garantirCadastroNoBanco('origem_destino', getComboVal('defOrigemDestino'));
+  const terno = await ensureComboSaved('defTerno');
+  const porao = await ensureComboSaved('defPorao');
+  const deck = await ensureComboSaved('defDeck');
+  const equipamento = await ensureComboSaved('defEquipamento');
+  const origem_destino = await ensureComboSaved('defOrigemDestino');
 
   if (!porao) {
-    alert('Defina o Porão Padrão no Cabeçalho Fixo antes de confirmar em lote.');
+    alert('Defina o Porão Padrão na barra azul acima antes de confirmar em lote.');
     document.getElementById('defPorao').focus();
     return;
   }
@@ -2453,12 +2701,12 @@ async function confirmarSelecionadosPoseidon() {
   const conferidosSet = getTicketsConferidosSet();
   const batch = db.batch();
   let count = 0;
+  const cargaPorao = obterProdutoPorPorao(porao);
 
   selecionados.forEach(tk => {
     if (conferidosSet.has(tk)) return;
     const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === tk);
     if (!reg) return;
-
     const ref = db.collection(COL.PESAGENS).doc();
     batch.set(ref, {
       periodo_id: periodoAtivo.id,
@@ -2466,15 +2714,12 @@ async function confirmarSelecionadosPoseidon() {
       ticket: tk,
       placa: String(reg.placa || '').toUpperCase(),
       empresa: operacaoAtiva.empresa || '',
-      carga: operacaoAtiva.produto || '',
+      carga: cargaPorao,
       operacao_tipo: operacaoAtiva.tipo_operacao || '',
       data_hora: reg.saida || reg.entrada || '',
       peso_liquido: Math.round(parsePesoKg(reg.peso_liquido)),
-      terno,
-      porao,
-      deck,
-      equipamento,
-      origem_destino,
+      terno: terno || '1',
+      porao, deck, equipamento, origem_destino,
       observacao: '',
       origem_registro: 'poseidon',
       conferido_por: currentUser ? currentUser.email : '',
@@ -2489,20 +2734,14 @@ async function confirmarSelecionadosPoseidon() {
   }
 }
 
-// ============================================================================
-// 10. TABELA DE PESAGENS CONFERIDAS & EDIÇÃO EM MASSA
-// ============================================================================
 function renderTabelaConferidas() {
   const tbody = document.getElementById('tbodyConferidas');
   const poraoFiltro = document.getElementById('filtroConfPorao').value;
-  const busca = (document.getElementById('filtroConfBusca').value || '').toLowerCase().trim();
+  const busca = normalizarBusca(document.getElementById('filtroConfBusca').value);
 
   const filtradas = statePesagensPeriodo.filter(p => {
     if (poraoFiltro && String(p.porao) !== poraoFiltro) return false;
-    if (busca) {
-      const alvo = `${p.ticket} ${p.placa} ${p.terno} ${p.equipamento} ${p.origem_destino}`.toLowerCase();
-      if (!alvo.includes(busca)) return false;
-    }
+    if (busca && !normalizarBusca(`${p.ticket} ${p.placa} ${p.terno} ${p.equipamento} ${p.origem_destino}`).includes(busca)) return false;
     return true;
   });
 
@@ -2526,8 +2765,8 @@ function renderTabelaConferidas() {
       <td>${esc(p.origem_destino || '—')}</td>
       <td>${esc(p.observacao || '')}</td>
       <td>
-        <button class="btn btn-sm btn-outline" onclick="abrirModalEditarConferida('${p.id}')">✏️</button>
-        <button class="btn btn-sm btn-soft-danger" onclick="excluirPesagemUnica('${p.id}')">🗑️</button>
+        <button class="btn btn-sm btn-outline" title="Editar pesagem" onclick="abrirModalEditarConferida('${p.id}')">✏️</button>
+        <button class="btn btn-sm btn-outline" title="Excluir pesagem" style="color:var(--danger);" onclick="excluirPesagemUnica('${p.id}')">🗑️</button>
       </td>
     </tr>
   `).join('');
@@ -2556,9 +2795,7 @@ async function excluirPesagemUnica(id) {
 
 async function excluirSelecionadosConf() {
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
-  if (ids.length === 0) return;
-  if (!confirm(`Confirma excluir ${ids.length} pesagem(ns) selecionada(s)?`)) return;
-
+  if (ids.length === 0 || !confirm(`Confirma excluir ${ids.length} pesagem(ns) selecionada(s)?`)) return;
   const batch = db.batch();
   ids.forEach(id => batch.delete(db.collection(COL.PESAGENS).doc(id)));
   await batch.commit();
@@ -2568,7 +2805,11 @@ async function excluirSelecionadosConf() {
 function abrirModalEdicaoMassa() {
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0) return;
-  ['massaTerno', 'massaPorao', 'massaDeck', 'massaEquipamento', 'massaOrigemDestino'].forEach(k => setComboVal(k, ''));
+  setComboVal('massaTerno', '');
+  setComboVal('massaPorao', '');
+  setComboVal('massaDeck', '');
+  setComboVal('massaEquipamento', '');
+  setComboVal('massaOrigemDestino', '');
   document.getElementById('massaCountTitle').textContent = ids.length;
   abrirModal('modalEdicaoMassa');
 }
@@ -2579,63 +2820,30 @@ document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) 
   if (ids.length === 0) return;
 
   const updates = {};
-  if (getComboVal('massaTerno')) updates.terno = await garantirCadastroNoBanco('ternos', getComboVal('massaTerno'));
-  if (getComboVal('massaPorao')) updates.porao = await garantirCadastroNoBanco('poroes', getComboVal('massaPorao'));
-  if (getComboVal('massaDeck')) updates.deck = await garantirCadastroNoBanco('decks', getComboVal('massaDeck'));
-  if (getComboVal('massaEquipamento')) updates.equipamento = await garantirCadastroNoBanco('equipamentos', getComboVal('massaEquipamento'));
-  if (getComboVal('massaOrigemDestino')) updates.origem_destino = await garantirCadastroNoBanco('origem_destino', getComboVal('massaOrigemDestino'));
+  const terno = await ensureComboSaved('massaTerno');
+  const porao = await ensureComboSaved('massaPorao');
+  const deck = await ensureComboSaved('massaDeck');
+  const equip = await ensureComboSaved('massaEquipamento');
+  const orig = await ensureComboSaved('massaOrigemDestino');
 
-  if (Object.keys(updates).length === 0) {
-    fecharModal('modalEdicaoMassa');
-    return;
+  if (terno) updates.terno = terno;
+  if (porao) {
+    updates.porao = porao;
+    updates.carga = obterProdutoPorPorao(porao);
   }
+  if (deck) updates.deck = deck;
+  if (equip) updates.equipamento = equip;
+  if (orig) updates.origem_destino = orig;
 
-  const batch = db.batch();
-  ids.forEach(id => batch.update(db.collection(COL.PESAGENS).doc(id), updates));
-  await batch.commit();
+  if (Object.keys(updates).length > 0) {
+    updates.atualizado_em = new Date().toISOString();
+    updates.atualizado_por = currentUser ? currentUser.email : '';
+    const batch = db.batch();
+    ids.forEach(id => batch.update(db.collection(COL.PESAGENS).doc(id), updates));
+    await batch.commit();
+    toast(`${ids.length} registro(s) atualizado(s)!`, 'success');
+  }
   fecharModal('modalEdicaoMassa');
-  toast(`${ids.length} registro(s) atualizado(s)!`, 'success');
-});
-
-// ============================================================================
-// 11. PARALISAÇÕES & EQUIPE DO TURNO
-// ============================================================================
-document.getElementById('formParalisacao').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!periodoAtivo || !operacaoAtiva) return;
-
-  const editId = document.getElementById('parEditId').value;
-  const ini = document.getElementById('parInicio').value;
-  const fim = document.getElementById('parFim').value;
-  const duracaoMin = Math.max(0, Math.round((new Date(fim) - new Date(ini)) / 60000));
-
-  const motivo = await garantirCadastroNoBanco('motivos_paralisacao', getComboVal('parMotivo'));
-  const porao = await garantirCadastroNoBanco('poroes', getComboVal('parPorao'));
-  const terno = await garantirCadastroNoBanco('ternos', getComboVal('parTerno'));
-
-  const payload = {
-    periodo_id: periodoAtivo.id,
-    operacao_id: operacaoAtiva.id,
-    inicio: ini,
-    fim: fim,
-    duracao_min: duracaoMin,
-    motivo,
-    porao,
-    terno,
-    observacao: document.getElementById('parObs').value.trim()
-  };
-
-  if (editId) {
-    await db.collection(COL.PARALISACOES).doc(editId).update(payload);
-    toast('Paralisação atualizada!', 'success');
-    cancelarEdicaoParalisacao();
-  } else {
-    payload.criado_em = new Date().toISOString();
-    await db.collection(COL.PARALISACOES).add(payload);
-    document.getElementById('formParalisacao').reset();
-    ['parMotivo', 'parPorao', 'parTerno'].forEach(k => setComboVal(k, ''));
-    toast('Paralisação registrada!', 'success');
-  }
 });
 
 function editarParalisacao(id) {
@@ -2649,18 +2857,57 @@ function editarParalisacao(id) {
   setComboVal('parTerno', p.terno || '');
   document.getElementById('parObs').value = p.observacao || '';
   document.getElementById('tituloFormParalisacao').textContent = 'Editar Paralisação';
-  document.getElementById('btnSubmitParalisacao').textContent = 'Salvar Alteração';
+  document.getElementById('btnSubmitParalisacao').textContent = 'Salvar Alterações';
   document.getElementById('btnCancelarEditPar').classList.remove('hidden');
 }
 
 function cancelarEdicaoParalisacao() {
-  document.getElementById('parEditId').value = '';
   document.getElementById('formParalisacao').reset();
-  ['parMotivo', 'parPorao', 'parTerno'].forEach(k => setComboVal(k, ''));
+  document.getElementById('parEditId').value = '';
+  setComboVal('parMotivo', '');
+  setComboVal('parPorao', '');
+  setComboVal('parTerno', '');
   document.getElementById('tituloFormParalisacao').textContent = 'Registrar Paralisação';
   document.getElementById('btnSubmitParalisacao').textContent = '+ Lançar Paralisação';
   document.getElementById('btnCancelarEditPar').classList.add('hidden');
 }
+
+document.getElementById('formParalisacao').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!periodoAtivo || !operacaoAtiva) return;
+  const editId = document.getElementById('parEditId').value;
+  const ini = document.getElementById('parInicio').value;
+  const fim = document.getElementById('parFim').value;
+  const duracaoMin = Math.max(0, Math.round((new Date(fim) - new Date(ini)) / 60000));
+
+  const motivo = await ensureComboSaved('parMotivo');
+  const porao = await ensureComboSaved('parPorao');
+  const terno = await ensureComboSaved('parTerno');
+
+  if (!motivo) {
+    toast('Informe ou cadastre o motivo da paralisação.', 'error');
+    return;
+  }
+
+  const payload = {
+    periodo_id: periodoAtivo.id,
+    operacao_id: operacaoAtiva.id,
+    inicio: ini, fim, duracao_min: duracaoMin,
+    motivo, porao, terno,
+    observacao: document.getElementById('parObs').value.trim()
+  };
+
+  if (editId) {
+    payload.atualizado_em = new Date().toISOString();
+    await db.collection(COL.PARALISACOES).doc(editId).update(payload);
+    toast('Paralisação atualizada!', 'success');
+  } else {
+    payload.criado_em = new Date().toISOString();
+    await db.collection(COL.PARALISACOES).add(payload);
+    toast('Paralisação registrada!', 'success');
+  }
+  cancelarEdicaoParalisacao();
+});
 
 function renderTabelaParalisacoes() {
   const tbody = document.getElementById('tbodyParalisacoes');
@@ -2678,8 +2925,8 @@ function renderTabelaParalisacoes() {
       <td>${esc(p.terno || '—')}</td>
       <td>${esc(p.observacao || '')}</td>
       <td>
-        <button class="btn btn-sm btn-outline" onclick="editarParalisacao('${p.id}')">✏️</button>
-        <button class="btn btn-sm btn-soft-danger" onclick="excluirParalisacao('${p.id}')">🗑️</button>
+        <button class="btn btn-sm btn-outline" title="Editar paralisação" onclick="editarParalisacao('${p.id}')">✏️</button>
+        <button class="btn btn-sm btn-outline" title="Excluir paralisação" style="color:var(--danger);" onclick="excluirParalisacao('${p.id}')">🗑️</button>
       </td>
     </tr>
   `).join('');
@@ -2702,30 +2949,32 @@ function abrirModalEquipePeriodo() {
 function renderListaEquipeModal() {
   const box = document.getElementById('listaEquipeAtual');
   const eq = periodoAtivo.equipe || [];
-  if (eq.length === 0) {
-    box.innerHTML = `<div style="color:#64748b;font-size:13px;">Nenhum conferente escalado neste período ainda.</div>`;
-    return;
-  }
-  box.innerHTML = eq.map((m, idx) => `
-    <div class="periodo-item">
-      <div><strong>${esc(m.funcao)}:</strong> ${esc(m.nome)}</div>
-      <button class="btn btn-sm btn-soft-danger" onclick="removerMembroEquipe(${idx})">Remover</button>
-    </div>
-  `).join('');
+  box.innerHTML = eq.length === 0
+    ? `<div style="color:#64748b;font-size:13px;">Nenhum conferente escalado neste período ainda.</div>`
+    : eq.map((m, idx) => `
+        <div class="periodo-item">
+          <div><strong>${esc(m.funcao)}:</strong> ${esc(m.nome)}</div>
+          <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="removerMembroEquipe(${idx})">Remover</button>
+        </div>
+      `).join('');
 }
 
 async function adicionarMembroEquipe() {
   if (!periodoAtivo) return;
-  const funcao = await garantirCadastroNoBanco('funcoes', getComboVal('eqFuncao'));
-  const nome = await garantirCadastroNoBanco('associados', getComboVal('eqAssociado'));
+  const funcao = await ensureComboSaved('eqFuncao');
+  const nome = await ensureComboSaved('eqAssociado');
   if (!funcao || !nome) {
-    toast('Informe a Função e o Conferente.', 'error');
+    toast('Selecione ou digite a função e o conferente.', 'error');
     return;
   }
-
-  const eq = [...(periodoAtivo.equipe || []), { funcao, nome }];
-  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ equipe: eq });
-  periodoAtivo.equipe = eq;
+  const eq = periodoAtivo.equipe || [];
+  if (eq.some(m => normalizarChave(m.funcao) === funcao && normalizarChave(m.nome) === nome)) {
+    toast('Este conferente já está escalado nesta função.', 'info');
+    return;
+  }
+  const novaEq = [...eq, { funcao, nome }];
+  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ equipe: novaEq });
+  periodoAtivo.equipe = novaEq;
   setComboVal('eqAssociado', '');
   renderListaEquipeModal();
   toast('Conferente escalado!', 'success');
@@ -2740,9 +2989,6 @@ async function removerMembroEquipe(idx) {
   renderListaEquipeModal();
 }
 
-// ============================================================================
-// 12. RESUMO & TALLY DO PERÍODO
-// ============================================================================
 function agruparPor(lista, campo) {
   const map = {};
   lista.forEach(item => {
@@ -2757,8 +3003,8 @@ function agruparPor(lista, campo) {
 function renderTabelaGrupo(titulo, rows, totalKg) {
   if (rows.length === 0) return '';
   return `
-    <div style="margin-bottom:16px;">
-      <h4 style="font-size:13px;color:var(--dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;">${titulo}</h4>
+    <div style="margin-bottom:18px;">
+      <h4 style="font-size:14px;color:var(--primary);margin-bottom:8px;">${titulo}</h4>
       <div class="table-wrap">
         <table>
           <thead>
@@ -2796,24 +3042,20 @@ function renderResumoTally() {
   box.innerHTML = `
     <div class="op-meta" style="margin-bottom:16px;">
       <div><strong>Navio:</strong> ${esc(operacaoAtiva.navio)}</div>
-      <div><strong>Empresa:</strong> ${esc(operacaoAtiva.empresa)}</div>
+      <div><strong>Cliente / Operador:</strong> ${esc(operacaoAtiva.empresa)}</div>
       <div><strong>Produto:</strong> ${esc(operacaoAtiva.produto)}</div>
       <div><strong>Operação:</strong> ${esc((operacaoAtiva.tipo_operacao || '').toUpperCase())}</div>
       <div><strong>Período:</strong> ${esc(periodoAtivo.turno_label || periodoAtivo.data)}</div>
       <div><strong>Janela:</strong> ${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)}</div>
-      <div><strong>Total Viagens:</strong> ${statePesagensPeriodo.length}</div>
-      <div><strong>Total Peso:</strong> ${fmtKg(totalKg)} kg (${fmtTon(totalKg)} t)</div>
+      <div><strong>Total Geral Viagens:</strong> ${statePesagensPeriodo.length}</div>
+      <div><strong>Total Geral Peso:</strong> ${fmtKg(totalKg)} kg (${fmtTon(totalKg)} t)</div>
     </div>
-
     ${eq.length > 0 ? `
-      <div style="margin-bottom:16px;">
-        <h4 style="font-size:13px;color:var(--dark);margin-bottom:6px;text-transform:uppercase;">Equipe Escalada</h4>
-        <div class="flex-gap">
-          ${eq.map(m => `<span class="badge badge-blue">${esc(m.funcao)}: ${esc(m.nome)}</span>`).join('')}
-        </div>
+      <div style="margin-bottom:18px;">
+        <h4 style="font-size:14px;color:var(--primary);margin-bottom:6px;">Equipe Escalada</h4>
+        <div class="flex-gap">${eq.map(m => `<span class="badge badge-blue">${esc(m.funcao)}: ${esc(m.nome)}</span>`).join('')}</div>
       </div>
     ` : ''}
-
     <div class="form-grid">
       <div>${renderTabelaGrupo('Por Porão', agruparPor(statePesagensPeriodo, 'porao'), totalKg)}</div>
       <div>${renderTabelaGrupo('Por Terno', agruparPor(statePesagensPeriodo, 'terno'), totalKg)}</div>
@@ -2832,309 +3074,42 @@ function exportarCSVPeriodo() {
   }
   const headers = ['Navio', 'Empresa', 'Produto', 'Periodo', 'Ticket', 'Placa', 'DataHora', 'PesoLiquidoKg', 'Porao', 'Deck', 'Terno', 'Equipamento', 'OrigemDestino', 'Observacao'];
   const linhas = statePesagensPeriodo.map(p => [
-    operacaoAtiva.navio, operacaoAtiva.empresa, operacaoAtiva.produto,
-    periodoAtivo.turno_label || periodoAtivo.data,
-    p.ticket, p.placa, p.data_hora, parsePesoKg(p.peso_liquido),
-    p.porao, p.deck, p.terno, p.equipamento, p.origem_destino, p.observacao || ''
+    operacaoAtiva.navio, operacaoAtiva.empresa, operacaoAtiva.produto, periodoAtivo.turno_label || periodoAtivo.data,
+    p.ticket, p.placa, p.data_hora, parsePesoKg(p.peso_liquido), p.porao, p.deck, p.terno, p.equipamento, p.origem_destino, p.observacao || ''
   ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
-
-  baixarCSV(`tally_${operacaoAtiva.navio}_${periodoAtivo.data}.csv`, [headers.join(';'), ...linhas].join('\n'));
-}
-
-function baixarCSV(filename, content) {
-  const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+  const csv = '\uFEFF' + [headers.join(';'), ...linhas].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = filename;
+  a.download = `tally_${operacaoAtiva.navio}_${periodoAtivo.data}.csv`;
   a.click();
 }
 
-// ============================================================================
-// 13. RELATÓRIO GERAL DO NAVIO (CONSOLIDADO DE TODOS OS PERÍODOS)
-// ============================================================================
-function atualizarSelectRelatorioNavio() {
-  const sel = document.getElementById('selRelatorioNavioOp');
-  if (!sel) return;
-  const cur = sel.value;
-  sel.innerHTML = `<option value="">Selecione uma operação...</option>` +
-    stateOperacoes.map(op => `<option value="${op.id}">${esc(op.navio)} — ${esc(op.produto)} (${esc(op.empresa)})</option>`).join('');
-  if (cur && stateOperacoes.some(o => o.id === cur)) {
-    sel.value = cur;
-  } else if (operacaoAtiva) {
-    sel.value = operacaoAtiva.id;
-  }
-}
-
-function abrirRelatorioDoNavioAtivo() {
-  if (!operacaoAtiva) return;
-  abrirRelatorioNavioPorId(operacaoAtiva.id);
-}
-
-function abrirRelatorioNavioPorId(opId) {
-  atualizarSelectRelatorioNavio();
-  document.getElementById('selRelatorioNavioOp').value = opId;
-  navegar('relatorioNavio');
-  carregarRelatorioGeralNavio(opId);
-}
-
-async function carregarRelatorioGeralNavio(opId) {
-  const box = document.getElementById('conteudoRelatorioNavio');
-  if (!opId) {
-    relatorioNavioOpAtual = null;
-    relatorioNavioPesagens = [];
-    relatorioNavioParalisacoes = [];
-    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Selecione uma operação acima para visualizar o consolidado completo do navio.</div>`;
-    return;
-  }
-
-  const op = stateOperacoes.find(o => o.id === opId);
-  if (!op) return;
-  relatorioNavioOpAtual = op;
-
-  box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">⏳ Carregando dados consolidados do navio <strong>${esc(op.navio)}</strong>...</div>`;
-
-  try {
-    const [snapPes, snapPar] = await Promise.all([
-      db.collection(COL.PESAGENS).where('operacao_id', '==', opId).get(),
-      db.collection(COL.PARALISACOES).where('operacao_id', '==', opId).get()
-    ]);
-
-    relatorioNavioPesagens = snapPes.docs.map(d => ({ id: d.id, ...d.data() }));
-    relatorioNavioParalisacoes = snapPar.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    renderRelatorioGeralNavio();
-  } catch (err) {
-    box.innerHTML = `<div class="alert alert-err">Erro ao carregar relatório do navio: ${esc(err.message)}</div>`;
-  }
-}
-
-function renderRelatorioGeralNavio() {
-  const op = relatorioNavioOpAtual;
-  const box = document.getElementById('conteudoRelatorioNavio');
-  if (!op) return;
-
-  const periodosOp = statePeriodos
-    .filter(p => p.operacao_id === op.id)
-    .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
-
-  const totalViagens = relatorioNavioPesagens.length;
-  const totalKg = relatorioNavioPesagens.reduce((acc, p) => acc + parsePesoKg(p.peso_liquido), 0);
-  const mediaKg = totalViagens > 0 ? totalKg / totalViagens : 0;
-  const totalMinPar = relatorioNavioParalisacoes.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
-
-  // Produção por Período
-  const porPeriodo = periodosOp.map(per => {
-    const pesPer = relatorioNavioPesagens.filter(x => x.periodo_id === per.id);
-    const parPer = relatorioNavioParalisacoes.filter(x => x.periodo_id === per.id);
-    const kgPer = pesPer.reduce((acc, x) => acc + parsePesoKg(x.peso_liquido), 0);
-    const minPar = parPer.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
-    return {
-      id: per.id,
-      label: per.turno_label || per.data,
-      janela: `${fmtDataHoraBR(per.inicio)} → ${fmtDataHoraBR(per.fim)}`,
-      viagens: pesPer.length,
-      kg: kgPer,
-      parMin: minPar
-    };
-  });
-
-  // Distribuição por Porão com barra visual (estilo DESCARGA-BAGS)
-  const porPorao = agruparPor(relatorioNavioPesagens, 'porao');
-  const porTerno = agruparPor(relatorioNavioPesagens, 'terno');
-  const porEquip = agruparPor(relatorioNavioPesagens, 'equipamento');
-  const porOrig = agruparPor(relatorioNavioPesagens, 'origem_destino');
-
-  // Paralisações agrupadas por motivo
-  const parMotivoMap = {};
-  relatorioNavioParalisacoes.forEach(p => {
-    const m = p.motivo || 'Não informado';
-    if (!parMotivoMap[m]) parMotivoMap[m] = { motivo: m, qtd: 0, min: 0 };
-    parMotivoMap[m].qtd += 1;
-    parMotivoMap[m].min += Number(p.duracao_min) || 0;
-  });
-  const parPorMotivo = Object.values(parMotivoMap).sort((a, b) => b.min - a.min);
-
-  box.innerHTML = `
-    <div class="card">
-      <div class="flex-between" style="margin-bottom:12px;">
-        <div>
-          <h2 style="font-size:19px;">🚢 ${esc(op.navio)} — ${esc(op.produto)}</h2>
-          <div class="subtitle">${esc(op.empresa)} • ${(op.tipo_operacao || '').toUpperCase()} • ${periodosOp.length} período(s) registrado(s)</div>
-        </div>
-        <span class="badge ${(op.status || 'ativa') === 'ativa' ? 'badge-green' : 'badge-gray'}">${(op.status || 'ativa').toUpperCase()}</span>
-      </div>
-
-      <div class="kpi-grid" style="margin-bottom:0;">
-        <div class="kpi-box">
-          <div class="kpi-label">Total de Viagens</div>
-          <div class="kpi-value">${totalViagens}</div>
-          <div class="kpi-sub">${periodosOp.length} turno(s)</div>
-        </div>
-        <div class="kpi-box blue">
-          <div class="kpi-label">Total Movimentado</div>
-          <div class="kpi-value">${fmtTon(totalKg)} t</div>
-          <div class="kpi-sub">${fmtKg(totalKg)} kg</div>
-        </div>
-        <div class="kpi-box green">
-          <div class="kpi-label">Média por Viagem</div>
-          <div class="kpi-value">${fmtKg(mediaKg)} kg</div>
-          <div class="kpi-sub">${fmtTon(mediaKg)} t / viagem</div>
-        </div>
-        <div class="kpi-box amber">
-          <div class="kpi-label">Total Paralisações</div>
-          <div class="kpi-value">${totalMinPar} min</div>
-          <div class="kpi-sub">${(totalMinPar / 60).toFixed(1)} h (${relatorioNavioParalisacoes.length} ocorr.)</div>
-        </div>
-      </div>
-    </div>
-
-    ${porPorao.length > 0 ? `
-      <div class="card">
-        <div class="card-header"><span class="card-title">Distribuição por Porão</span></div>
-        <div class="form-grid">
-          ${porPorao.map(r => {
-            const pct = totalKg > 0 ? (r.kg / totalKg) * 100 : 0;
-            return `
-              <div class="subcard" style="margin-bottom:0;">
-                <div class="flex-between">
-                  <strong>Porão ${esc(r.chave)}</strong>
-                  <span style="color:var(--accent);font-weight:800;">${pct.toFixed(1)}%</span>
-                </div>
-                <div class="prog-track"><div class="prog-fill" style="width:${pct.toFixed(1)}%;"></div></div>
-                <div class="flex-between" style="margin-top:6px;font-size:12px;color:var(--text-muted);">
-                  <span>${r.viagens} viagem(ns)</span>
-                  <strong>${fmtTon(r.kg)} t (${fmtKg(r.kg)} kg)</strong>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    ` : ''}
-
-    <div class="card">
-      <div class="card-header"><span class="card-title">Produção por Período / Turno</span></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Período</th>
-              <th>Janela</th>
-              <th class="num">Viagens</th>
-              <th class="num">Peso Líquido (kg)</th>
-              <th class="num">Toneladas (t)</th>
-              <th class="num">Paralisações</th>
-              <th class="no-print">Ação</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${porPeriodo.length === 0
-              ? `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Nenhum período registrado.</td></tr>`
-              : porPeriodo.map(p => `
-                  <tr>
-                    <td><strong>${esc(p.label)}</strong></td>
-                    <td>${esc(p.janela)}</td>
-                    <td class="num">${p.viagens}</td>
-                    <td class="num">${fmtKg(p.kg)}</td>
-                    <td class="num"><strong>${fmtTon(p.kg)}</strong></td>
-                    <td class="num">${p.parMin} min</td>
-                    <td class="no-print"><button class="btn btn-sm btn-outline" onclick="abrirConferencia('${op.id}', '${p.id}')">Abrir</button></td>
-                  </tr>
-                `).join('')
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="form-grid">
-        <div>${renderTabelaGrupo('Por Terno', porTerno, totalKg)}</div>
-        <div>${renderTabelaGrupo('Por Equipamento', porEquip, totalKg)}</div>
-      </div>
-      <div class="form-grid">
-        <div>${renderTabelaGrupo('Por Origem / Destino', porOrig, totalKg)}</div>
-        <div>
-          <h4 style="font-size:13px;color:var(--dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;">Paralisações por Motivo</h4>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Motivo</th>
-                  <th class="num">Ocorrências</th>
-                  <th class="num">Minutos</th>
-                  <th class="num">Horas</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${parPorMotivo.length === 0
-                  ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px;">Sem paralisações registradas.</td></tr>`
-                  : parPorMotivo.map(m => `
-                      <tr>
-                        <td><strong>${esc(m.motivo)}</strong></td>
-                        <td class="num">${m.qtd}</td>
-                        <td class="num">${m.min} min</td>
-                        <td class="num">${(m.min / 60).toFixed(2)} h</td>
-                      </tr>
-                    `).join('')
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function exportarCSVNavioGeral() {
-  if (!relatorioNavioOpAtual || relatorioNavioPesagens.length === 0) {
-    toast('Não há pesagens neste navio para exportar.', 'error');
-    return;
-  }
-  const op = relatorioNavioOpAtual;
-  const perMap = {};
-  statePeriodos.forEach(p => perMap[p.id] = p.turno_label || p.data);
-
-  const headers = ['Navio', 'Empresa', 'Produto', 'Periodo', 'Ticket', 'Placa', 'DataHora', 'PesoLiquidoKg', 'Porao', 'Deck', 'Terno', 'Equipamento', 'OrigemDestino', 'Observacao'];
-  const linhas = relatorioNavioPesagens.map(p => [
-    op.navio, op.empresa, op.produto, perMap[p.periodo_id] || '',
-    p.ticket, p.placa, p.data_hora, parsePesoKg(p.peso_liquido),
-    p.porao, p.deck, p.terno, p.equipamento, p.origem_destino, p.observacao || ''
-  ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
-
-  baixarCSV(`relatorio_geral_${op.navio}.csv`, [headers.join(';'), ...linhas].join('\n'));
-}
-
-// ============================================================================
-// 14. CADASTROS AUXILIARES (SEM DUPLICIDADE CASE-INSENSITIVE)
-// ============================================================================
 function renderTelaCadastro() {
   const tabsBox = document.getElementById('tabsCadastros');
   if (!tabsBox) return;
-
   tabsBox.innerHTML = Object.entries(CADASTROS_META).map(([key, meta]) => `
-    <button class="sub-tab-btn ${key === abaCadAtual ? 'active' : ''}" onclick="selecionarAbaCadastro('${key}')">
+    <button class="tab-btn ${key === abaCadAtual ? 'active' : ''}" onclick="selecionarAbaCadastro('${key}')">
       ${meta.titulo} (${(stateCadastros[key] || []).length})
     </button>
   `).join('');
 
   const meta = CADASTROS_META[abaCadAtual];
-  document.getElementById('cadTituloSecao').textContent = cadEditId ? `Editar ${meta.titulo}` : `Gerenciar ${meta.titulo}`;
-  document.getElementById('btnCancelarEditCad').classList.toggle('hidden', !cadEditId);
-
-  const form = document.getElementById('formCadastro');
   const itemEdit = cadEditId ? (stateCadastros[abaCadAtual] || []).find(x => x.id === cadEditId) : null;
+  document.getElementById('cadTituloSecao').textContent = itemEdit ? `Editar ${meta.titulo}: ${itemEdit.nome}` : `Gerenciar ${meta.titulo}`;
+  document.getElementById('btnCancelarEditCad').classList.toggle('hidden', !itemEdit);
 
-  form.innerHTML = meta.campos.map(c => `
+  document.getElementById('formCadastro').innerHTML = meta.campos.map(c => `
     <div>
       <label>${c.label}</label>
       <input type="${c.type}" id="cadField_${c.key}" ${c.required ? 'required' : ''}
-             placeholder="${c.placeholder || ''}" value="${esc(itemEdit ? (itemEdit[c.key] ?? '') : '')}" />
+             value="${itemEdit ? esc(itemEdit[c.key] ?? '') : ''}" placeholder="${c.placeholder || ''}" />
     </div>
   `).join('') + `
     <div style="display:flex;align-items:end;">
-      <button type="submit" class="btn btn-dark" style="width:100%;">${cadEditId ? 'Salvar Alteração' : '+ Adicionar'}</button>
+      <button type="submit" class="btn ${itemEdit ? 'btn-warning' : 'btn-primary'}" style="width:100%;">
+        ${itemEdit ? 'Salvar Alteração' : '+ Adicionar'}
+      </button>
     </div>
   `;
 
@@ -3153,44 +3128,30 @@ function renderTelaCadastro() {
       ${meta.campos.map(c => `<td>${esc(item[c.key] ?? '—')}</td>`).join('')}
       <td><span class="badge ${item.ativo !== false ? 'badge-green' : 'badge-gray'}">${item.ativo !== false ? 'Ativo' : 'Inativo'}</span></td>
       <td>
-        <button class="btn btn-sm btn-outline" onclick="editarCadastro('${item.id}')">✏️</button>
+        <button class="btn btn-sm btn-outline" title="Editar detalhes" onclick="editarCadastro('${item.id}')">✏️</button>
         <button class="btn btn-sm btn-outline" onclick="toggleAtivoCadastro('${item.id}', ${item.ativo !== false})">${item.ativo !== false ? 'Desativar' : 'Ativar'}</button>
-        <button class="btn btn-sm btn-soft-danger" onclick="excluirCadastro('${item.id}')">🗑️</button>
+        <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="excluirCadastro('${item.id}')">🗑️</button>
       </td>
     </tr>
   `).join('');
 }
 
-function selecionarAbaCadastro(key) {
-  abaCadAtual = key;
-  cadEditId = null;
-  renderTelaCadastro();
-}
-
-function editarCadastro(id) {
-  cadEditId = id;
-  renderTelaCadastro();
-}
-
-function cancelarEdicaoCadastro() {
-  cadEditId = null;
-  renderTelaCadastro();
-}
+function selecionarAbaCadastro(key) { abaCadAtual = key; cadEditId = null; renderTelaCadastro(); }
+function editarCadastro(id) { cadEditId = id; renderTelaCadastro(); }
+function cancelarEdicaoCadastro() { cadEditId = null; renderTelaCadastro(); }
 
 document.getElementById('formCadastro').addEventListener('submit', async (e) => {
   e.preventDefault();
   const meta = CADASTROS_META[abaCadAtual];
   const docData = { tipo: abaCadAtual };
-
   meta.campos.forEach(c => {
-    const val = document.getElementById(`cadField_${c.key}`).value.trim().replace(/\s+/g, ' ');
-    docData[c.key] = c.key === 'nome' ? val.toUpperCase() : val;
+    const val = document.getElementById(`cadField_${c.key}`).value.trim();
+    docData[c.key] = c.key === 'nome' ? normalizarChave(val) : val;
   });
 
-  const chave = normKey(docData.nome);
-  const duplicado = (stateCadastros[abaCadAtual] || []).find(x => normKey(x.nome) === chave && x.id !== cadEditId);
+  const duplicado = (stateCadastros[abaCadAtual] || []).find(x => x.id !== cadEditId && normalizarChave(x.nome) === docData.nome);
   if (duplicado) {
-    toast(`Já existe um cadastro com o nome "${duplicado.nome}".`, 'error');
+    toast(`Já existe um cadastro com o nome "${duplicado.nome}" (sem diferenciação de maiúsculas/minúsculas).`, 'error');
     return;
   }
 
@@ -3207,19 +3168,16 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
   renderTelaCadastro();
 });
 
-async function toggleAtivoCadastro(id, atualAtivo) {
-  await db.collection(COL.CADASTROS).doc(id).update({ ativo: !atualAtivo });
-}
-
+async function toggleAtivoCadastro(id, atualAtivo) { await db.collection(COL.CADASTROS).doc(id).update({ ativo: !atualAtivo }); }
 async function excluirCadastro(id) {
   if (!confirm('Confirma excluir este item de cadastro?')) return;
+  if (cadEditId === id) cadEditId = null;
   await db.collection(COL.CADASTROS).doc(id).delete();
   toast('Registro excluído.', 'success');
 }
 
 async function popularCadastrosIniciais() {
-  if (!confirm('Deseja inserir listas iniciais padrão (Ternos, Porões, Funções, Decks, Equipamentos, Locais e Motivos)?')) return;
-
+  if (!confirm('Deseja inserir listas iniciais padrão (Ternos, Porões, Funções, Decks, Equipamentos, Locais e Motivos de Paralisação)?')) return;
   const sementes = [
     { tipo: 'ternos', nome: '1' }, { tipo: 'ternos', nome: '2' }, { tipo: 'ternos', nome: '3' }, { tipo: 'ternos', nome: '4' },
     { tipo: 'poroes', nome: '1' }, { tipo: 'poroes', nome: '2' }, { tipo: 'poroes', nome: '3' }, { tipo: 'poroes', nome: '4' }, { tipo: 'poroes', nome: '5' },
@@ -3231,29 +3189,20 @@ async function popularCadastrosIniciais() {
     { tipo: 'motivos_paralisacao', nome: 'QUEBRA DE EQUIPAMENTO' }, { tipo: 'motivos_paralisacao', nome: 'ABERTURA / FECHAMENTO DE PORÃO' },
     { tipo: 'motivos_paralisacao', nome: 'REFEIÇÃO / TROCA DE TURNO' }
   ];
-
   const batch = db.batch();
   let inseridos = 0;
-
   sementes.forEach(s => {
-    const jaExiste = (stateCadastros[s.tipo] || []).some(x => normKey(x.nome) === normKey(s.nome));
+    const jaExiste = (stateCadastros[s.tipo] || []).some(x => normalizarChave(x.nome) === s.nome);
     if (!jaExiste) {
-      const ref = db.collection(COL.CADASTROS).doc();
-      batch.set(ref, { tipo: s.tipo, nome: s.nome, ativo: true, criado_em: new Date().toISOString() });
+      batch.set(db.collection(COL.CADASTROS).doc(), { tipo: s.tipo, nome: s.nome, ativo: true, criado_em: new Date().toISOString() });
       inseridos++;
     }
   });
-
-  if (inseridos > 0) {
-    await batch.commit();
-    toast(`${inseridos} itens padrão carregados!`, 'success');
-  } else {
-    toast('Os padrões básicos já estavam cadastrados.', 'info');
-  }
+  if (inseridos > 0) { await batch.commit(); toast(`${inseridos} itens padrão carregados!`, 'success'); }
+  else { toast('Os padrões básicos já estavam cadastrados.', 'info'); }
 }
 
-// Inicializa todos os campos selecionáveis com cadastro direto
-inicializarCombos();
+inicializarTodosCombos();
 </script>
 </body>
 </html>
