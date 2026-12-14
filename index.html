@@ -607,9 +607,6 @@
       </div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="abrirModalPoseidonCfg()">
-        ⚙️ Worker Poseidon
-      </button>
       <span class="user-pill" id="userEmailLabel">—</span>
       <button class="btn btn-sm btn-danger" onclick="fazerLogout()">Sair</button>
     </div>
@@ -737,11 +734,8 @@
         <div class="card">
           <div class="card-header">
             <div class="flex-gap">
-              <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon(false)">
+              <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon()">
                 🔄 Sincronizar Poseidon
-              </button>
-              <button class="btn btn-outline" onclick="capturarPoseidon(true)" title="Gera tickets fictícios para testar o fluxo sem o Worker">
-                🧪 Simular Captura (Teste)
               </button>
               <button class="btn btn-success hidden" id="btnConfirmarLotePoseidon" onclick="confirmarSelecionadosPoseidon()">
                 ✅ Confirmar Selecionados (<span id="qtdSelPoseidon">0</span>)
@@ -1200,32 +1194,11 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: CONFIGURAÇÃO WORKER POSEIDON ==================== -->
-<div id="modalPoseidonCfg" class="modal-backdrop">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>Configuração da Integração Poseidon</h3>
-      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalPoseidonCfg')">✕</button>
-    </div>
-    <div class="alert alert-info">
-      Informe a URL do seu <strong>Cloudflare Worker</strong> (ou endpoint proxy) que consulta o Poseidon e retorna JSON com <code>registros</code>.
-    </div>
-    <div class="form-group">
-      <label>URL do Endpoint de Pesagens</label>
-      <input type="url" id="cfgPoseidonUrl" placeholder="https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens" />
-    </div>
-    <div class="modal-footer" style="justify-content:flex-end;">
-      <button type="button" class="btn btn-outline" onclick="fecharModal('modalPoseidonCfg')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="salvarPoseidonUrl()">Salvar URL</button>
-    </div>
-  </div>
-</div>
-
 <div id="toastContainer"></div>
 
 <script>
 // ============================================================================
-// 1. CONFIGURAÇÃO DO FIREBASE (Projeto: carga-geral)
+// 1. CONFIGURAÇÃO DO FIREBASE (Projeto: carga-geral) & WORKER POSEIDON
 // ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyAbjQJIAqjUiAM4FF-YzEsck7ipnqIIOTA",
@@ -1249,7 +1222,7 @@ const COL = {
   CADASTROS: 'conf_cadastros'
 };
 
-const STORAGE_POSEIDON_URL = 'imb_conf_poseidon_url_v1';
+const POSEIDON_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens";
 
 // ============================================================================
 // 2. ESTADO GLOBAL EM MEMÓRIA
@@ -2428,19 +2401,7 @@ function atualizarKPIs() {
 // ============================================================================
 // 10. CAPTURA POSEIDON, CONFERÊNCIA, PARALISAÇÕES, EQUIPE, TALLY & CADASTROS
 // ============================================================================
-function abrirModalPoseidonCfg() {
-  document.getElementById('cfgPoseidonUrl').value = localStorage.getItem(STORAGE_POSEIDON_URL) || '';
-  abrirModal('modalPoseidonCfg');
-}
-
-function salvarPoseidonUrl() {
-  const url = document.getElementById('cfgPoseidonUrl').value.trim();
-  localStorage.setItem(STORAGE_POSEIDON_URL, url);
-  fecharModal('modalPoseidonCfg');
-  toast('URL do Worker Poseidon salva!', 'success');
-}
-
-async function capturarPoseidon(modoSimulacao = false) {
+async function capturarPoseidon() {
   if (!periodoAtivo || !operacaoAtiva) return;
   const statusBox = document.getElementById('poseidonStatusBox');
   const btn = document.getElementById('btnSyncPoseidon');
@@ -2448,35 +2409,13 @@ async function capturarPoseidon(modoSimulacao = false) {
   const dataFimBR = isoToPoseidonBR(periodoAtivo.fim);
   const navio = (operacaoAtiva.navio || '').trim();
 
-  if (modoSimulacao) {
-    const baseDate = dataInicioBR.split(' ')[0] || '14/12/2026';
-    statePoseidonRegistros = [
-      { ticket_id: '901241', placa: 'QHA4B21', entrada: `${baseDate} 07:12`, saida: `${baseDate} 07:24`, peso_liquido: '28450' },
-      { ticket_id: '901242', placa: 'RXL9J88', entrada: `${baseDate} 07:18`, saida: `${baseDate} 07:31`, peso_liquido: '29120' },
-      { ticket_id: '901243', placa: 'MKN3E10', entrada: `${baseDate} 07:25`, saida: `${baseDate} 07:39`, peso_liquido: '27980' },
-      { ticket_id: '901244', placa: 'BCT7A55', entrada: `${baseDate} 07:33`, saida: `${baseDate} 07:46`, peso_liquido: '28890' }
-    ];
-    statusBox.className = 'alert alert-warn';
-    statusBox.innerHTML = `<strong>Modo Simulação:</strong> 4 tickets fictícios carregados para <strong>${esc(navio)}</strong>.`;
-    renderTabelaPoseidon();
-    return;
-  }
-
-  const workerUrl = localStorage.getItem(STORAGE_POSEIDON_URL) || '';
-  if (!workerUrl) {
-    statusBox.className = 'alert alert-warn';
-    statusBox.innerHTML = 'Configure primeiro a URL do seu <strong>Cloudflare Worker</strong> no botão <em>⚙️ Worker Poseidon</em>.';
-    abrirModalPoseidonCfg();
-    return;
-  }
-
   btn.disabled = true;
   btn.textContent = '⏳ Consultando Poseidon...';
   statusBox.className = 'alert alert-info';
   statusBox.textContent = `Consultando Poseidon para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
 
   try {
-    const resp = await fetch(workerUrl, {
+    const resp = await fetch(POSEIDON_WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data_inicio: dataInicioBR, data_fim: dataFimBR, navio })
