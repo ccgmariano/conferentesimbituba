@@ -1364,9 +1364,8 @@
           <div class="card-header">
             <div>
               <span class="card-title">🪣 Controle de Grabadas por Hora — Coque (Esteira)</span>
-              <div class="subtitle">Lance as grabadas por faixa horária em cada terno/porão. Ao clicar em <strong>Lançar Ticket</strong>, o total de grabadas é puxado automaticamente.</div>
+              <div class="subtitle">Lance as grabadas por faixa horária em cada terno/porão. Ao clicar em <strong>Lançar Ticket</strong> no card do terno, o total de grabadas é puxado automaticamente.</div>
             </div>
-            <button type="button" class="btn btn-success" onclick="abrirModalLancarTicketCoque(-1)">+ Lançar Ticket</button>
           </div>
           <div id="conteudoCoqueGrabadas"></div>
         </div>
@@ -1785,7 +1784,7 @@
       <input type="hidden" id="pesEditId" />
       <input type="hidden" id="pesOrigemRegistro" value="poseidon" />
       <div class="form-grid">
-        <div class="form-group">
+        <div class="form-group" id="wrapPesTicket">
           <label>Ticket *</label>
           <input type="text" id="pesTicket" required />
         </div>
@@ -3932,6 +3931,7 @@ function getTicketsConferidosSet() {
 }
 
 function renderTabelaPoseidon() {
+  if (operacaoAtiva && getModalidadeOp(operacaoAtiva) === 'coque') return;
   const tbody = document.getElementById('tbodyPoseidon');
   if (!tbody) return;
   const conferidosSet = getTicketsConferidosSet();
@@ -4061,6 +4061,9 @@ function aplicarModoModalPesagem() {
   const mod = getModalidadeOp(operacaoAtiva);
   const isCoque = mod === 'coque';
   const isCG = mod === 'carga_geral';
+
+  document.getElementById('wrapPesTicket').classList.toggle('hidden', isCoque);
+  document.getElementById('pesTicket').required = !isCoque;
 
   document.getElementById('wrapPesPlaca').classList.toggle('hidden', isCoque);
   document.getElementById('pesPlaca').required = !isCoque;
@@ -4354,7 +4357,7 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   const editId = document.getElementById('pesEditId').value;
   const ticket = document.getElementById('pesTicket').value.trim();
 
-  if (!editId && getTicketsConferidosSet().has(ticket)) {
+  if (ticket && !editId && getTicketsConferidosSet().has(ticket)) {
     toast(`O ticket #${ticket} já foi conferido neste período!`, 'error');
     return;
   }
@@ -4696,7 +4699,6 @@ function renderTabelaGrupo(titulo, rows, totalKg) {
           </tbody>
         </table>
       </div>
-      ${secaoGrabadasHtml}
     </div>`;
 }
 
@@ -5411,6 +5413,7 @@ function renderRelDiario(box, op, periodoSel) {
           </tbody>
         </table>
       </div>
+      ${secaoGrabadasHtml}
     </div>`;
 }
 
