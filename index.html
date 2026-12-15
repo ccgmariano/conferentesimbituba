@@ -9,6 +9,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- html2pdf.js para geração de PDFs dos relatórios no envio por e-mail -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
@@ -987,6 +989,40 @@
       border-bottom: 1px solid var(--border-light);
     }
     .modal-header h3 { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .email-chk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .email-chk-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .email-chk-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .email-chk-item input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; flex: 0 0 auto; }
+    .btn-enviar-destaque {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      border: 1px solid #15803d;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
+      letter-spacing: 0.02em;
+    }
+    .btn-enviar-destaque:hover:not(:disabled) {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      transform: translateY(-1px);
+    }
+
     .modal-footer {
       display: flex;
       justify-content: space-between;
@@ -1439,11 +1475,12 @@
         </div>
       </div>
 
-      <div class="sub-tabs no-print">
+      <div class="sub-tabs no-print" style="align-items:center;">
         <button class="sub-tab-btn active" id="relTabBtnSaldos" onclick="trocarAbaRelatorio('saldos')">📊 Saldos &amp; Progresso</button>
         <button class="sub-tab-btn" id="relTabBtnDiario" onclick="trocarAbaRelatorio('diario')">📄 Relatório Diário</button>
         <button class="sub-tab-btn" id="relTabBtnTally" onclick="trocarAbaRelatorio('tally')">📋 Tally Sheet (Terno/Porão)</button>
         <button class="sub-tab-btn" id="relTabBtnDepot" onclick="trocarAbaRelatorio('depot')">🏭 Depot (Origem/Destino)</button>
+        <button class="btn btn-enviar-destaque" id="btnAbrirEnviarRelatorios" onclick="abrirModalEnviarRelatorios()">✉️ ENVIAR RELATÓRIOS</button>
       </div>
 
       <div id="conteudoRelatorios">
@@ -1748,6 +1785,59 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: ENVIAR RELATÓRIOS POR E-MAIL ==================== -->
+<div id="modalEnviarRelatorios" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>✉️ Enviar Relatórios em PDF</h3>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEnviarRelatorios')">✕</button>
+    </div>
+
+    <div id="envioResumoContexto" class="alert alert-info" style="margin-bottom:14px;"></div>
+
+    <form id="formEnviarRelatorios">
+      <div class="subcard">
+        <div class="subcard-title" style="margin-bottom:6px;">
+          <span>1. Selecione os Relatórios (PDF)</span>
+        </div>
+        <div class="email-chk-list">
+          <label class="email-chk-item">
+            <input type="checkbox" class="chk-rel-envio" value="diario" checked />
+            <span>📄 Relatório Diário de Operação</span>
+          </label>
+          <label class="email-chk-item">
+            <input type="checkbox" class="chk-rel-envio" value="tally" checked />
+            <span>📋 Tally Sheet (Folhas por Terno / Porão)</span>
+          </label>
+          <label class="email-chk-item">
+            <input type="checkbox" class="chk-rel-envio" value="depot" checked />
+            <span>🏭 Depot (Relatório por Origem / Destino)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-title" style="margin-bottom:6px;">
+          <span>2. E-mails Vinculados ao Operador</span>
+          <button type="button" class="btn btn-xs btn-outline" onclick="irParaCadastroOperadorAtivo()">✏️ Gerenciar E-mails</button>
+        </div>
+        <div id="listaEmailsOperadorEnvio"></div>
+        <div class="form-group" style="margin-top:10px;margin-bottom:0;">
+          <label for="envioEmailsExtras">E-mails adicionais (opcional, separados por vírgula)</label>
+          <input type="text" id="envioEmailsExtras" placeholder="Ex: copia@empresa.com, outro@empresa.com" />
+        </div>
+      </div>
+
+      <div id="envioStatusMsg" class="alert alert-info hidden" style="margin-bottom:0;"></div>
+
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" id="btnCancelarEnvioRel" onclick="fecharModal('modalEnviarRelatorios')">Cancelar</button>
+        <button type="submit" class="btn btn-enviar-destaque" id="btnConfirmarEnvioRel" style="min-width:150px;">✉️ ENVIAR</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toastContainer"></div>
 
 <script>
@@ -1769,6 +1859,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 const POSEIDON_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens";
+const EMAIL_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/email/relatorios";
 
 const COL = {
   OPERACOES: 'conf_operacoes',
@@ -1829,7 +1920,8 @@ const CADASTROS_META = {
     campos: [
       { key: 'nome', label: 'Nome Fantasia *', type: 'text', required: true, placeholder: 'Ex: GRANEIS IMBITUBA' },
       { key: 'razao_social', label: 'Razão Social', type: 'text', placeholder: 'Opcional' },
-      { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: 'Opcional' }
+      { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: 'Opcional' },
+      { key: 'emails', label: 'E-mails Vinculados (vírgula)', type: 'text', placeholder: 'Ex: ops@empresa.com, gerencia@empresa.com' }
     ]
   },
   cargas: {
@@ -5078,6 +5170,231 @@ async function popularCadastrosIniciais() {
   if (inseridos > 0) { await batch.commit(); toast(`${inseridos} itens carregados!`, 'success'); }
   else { toast('Padrões já cadastrados.', 'info'); }
 }
+
+// ============================================================================
+// 13. ENVIO DE RELATÓRIOS EM PDF POR E-MAIL (BREVO VIA CLOUDFLARE WORKER)
+// ============================================================================
+function extrairListaEmails(texto) {
+  if (!texto) return [];
+  const partes = String(texto).split(/[,;
+\s]+/).map(s => s.trim()).filter(Boolean);
+  const validos = [];
+  const vistos = new Set();
+  partes.forEach(em => {
+    const low = em.toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(low) && !vistos.has(low)) {
+      vistos.add(low);
+      validos.push(low);
+    }
+  });
+  return validos;
+}
+
+function buscarCadastroOperador(nomeEmpresa) {
+  const chave = normalizarChave(nomeEmpresa || '');
+  if (!chave) return null;
+  const lista = stateCadastros.operadores || [];
+  return lista.find(x => normalizarChave(x.nome) === chave) || null;
+}
+
+function irParaCadastroOperadorAtivo() {
+  fecharModal('modalEnviarRelatorios');
+  abaCadAtual = 'operadores';
+  const opCad = relOpAtual ? buscarCadastroOperador(relOpAtual.empresa) : null;
+  cadEditId = opCad ? opCad.id : null;
+  navegar('cadastros');
+}
+
+function abrirModalEnviarRelatorios() {
+  if (!relOpAtual) {
+    toast('Selecione uma operação (navio) antes de enviar os relatórios.', 'error');
+    return;
+  }
+
+  const perId = document.getElementById('selRelatorioPeriodo').value;
+  const periodoSel = statePeriodos.find(p => p.id === perId) || null;
+  const perTxt = periodoSel
+    ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
+    : 'Consolidado (todos os turnos)';
+
+  document.getElementById('envioResumoContexto').innerHTML =
+    `<strong>Navio:</strong> ${esc(relOpAtual.navio)} &nbsp;•&nbsp; <strong>Operador:</strong> ${esc(relOpAtual.empresa)}<br>` +
+    `<strong>Período de referência:</strong> ${esc(perTxt)}`;
+
+  // Marca todos os 3 relatórios por padrão
+  document.querySelectorAll('.chk-rel-envio').forEach(chk => { chk.checked = true; });
+  document.getElementById('envioEmailsExtras').value = '';
+
+  const statusEl = document.getElementById('envioStatusMsg');
+  statusEl.className = 'alert alert-info hidden';
+  statusEl.textContent = '';
+
+  // Popula e-mails vinculados ao operador (todos marcados por regra)
+  const opCad = buscarCadastroOperador(relOpAtual.empresa);
+  const emailsOp = opCad ? extrairListaEmails(opCad.emails) : [];
+  const boxEmails = document.getElementById('listaEmailsOperadorEnvio');
+
+  if (emailsOp.length === 0) {
+    boxEmails.innerHTML = `
+      <div class="alert alert-warn" style="margin-bottom:0;font-size:12px;">
+        Nenhum e-mail vinculado ao operador <strong>${esc(relOpAtual.empresa)}</strong>.
+        Cadastre em <strong>4. ADMIN → Clientes / Operadores</strong> (botão acima) ou digite abaixo em e-mails adicionais.
+      </div>`;
+  } else {
+    boxEmails.innerHTML = `<div class="email-chk-list">` +
+      emailsOp.map(em => `
+        <label class="email-chk-item">
+          <input type="checkbox" class="chk-email-dest" value="${esc(em)}" checked />
+          <span>${esc(em)}</span>
+        </label>`).join('') + `</div>`;
+  }
+
+  abrirModal('modalEnviarRelatorios');
+}
+
+async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
+  if (typeof html2pdf === 'undefined') {
+    throw new Error('Biblioteca html2pdf não carregada. Verifique sua conexão e recarregue a página.');
+  }
+
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-12000px';
+  host.style.top = '0';
+  host.style.width = tipo === 'tally' ? '1080px' : '820px';
+  host.style.background = '#ffffff';
+  host.style.padding = '8px';
+  host.style.zIndex = '-1';
+  document.body.appendChild(host);
+
+  const prevFiltroTally = filtroTallyFolha;
+  try {
+    if (tipo === 'diario') {
+      renderRelDiario(host, op, periodoSel);
+    } else if (tipo === 'tally') {
+      filtroTallyFolha = 'todas';
+      renderRelTally(host, op, periodoSel);
+    } else if (tipo === 'depot') {
+      renderRelDepot(host, op, periodoSel);
+    }
+
+    // Remove controles no-print (ex.: barra de filtro do Tally)
+    host.querySelectorAll('.no-print').forEach(el => el.remove());
+
+    // Ajusta tabelas para caberem sem corte horizontal no PDF
+    host.querySelectorAll('.table-wrap').forEach(el => { el.style.overflow = 'visible'; });
+    host.querySelectorAll('.report-sheet').forEach(el => {
+      el.style.boxShadow = 'none';
+      el.style.border = 'none';
+      el.style.padding = '10px';
+      el.style.marginBottom = '0';
+    });
+
+    const opt = {
+      margin: [8, 8, 8, 8],
+      image: { type: 'jpeg', quality: 0.94 },
+      html2canvas: { scale: 1.6, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: tipo === 'tally' ? 'landscape' : 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    };
+
+    const dataUri = await html2pdf().set(opt).from(host).outputPdf('datauristring');
+    const idxB64 = dataUri.indexOf('base64,');
+    if (idxB64 === -1) throw new Error('Falha ao codificar PDF em base64.');
+    return dataUri.slice(idxB64 + 7);
+  } finally {
+    filtroTallyFolha = prevFiltroTally;
+    host.remove();
+  }
+}
+
+document.getElementById('formEnviarRelatorios').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!relOpAtual) return;
+
+  const tiposSelecionados = [...document.querySelectorAll('.chk-rel-envio:checked')].map(c => c.value);
+  if (tiposSelecionados.length === 0) {
+    toast('Selecione pelo menos 1 relatório para enviar.', 'error');
+    return;
+  }
+
+  const emailsMarcados = [...document.querySelectorAll('.chk-email-dest:checked')].map(c => c.value);
+  const emailsExtras = extrairListaEmails(document.getElementById('envioEmailsExtras').value);
+  const destinatarios = [...new Set([...emailsMarcados, ...emailsExtras])];
+
+  if (destinatarios.length === 0) {
+    toast('Selecione ou informe pelo menos 1 e-mail destinatário.', 'error');
+    return;
+  }
+
+  const perId = document.getElementById('selRelatorioPeriodo').value;
+  const periodoSel = statePeriodos.find(p => p.id === perId) || null;
+  const periodoLabel = periodoSel
+    ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
+    : 'Consolidado';
+
+  const btnEnviar = document.getElementById('btnConfirmarEnvioRel');
+  const btnCancelar = document.getElementById('btnCancelarEnvioRel');
+  const statusEl = document.getElementById('envioStatusMsg');
+
+  btnEnviar.disabled = true;
+  btnCancelar.disabled = true;
+  btnEnviar.textContent = '⏳ Gerando PDFs...';
+  statusEl.className = 'alert alert-info';
+  statusEl.textContent = 'Preparando documentos em PDF...';
+
+  const nomeSlug = (s) => normalizarBusca(s || 'OPERACAO').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const navioSlug = nomeSlug(relOpAtual.navio);
+  const dataSlug = periodoSel && periodoSel.data ? periodoSel.data : new Date().toISOString().slice(0, 10);
+  const nomesMap = {
+    diario: `Relatorio_Diario_${navioSlug}_${dataSlug}.pdf`,
+    tally: `Tally_Sheet_${navioSlug}_${dataSlug}.pdf`,
+    depot: `Depot_${navioSlug}_${dataSlug}.pdf`
+  };
+  const titulosMap = { diario: 'Relatório Diário', tally: 'Tally Sheet', depot: 'Depot' };
+
+  try {
+    const attachments = [];
+    for (let i = 0; i < tiposSelecionados.length; i++) {
+      const tipo = tiposSelecionados[i];
+      statusEl.textContent = `⏳ Gerando PDF ${i + 1}/${tiposSelecionados.length}: ${titulosMap[tipo]}...`;
+      const base64Pdf = await gerarPdfBase64DoRelatorio(tipo, relOpAtual, periodoSel);
+      attachments.push({ name: nomesMap[tipo], content: base64Pdf });
+    }
+
+    btnEnviar.textContent = '📤 Enviando e-mail...';
+    statusEl.textContent = `📤 Enviando ${attachments.length} PDF(s) para ${destinatarios.length} destinatário(s)...`;
+
+    const resp = await fetch(EMAIL_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: destinatarios,
+        navio: relOpAtual.navio || '',
+        empresa: relOpAtual.empresa || '',
+        carga: relOpAtual.produto || '',
+        periodo: periodoLabel,
+        attachments
+      })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || data.ok === false) {
+      throw new Error(data.erro || `Erro HTTP ${resp.status}`);
+    }
+
+    toast(`Relatórios enviados com sucesso para ${destinatarios.length} destinatário(s)!`, 'success');
+    fecharModal('modalEnviarRelatorios');
+  } catch (err) {
+    statusEl.className = 'alert alert-err';
+    statusEl.textContent = `Falha no envio: ${err.message}`;
+    toast('Erro ao enviar relatórios: ' + err.message, 'error');
+  } finally {
+    btnEnviar.disabled = false;
+    btnCancelar.disabled = false;
+    btnEnviar.textContent = '✉️ ENVIAR';
+  }
+});
 
 inicializarTodosCombos();
 </script>
