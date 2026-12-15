@@ -86,7 +86,7 @@
     .login-brand h1 { font-size: 20px; color: var(--dark); font-weight: 800; }
     .login-brand p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
-    /* ================= TOPBAR (ESTILO IMB • OPS / DESCARGA-BAGS) ================= */
+    /* ================= TOPBAR ================= */
     .topbar {
       background: var(--dark);
       color: #fff;
@@ -272,7 +272,7 @@
     .prog-fill.over { background: #eab308; }
 
     /* ================= FORMS & COMBO ================= */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
     input, select, textarea {
@@ -367,6 +367,30 @@
       margin-top: 8px;
     }
 
+    /* ================= TERNOS CONFIGURADOS ================= */
+    .ternos-config-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+    .terno-pill-card {
+      background: var(--surface-2);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .terno-pill-info { font-size: 12px; color: var(--text); line-height: 1.35; }
+    .terno-pill-info strong { color: var(--dark); font-size: 13px; }
+    .terno-pill-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
     /* ================= BUTTONS & BADGES ================= */
     .btn {
       display: inline-flex;
@@ -398,6 +422,7 @@
     .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
 
     .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-green { background: #dcfce7; color: #15803d; }
@@ -406,6 +431,16 @@
     .badge-gray { background: #e2e8f0; color: #475569; }
     .badge-red { background: #fee2e2; color: #b91c1c; }
     .badge-dark { background: #334155; color: #fff; border-radius: 5px; }
+    .badge-prod {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
 
     /* ================= SUB-TABS & TABLES ================= */
     .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -491,7 +526,7 @@
     }
     .periodo-item.periodo-corrente { border-color: var(--accent-border); background: var(--accent-soft); }
 
-    /* ================= RELATÓRIOS OFICIAIS (ESTILO IMPRESSÃO / EMAIL) ================= */
+    /* ================= RELATÓRIOS OFICIAIS ================= */
     .report-sheet {
       background: #fff;
       border: 1px solid var(--border-light);
@@ -506,31 +541,10 @@
       margin-bottom: 16px;
       border-bottom: 2px solid var(--accent);
     }
-    .sindicato-header h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--dark);
-      letter-spacing: 0.03em;
-    }
-    .sindicato-header .sind-end {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      margin-top: 3px;
-    }
-    .sindicato-header .rep-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--dark);
-      margin-top: 10px;
-      text-transform: uppercase;
-    }
-    .sindicato-header .rep-unit {
-      font-size: 11px;
-      font-style: italic;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .sindicato-header h3 { font-size: 16px; font-weight: 800; color: var(--dark); letter-spacing: 0.03em; }
+    .sindicato-header .sind-end { font-size: 11px; color: var(--text-muted); letter-spacing: 0.04em; margin-top: 3px; }
+    .sindicato-header .rep-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-top: 10px; text-transform: uppercase; }
+    .sindicato-header .rep-unit { font-size: 11px; font-style: italic; color: var(--text-muted); margin-top: 2px; }
     .rep-info-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -770,9 +784,8 @@
           </div>
           <div class="flex-gap no-print">
             <button class="btn btn-sm btn-outline" onclick="abrirRelatoriosDaOperacaoAtiva()">📊 Relatórios &amp; Saldos</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirModalEditarPeriodoAtivo()">🕒 Horário</button>
+            <button class="btn btn-sm btn-outline" onclick="abrirModalEditarPeriodoAtivo()">🕒 Período / Equipe</button>
             <button class="btn btn-sm btn-outline" id="btnToggleStatusPeriodo" onclick="alternarStatusPeriodoAtivo()">🔒 Encerrar Turno</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirModalEquipePeriodo()">👥 Equipe</button>
             <button class="btn btn-sm btn-success" onclick="abrirModalManual()">+ Manual</button>
           </div>
         </div>
@@ -805,34 +818,38 @@
         </div>
       </div>
 
-      <!-- CABEÇALHO FIXO / PADRÕES DE LANÇAMENTO RÁPIDO -->
+      <!-- CABEÇALHO FIXO — CONFIGURAÇÃO DE MÚLTIPLOS TERNOS -->
       <div class="card no-print" style="padding:14px 16px;">
         <div class="subcard-title" style="margin-bottom:10px;">
-          <span>⚡ Cabeçalho Fixo — Padrões de Lançamento Rápido (selecione ou digite para cadastrar)</span>
-          <button class="btn btn-sm btn-dark" onclick="salvarDefaultsPeriodo()">Salvar Padrões</button>
+          <span>⚡ Cabeçalho Fixo — Ternos de Lançamento Rápido (crie 1 ou mais ternos com suas características)</span>
+          <span class="subtitle" id="lblQtdTernosCfg">0 terno(s) ativo(s)</span>
         </div>
-        <div class="form-grid">
+        <div class="form-grid" style="align-items:end;">
           <div>
-            <label>Terno Padrão</label>
+            <label>Terno *</label>
             <div class="combo-wrap" data-combo="defTerno"></div>
           </div>
           <div>
-            <label>Porão Padrão</label>
+            <label>Porão *</label>
             <div class="combo-wrap" data-combo="defPorao"></div>
           </div>
           <div>
-            <label>Deck Padrão</label>
+            <label>Deck</label>
             <div class="combo-wrap" data-combo="defDeck"></div>
           </div>
           <div>
-            <label>Equipamento Padrão</label>
+            <label>Equipamento</label>
             <div class="combo-wrap" data-combo="defEquipamento"></div>
           </div>
           <div>
-            <label>Origem / Destino Padrão</label>
+            <label>Origem / Destino</label>
             <div class="combo-wrap" data-combo="defOrigemDestino"></div>
           </div>
+          <div>
+            <button type="button" class="btn btn-dark" style="width:100%;" onclick="criarTernoConfig()">+ Criar Terno</button>
+          </div>
         </div>
+        <div id="listaTernosConfig" class="ternos-config-list hidden"></div>
       </div>
 
       <!-- SUB-ABAS DA CONFERÊNCIA -->
@@ -859,9 +876,7 @@
               <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon()">
                 🔄 Sincronizar Poseidon
               </button>
-              <button class="btn btn-success hidden" id="btnConfirmarLotePoseidon" onclick="confirmarSelecionadosPoseidon()">
-                ✅ Confirmar Selecionados (<span id="qtdSelPoseidon">0</span>)
-              </button>
+              <div id="loteBotoesPoseidon" class="flex-gap hidden"></div>
             </div>
             <div class="flex-gap">
               <select id="filtroPoseidonStatus" style="width:155px;" onchange="renderTabelaPoseidon()">
@@ -1181,7 +1196,7 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: NOVO / EDITAR PERÍODO (TURNO) ==================== -->
+<!-- ==================== MODAL: NOVO / EDITAR PERÍODO (COM EQUIPE INTEGRADA) ==================== -->
 <div id="modalPeriodo" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
@@ -1217,6 +1232,29 @@
           <input type="datetime-local" id="perFim" required />
         </div>
       </div>
+
+      <!-- EQUIPE DO PERÍODO INTEGRADA NA JANELA -->
+      <div class="subcard" style="margin-top:10px;margin-bottom:0;">
+        <div class="subcard-title" style="margin-bottom:8px;">
+          <span>👥 Equipe Escalada neste Período</span>
+          <span class="subtitle" id="lblQtdEquipeDraft">0 membro(s)</span>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;align-items:end;">
+          <div>
+            <label>Função</label>
+            <div class="combo-wrap" data-combo="perEqFuncao"></div>
+          </div>
+          <div>
+            <label>Conferente / Associado</label>
+            <div class="combo-wrap" data-combo="perEqAssociado"></div>
+          </div>
+          <div>
+            <button type="button" class="btn btn-accent" style="width:100%;" onclick="adicionarMembroEquipeDraft()">+ Escalar</button>
+          </div>
+        </div>
+        <div id="listaEquipeDraft"></div>
+      </div>
+
       <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="fecharModal('modalPeriodo')">Cancelar</button>
         <button type="submit" id="btnSubmitPeriodo" class="btn btn-dark">Criar e Abrir Período</button>
@@ -1340,34 +1378,6 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: EQUIPE DO TURNO ==================== -->
-<div id="modalEquipe" class="modal-backdrop">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>Equipe Escalada no Período</h3>
-      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEquipe')">✕</button>
-    </div>
-    <p class="subtitle" style="margin-bottom:10px;">Selecione ou digite uma função/conferente novo para cadastrar e escalar na hora.</p>
-    <div class="form-grid" style="margin-bottom:12px;">
-      <div>
-        <label>Função</label>
-        <div class="combo-wrap" data-combo="eqFuncao"></div>
-      </div>
-      <div>
-        <label>Conferente / Associado</label>
-        <div class="combo-wrap" data-combo="eqAssociado"></div>
-      </div>
-      <div style="display:flex;align-items:end;">
-        <button type="button" class="btn btn-dark" style="width:100%;" onclick="adicionarMembroEquipe()">+ Escalar</button>
-      </div>
-    </div>
-    <div id="listaEquipeAtual" style="margin-bottom:12px;"></div>
-    <div class="modal-footer" style="justify-content:flex-end;">
-      <button type="button" class="btn btn-outline" onclick="fecharModal('modalEquipe')">Fechar</button>
-    </div>
-  </div>
-</div>
-
 <div id="toastContainer"></div>
 
 <script>
@@ -1405,6 +1415,7 @@ let currentUser = null;
 let stateOperacoes = [];
 let statePeriodos = [];
 let stateCadastros = {};
+let stateProducaoPorPeriodo = {}; // { [periodo_id]: { kg, viagens } }
 
 let telaAtual = 'operacoes';
 let abaConfAtual = 'poseidon';
@@ -1415,6 +1426,9 @@ let operacaoAtiva = null;
 let statePesagensPeriodo = [];
 let stateParalisacoesPeriodo = [];
 let statePoseidonRegistros = [];
+
+// Rascunho de equipe no modal de Período
+let equipePeriodoDraft = [];
 
 // Estado dos Relatórios & Saldos
 let relOpAtual = null;
@@ -1552,6 +1566,25 @@ function parseTon(val) {
   return isNaN(n) ? 0 : n;
 }
 
+function isRegistroPoseidonValido(r) {
+  if (!r || typeof r !== 'object') return false;
+  const tk = String(r.ticket_id ?? r.ticket ?? '').trim();
+  const placa = String(r.placa ?? '').trim();
+  const tipo = String(r.tipo ?? '').trim();
+  const operador = String(r.operador ?? '').trim();
+
+  // Descarta linhas de rodapé ("total normal", "total carrosel", etc.)
+  if (/^total\b/i.test(tipo) || /^total\b/i.test(tk) || /^total\b/i.test(placa) || /^total\b/i.test(operador)) {
+    return false;
+  }
+  // Descarta linhas sem ticket ou sem placa válidos ("-", "—", vazio)
+  const campoInvalido = (v) => !v || v === '-' || v === '—' || v === '--';
+  if (campoInvalido(tk) || campoInvalido(placa)) {
+    return false;
+  }
+  return true;
+}
+
 function extrairPesosPoseidon(r) {
   const entrada = parsePesoKg(r.peso_entrada ?? r.peso_bruto ?? r.bruto ?? r.peso1 ?? 0);
   const saida = parsePesoKg(r.peso_saida ?? r.peso_tara ?? r.tara ?? r.peso2 ?? 0);
@@ -1587,16 +1620,12 @@ function fmtHora(isoLocal) {
 function registrarHistorico(stateObj, replace = false) {
   try {
     const hash = `#${stateObj.tela}${stateObj.sub ? '/' + stateObj.sub : ''}`;
-    if (replace) {
-      window.history.replaceState(stateObj, '', hash);
-    } else {
-      window.history.pushState(stateObj, '', hash);
-    }
+    if (replace) window.history.replaceState(stateObj, '', hash);
+    else window.history.pushState(stateObj, '', hash);
   } catch (e) { /* ambientes sem history */ }
 }
 
 window.addEventListener('popstate', (event) => {
-  // Se houver algum modal aberto, apenas fecha o modal e mantém na tela atual
   const modalAberto = document.querySelector('.modal-backdrop.open');
   if (modalAberto) {
     fecharModal(modalAberto.id, true);
@@ -1604,22 +1633,12 @@ window.addEventListener('popstate', (event) => {
   }
 
   const st = event.state;
-  if (!st || !st.tela) {
-    navegar('operacoes', { fromPopstate: true });
-    return;
-  }
-
-  if (st.tela === 'conferencia' && !periodoAtivo) {
-    navegar('operacoes', { fromPopstate: true });
-    return;
-  }
+  if (!st || !st.tela) { navegar('operacoes', { fromPopstate: true }); return; }
+  if (st.tela === 'conferencia' && !periodoAtivo) { navegar('operacoes', { fromPopstate: true }); return; }
 
   navegar(st.tela, { fromPopstate: true });
-  if (st.tela === 'conferencia' && st.sub) {
-    trocarAbaConf(st.sub, { fromPopstate: true });
-  } else if (st.tela === 'relatorios' && st.sub) {
-    trocarAbaRelatorio(st.sub, { fromPopstate: true });
-  }
+  if (st.tela === 'conferencia' && st.sub) trocarAbaConf(st.sub, { fromPopstate: true });
+  else if (st.tela === 'relatorios' && st.sub) trocarAbaRelatorio(st.sub, { fromPopstate: true });
 });
 
 function abrirModal(id) {
@@ -1659,11 +1678,8 @@ function navegar(tela, opts = {}) {
   if (tela === 'relatorios') {
     atualizarSelectRelatorioOp();
     const sel = document.getElementById('selRelatorioOp');
-    if (sel.value && (!relOpAtual || relOpAtual.id !== sel.value)) {
-      selecionarOperacaoRelatorio(sel.value);
-    } else if (relOpAtual) {
-      renderRelatorioAtual();
-    }
+    if (sel.value && (!relOpAtual || relOpAtual.id !== sel.value)) selecionarOperacaoRelatorio(sel.value);
+    else if (relOpAtual) renderRelatorioAtual();
   }
 }
 
@@ -1923,8 +1939,8 @@ function inicializarTodosCombos() {
   initCombo({ id: 'massaEquipamento', tipo: 'equipamentos', placeholder: '(manter atual)' });
   initCombo({ id: 'massaOrigemDestino', tipo: 'origem_destino', placeholder: '(manter atual)' });
 
-  initCombo({ id: 'eqFuncao', tipo: 'funcoes', placeholder: 'Função...' });
-  initCombo({ id: 'eqAssociado', tipo: 'associados', placeholder: 'Conferente...' });
+  initCombo({ id: 'perEqFuncao', tipo: 'funcoes', placeholder: 'Função...' });
+  initCombo({ id: 'perEqAssociado', tipo: 'associados', placeholder: 'Conferente...' });
 
   initCombo({ id: 'parMotivo', tipo: 'motivos_paralisacao', placeholder: 'Motivo...' });
   initCombo({ id: 'parPorao', tipo: 'poroes', placeholder: 'Ex: 1 ou GERAL', getExtraOptions: getPoroesNavio });
@@ -1997,12 +2013,32 @@ function iniciarListenersBase() {
     renderOperacoes();
     if (periodoAtivo) {
       const atualizado = statePeriodos.find(p => p.id === periodoAtivo.id);
-      if (atualizado) { periodoAtivo = atualizado; atualizarCabecalhoPeriodoAtivo(); }
+      if (atualizado) {
+        periodoAtivo = atualizado;
+        atualizarCabecalhoPeriodoAtivo();
+        renderTernosConfig();
+        renderTabelaPoseidon();
+      }
     }
     if (relOpAtual && telaAtual === 'relatorios') {
       atualizarSelectRelatorioPeriodos(relOpAtual.id);
       renderRelatorioAtual();
     }
+  });
+
+  // Listener leve para somar produção (t) de cada período na tela de Operações
+  db.collection(COL.PESAGENS).onSnapshot(snap => {
+    const prod = {};
+    snap.docs.forEach(d => {
+      const p = d.data();
+      const pid = p.periodo_id;
+      if (!pid) return;
+      if (!prod[pid]) prod[pid] = { kg: 0, viagens: 0 };
+      prod[pid].kg += parsePesoKg(p.peso_liquido);
+      prod[pid].viagens += 1;
+    });
+    stateProducaoPorPeriodo = prod;
+    renderOperacoes();
   });
 
   db.collection(COL.CADASTROS).onSnapshot(snap => {
@@ -2223,6 +2259,7 @@ function isPeriodoCorrente(periodo) {
 
 function renderOperacoes() {
   const container = document.getElementById('listaOperacoes');
+  if (!container) return;
   const busca = normalizarBusca(document.getElementById('filtroOpBusca').value);
   const statusFiltro = document.getElementById('filtroOpStatus').value;
 
@@ -2261,19 +2298,23 @@ function renderOperacoes() {
       : periodosOp.map(p => {
           const corrente = isPeriodoCorrente(p);
           const encerrado = (p.status || 'aberto') === 'encerrado';
+          const prod = stateProducaoPorPeriodo[p.id] || { kg: 0, viagens: 0 };
+          const prodTxt = `${fmtTon(prod.kg)} t`;
           return `
             <div class="periodo-item ${corrente ? 'periodo-corrente' : ''}">
               <div>
                 <div class="flex-gap" style="gap:6px;">
                   <span style="font-weight:700;font-size:13px;">${esc(p.turno_label || p.data)}</span>
+                  <span class="badge-prod" title="${prod.viagens} viagem(ns) conferida(s)">${prodTxt}</span>
                   ${corrente ? '<span class="badge badge-blue">CORRENTE</span>' : (encerrado ? '<span class="badge badge-gray">ENCERRADO</span>' : '<span class="badge badge-amber">ANTERIOR</span>')}
                 </div>
-                <div style="font-size:11px;color:#64748b;margin-top:2px;">${fmtDataHoraBR(p.inicio)} → ${fmtDataHoraBR(p.fim)}</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">${fmtDataHoraBR(p.inicio)} → ${fmtDataHoraBR(p.fim)}${prod.viagens > 0 ? ` • ${prod.viagens} vg` : ''}</div>
               </div>
               <div class="flex-gap">
                 <button class="btn btn-sm ${corrente ? 'btn-accent' : 'btn-outline'}" onclick="abrirConferencia('${op.id}', '${p.id}')">
                   ${corrente ? 'Abrir' : 'Abrir / Corrigir'}
                 </button>
+                <button class="btn btn-sm btn-outline" title="Editar horário e equipe" onclick="abrirModalEditarPeriodoPorId('${p.id}')">🕒</button>
                 <button class="btn btn-sm btn-outline" title="Excluir período" onclick="excluirPeriodo('${p.id}')">🗑️</button>
               </div>
             </div>`;
@@ -2317,8 +2358,40 @@ function renderOperacoes() {
 }
 
 // ============================================================================
-// 8. PERÍODOS & TELA DE CONFERÊNCIA
+// 8. PERÍODOS (COM EQUIPE INTEGRADA), TERNOS CONFIGURÁVEIS & CONFERÊNCIA
 // ============================================================================
+function renderListaEquipeDraft() {
+  const box = document.getElementById('listaEquipeDraft');
+  const lbl = document.getElementById('lblQtdEquipeDraft');
+  if (lbl) lbl.textContent = `${equipePeriodoDraft.length} membro(s)`;
+  if (!box) return;
+  box.innerHTML = equipePeriodoDraft.length === 0
+    ? `<div style="color:#64748b;font-size:12px;">Nenhum conferente escalado ainda.</div>`
+    : equipePeriodoDraft.map((m, idx) => `
+        <div class="periodo-item" style="margin-bottom:5px;padding:6px 10px;">
+          <div style="font-size:12px;"><strong>${esc(m.funcao)}:</strong> ${esc(m.nome)}</div>
+          <button type="button" class="btn btn-xs btn-soft-danger" onclick="removerMembroEquipeDraft(${idx})">Remover</button>
+        </div>`).join('');
+}
+
+async function adicionarMembroEquipeDraft() {
+  const funcao = await ensureComboSaved('perEqFuncao');
+  const nome = await ensureComboSaved('perEqAssociado');
+  if (!funcao || !nome) { toast('Informe função e conferente.', 'error'); return; }
+  if (equipePeriodoDraft.some(m => normalizarChave(m.funcao) === funcao && normalizarChave(m.nome) === nome)) {
+    toast('Conferente já escalado nessa função.', 'info');
+    return;
+  }
+  equipePeriodoDraft.push({ funcao, nome });
+  setComboVal('perEqAssociado', '');
+  renderListaEquipeDraft();
+}
+
+function removerMembroEquipeDraft(idx) {
+  equipePeriodoDraft.splice(idx, 1);
+  renderListaEquipeDraft();
+}
+
 function abrirModalPeriodo(operacaoId) {
   const op = stateOperacoes.find(o => o.id === operacaoId);
   document.getElementById('perOperacaoId').value = operacaoId;
@@ -2328,20 +2401,36 @@ function abrirModalPeriodo(operacaoId) {
   document.getElementById('perData').value = new Date().toISOString().slice(0, 10);
   document.getElementById('perTurnoPreset').value = '07:00|12:59';
   atualizarHorariosTurno();
+
+  equipePeriodoDraft = [];
+  setComboVal('perEqFuncao', '');
+  setComboVal('perEqAssociado', '');
+  renderListaEquipeDraft();
+  abrirModal('modalPeriodo');
+}
+
+function abrirModalEditarPeriodoPorId(periodoId) {
+  const p = statePeriodos.find(x => x.id === periodoId);
+  if (!p) return;
+  const op = stateOperacoes.find(o => o.id === p.operacao_id);
+  document.getElementById('perOperacaoId').value = p.operacao_id;
+  document.getElementById('perEditId').value = p.id;
+  document.getElementById('modalPeriodoTitulo').textContent = `Editar Período & Equipe — ${op ? op.navio : ''}`;
+  document.getElementById('btnSubmitPeriodo').textContent = 'Salvar Alterações';
+  document.getElementById('perData').value = p.data || '';
+  document.getElementById('perTurnoPreset').value = 'custom';
+  document.getElementById('perInicio').value = p.inicio || '';
+  document.getElementById('perFim').value = p.fim || '';
+
+  equipePeriodoDraft = Array.isArray(p.equipe) ? p.equipe.map(m => ({ ...m })) : [];
+  setComboVal('perEqFuncao', '');
+  setComboVal('perEqAssociado', '');
+  renderListaEquipeDraft();
   abrirModal('modalPeriodo');
 }
 
 function abrirModalEditarPeriodoAtivo() {
-  if (!periodoAtivo || !operacaoAtiva) return;
-  document.getElementById('perOperacaoId').value = operacaoAtiva.id;
-  document.getElementById('perEditId').value = periodoAtivo.id;
-  document.getElementById('modalPeriodoTitulo').textContent = `Editar Horário — ${operacaoAtiva.navio}`;
-  document.getElementById('btnSubmitPeriodo').textContent = 'Salvar Alterações';
-  document.getElementById('perData').value = periodoAtivo.data || '';
-  document.getElementById('perTurnoPreset').value = 'custom';
-  document.getElementById('perInicio').value = periodoAtivo.inicio || '';
-  document.getElementById('perFim').value = periodoAtivo.fim || '';
-  abrirModal('modalPeriodo');
+  if (periodoAtivo) abrirModalEditarPeriodoPorId(periodoAtivo.id);
 }
 
 function atualizarHorariosTurno() {
@@ -2373,19 +2462,23 @@ document.getElementById('formPeriodo').addEventListener('submit', async (e) => {
 
   try {
     if (editId) {
-      await db.collection(COL.PERIODOS).doc(editId).update({ data, turno_label: turnoLabel, inicio, fim });
+      await db.collection(COL.PERIODOS).doc(editId).update({
+        data, turno_label: turnoLabel, inicio, fim,
+        equipe: equipePeriodoDraft
+      });
       fecharModal('modalPeriodo');
-      toast('Horário atualizado!', 'success');
+      toast('Período e equipe atualizados!', 'success');
     } else {
       const docRef = await db.collection(COL.PERIODOS).add({
         operacao_id: operacaoId, data, turno_label: turnoLabel, inicio, fim,
         status: 'aberto',
+        ternos_config: [],
         defaults: { terno: '', porao: '', deck: '', equipamento: '', origem_destino: '' },
-        equipe: [],
+        equipe: equipePeriodoDraft,
         criado_em: new Date().toISOString()
       });
       fecharModal('modalPeriodo');
-      toast('Período criado!', 'success');
+      toast('Período criado com equipe vinculada!', 'success');
       abrirConferencia(operacaoId, docRef.id);
     }
   } catch (err) {
@@ -2427,8 +2520,109 @@ function atualizarCabecalhoPeriodoAtivo() {
   document.getElementById('bannerPeriodoAnterior').classList.toggle('hidden', corrente);
   document.getElementById('btnToggleStatusPeriodo').textContent = encerrado ? '🔓 Reabrir Turno' : '🔒 Encerrar Turno';
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
+
+  const eqCount = Array.isArray(periodoAtivo.equipe) ? periodoAtivo.equipe.length : 0;
   document.getElementById('confSubtituloPeriodo').textContent =
-    `${operacaoAtiva.empresa} • ${periodoAtivo.turno_label || periodoAtivo.data} (${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)})`;
+    `${operacaoAtiva.empresa} • ${periodoAtivo.turno_label || periodoAtivo.data} (${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)}) • Equipe: ${eqCount}`;
+}
+
+// --- MÚLTIPLOS TERNOS CONFIGURADOS NO PERÍODO ---
+function getTernosConfigAtivo() {
+  if (!periodoAtivo) return [];
+  if (Array.isArray(periodoAtivo.ternos_config) && periodoAtivo.ternos_config.length > 0) {
+    return periodoAtivo.ternos_config;
+  }
+  // Retrocompatibilidade com períodos antigos que só tinham `defaults`
+  const defs = periodoAtivo.defaults || {};
+  if (defs.terno || defs.porao) {
+    return [{
+      id: 'legacy_default',
+      terno: defs.terno || '1',
+      porao: defs.porao || '',
+      deck: defs.deck || '',
+      equipamento: defs.equipamento || '',
+      origem_destino: defs.origem_destino || ''
+    }];
+  }
+  return [];
+}
+
+function renderTernosConfig() {
+  const box = document.getElementById('listaTernosConfig');
+  const lbl = document.getElementById('lblQtdTernosCfg');
+  if (!box) return;
+  const lista = getTernosConfigAtivo();
+  if (lbl) lbl.textContent = `${lista.length} terno(s) ativo(s)`;
+
+  if (lista.length === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  box.classList.remove('hidden');
+  box.innerHTML = lista.map((t, idx) => `
+    <div class="terno-pill-card">
+      <div class="terno-pill-info">
+        <div><strong>Terno ${esc(t.terno)}</strong> • Porão ${esc(t.porao || '—')}${t.deck ? ` (${esc(t.deck)})` : ''}</div>
+        <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}</div>
+      </div>
+      <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
+    </div>`).join('');
+}
+
+async function criarTernoConfig() {
+  if (!periodoAtivo) return;
+  const terno = await ensureComboSaved('defTerno');
+  const porao = await ensureComboSaved('defPorao');
+  const deck = await ensureComboSaved('defDeck');
+  const equipamento = await ensureComboSaved('defEquipamento');
+  const origem_destino = await ensureComboSaved('defOrigemDestino');
+
+  if (!terno || !porao) {
+    toast('Informe pelo menos o Terno e o Porão para criar.', 'error');
+    return;
+  }
+
+  const atual = getTernosConfigAtivo().map(t => ({ ...t }));
+  const novo = {
+    id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    terno, porao, deck, equipamento, origem_destino
+  };
+
+  // Se já existir terno com mesmo número, atualiza ou permite duplicar? Substitui se mesmo terno+porão, senão adiciona
+  const idxDup = atual.findIndex(x => normalizarChave(x.terno) === terno && normalizarChave(x.porao) === porao);
+  if (idxDup >= 0) {
+    atual[idxDup] = novo;
+    toast(`Terno ${terno} (Porão ${porao}) atualizado!`, 'success');
+  } else {
+    atual.push(novo);
+    atual.sort((a, b) => String(a.terno).localeCompare(String(b.terno), undefined, { numeric: true }));
+    toast(`Terno ${terno} criado!`, 'success');
+  }
+
+  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ ternos_config: atual });
+  periodoAtivo.ternos_config = atual;
+
+  // Limpa campo Terno para facilitar criação do próximo (mantém deck/origem se quiser reaproveitar)
+  setComboVal('defTerno', '');
+  renderTernosConfig();
+  renderTabelaPoseidon();
+}
+
+async function removerTernoConfig(idx) {
+  if (!periodoAtivo) return;
+  const atual = getTernosConfigAtivo().map(t => ({ ...t }));
+  atual.splice(idx, 1);
+  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({
+    ternos_config: atual,
+    defaults: { terno: '', porao: '', deck: '', equipamento: '', origem_destino: '' }
+  });
+  periodoAtivo.ternos_config = atual;
+  periodoAtivo.defaults = { terno: '', porao: '', deck: '', equipamento: '', origem_destino: '' };
+  renderTernosConfig();
+  renderTabelaPoseidon();
+  toast('Terno removido.', 'info');
 }
 
 function abrirConferencia(operacaoId, periodoId) {
@@ -2439,12 +2633,8 @@ function abrirConferencia(operacaoId, periodoId) {
   document.getElementById('navConferencia').classList.remove('hidden');
   atualizarCabecalhoPeriodoAtivo();
 
-  const defs = periodoAtivo.defaults || {};
-  setComboVal('defTerno', defs.terno || '');
-  setComboVal('defPorao', defs.porao || '');
-  setComboVal('defDeck', defs.deck || '');
-  setComboVal('defEquipamento', defs.equipamento || '');
-  setComboVal('defOrigemDestino', defs.origem_destino || '');
+  ['defTerno', 'defPorao', 'defDeck', 'defEquipamento', 'defOrigemDestino'].forEach(k => setComboVal(k, ''));
+  renderTernosConfig();
 
   statePoseidonRegistros = [];
   document.getElementById('countTabPoseidon').textContent = '0';
@@ -2476,20 +2666,6 @@ function abrirConferencia(operacaoId, periodoId) {
   abaConfAtual = 'poseidon';
   trocarAbaConf('poseidon', { fromPopstate: true });
   navegar('conferencia');
-}
-
-async function salvarDefaultsPeriodo() {
-  if (!periodoAtivo) return;
-  const defaults = {
-    terno: await ensureComboSaved('defTerno'),
-    porao: await ensureComboSaved('defPorao'),
-    deck: await ensureComboSaved('defDeck'),
-    equipamento: await ensureComboSaved('defEquipamento'),
-    origem_destino: await ensureComboSaved('defOrigemDestino')
-  };
-  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ defaults });
-  periodoAtivo.defaults = defaults;
-  toast('Padrões de lançamento salvos!', 'success');
 }
 
 function trocarAbaConf(aba, opts = {}) {
@@ -2531,7 +2707,7 @@ function atualizarKPIs() {
 }
 
 // ============================================================================
-// 9. CAPTURA POSEIDON (COM ENTRADA / SAÍDA / LÍQUIDO) & CONFERÊNCIA
+// 9. CAPTURA POSEIDON (FILTRADA + BOTÕES POR TERNO) & CONFERÊNCIA
 // ============================================================================
 async function capturarPoseidon() {
   if (!periodoAtivo || !operacaoAtiva) return;
@@ -2556,9 +2732,10 @@ async function capturarPoseidon() {
     const data = await resp.json();
     if (!data || !Array.isArray(data.registros)) throw new Error(data.erro || 'Resposta inesperada do Worker.');
 
-    statePoseidonRegistros = data.registros;
+    // Aplica filtro para remover linhas de rodapé ("total normal", "total carrosel", sem ticket/placa)
+    statePoseidonRegistros = data.registros.filter(isRegistroPoseidonValido);
     statusBox.className = 'alert alert-info';
-    statusBox.innerHTML = `Sincronizado com sucesso: <strong>${statePoseidonRegistros.length}</strong> ticket(s) encontrado(s) no Poseidon.`;
+    statusBox.innerHTML = `Sincronizado com sucesso: <strong>${statePoseidonRegistros.length}</strong> ticket(s) válido(s) encontrado(s) no Poseidon.`;
     renderTabelaPoseidon();
   } catch (err) {
     statusBox.className = 'alert alert-err';
@@ -2577,9 +2754,11 @@ function getTicketsConferidosSet() {
 
 function renderTabelaPoseidon() {
   const tbody = document.getElementById('tbodyPoseidon');
+  if (!tbody) return;
   const conferidosSet = getTicketsConferidosSet();
   const filtroStatus = document.getElementById('filtroPoseidonStatus').value;
   const busca = normalizarBusca(document.getElementById('filtroPoseidonBusca').value);
+  const ternosCfg = getTernosConfigAtivo();
 
   const pendentesTotal = statePoseidonRegistros.filter(r => !conferidosSet.has(String(r.ticket_id).trim())).length;
   document.getElementById('countTabPoseidon').textContent = pendentesTotal;
@@ -2598,7 +2777,7 @@ function renderTabelaPoseidon() {
 
   if (filtrados.length === 0) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">Nenhum ticket para exibir neste filtro.</td></tr>`;
-    atualizarBotaoLotePoseidon();
+    atualizarBotoesLotePoseidon();
     return;
   }
 
@@ -2606,10 +2785,23 @@ function renderTabelaPoseidon() {
     const tk = String(r.ticket_id || '').trim();
     const jaFoi = conferidosSet.has(tk);
     const pesos = extrairPesosPoseidon(r);
+
+    let acaoHtml = `<span style="color:#94a3b8;font-size:12px;">Conferido</span>`;
+    if (!jaFoi) {
+      if (ternosCfg.length > 0) {
+        acaoHtml = `<div class="flex-gap" style="gap:5px;">` +
+          ternosCfg.map((t, idx) =>
+            `<button class="btn btn-xs ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" title="Porão ${esc(t.porao)} • ${esc(t.equipamento || '')}" onclick="abrirModalConferirTicket('${esc(tk)}', ${idx})">Lançar Terno ${esc(t.terno)}</button>`
+          ).join('') + `</div>`;
+      } else {
+        acaoHtml = `<button class="btn btn-sm btn-success" onclick="abrirModalConferirTicket('${esc(tk)}', -1)">Conferir</button>`;
+      }
+    }
+
     return `
       <tr class="${jaFoi ? 'row-conferida' : ''}">
-        <td>${jaFoi ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotaoLotePoseidon()" />`}</td>
-        <td>${jaFoi ? `<span style="color:#94a3b8;font-size:12px;">Conferido</span>` : `<button class="btn btn-sm btn-success" onclick="abrirModalConferirTicket('${esc(tk)}')">Conferir</button>`}</td>
+        <td>${jaFoi ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotoesLotePoseidon()" />`}</td>
+        <td>${acaoHtml}</td>
         <td>${jaFoi ? '<span class="badge badge-green">Conferido</span>' : '<span class="badge badge-amber">Pendente</span>'}</td>
         <td><strong>${esc(tk)}</strong></td>
         <td><strong>${esc(r.placa)}</strong></td>
@@ -2622,18 +2814,33 @@ function renderTabelaPoseidon() {
   }).join('');
 
   document.getElementById('chkAllPoseidon').checked = false;
-  atualizarBotaoLotePoseidon();
+  atualizarBotoesLotePoseidon();
 }
 
 function toggleAllPoseidon(checked) {
   document.querySelectorAll('.chk-poseidon').forEach(c => c.checked = checked);
-  atualizarBotaoLotePoseidon();
+  atualizarBotoesLotePoseidon();
 }
 
-function atualizarBotaoLotePoseidon() {
+function atualizarBotoesLotePoseidon() {
   const qtd = document.querySelectorAll('.chk-poseidon:checked').length;
-  document.getElementById('qtdSelPoseidon').textContent = qtd;
-  document.getElementById('btnConfirmarLotePoseidon').classList.toggle('hidden', qtd === 0);
+  const box = document.getElementById('loteBotoesPoseidon');
+  if (!box) return;
+  if (qtd === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  const ternosCfg = getTernosConfigAtivo();
+  box.classList.remove('hidden');
+  if (ternosCfg.length > 0) {
+    box.innerHTML = ternosCfg.map((t, idx) =>
+      `<button class="btn btn-sm ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" onclick="confirmarSelecionadosPoseidon(${idx})">✅ Lançar Lote Terno ${esc(t.terno)} (${qtd})</button>`
+    ).join('');
+  } else {
+    box.innerHTML = `<button class="btn btn-sm btn-warning" onclick="toast('Crie pelo menos 1 terno no Cabeçalho Fixo acima para lançar em lote.', 'error')">⚠️ Crie um Terno para lançar (${qtd})</button>`;
+  }
 }
 
 function obterProdutoPorPorao(porao) {
@@ -2650,11 +2857,16 @@ function recalcularLiquidoModal() {
   }
 }
 
-function abrirModalConferirTicket(ticketId) {
+function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
   const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === String(ticketId).trim());
   if (!reg) return;
   const pesos = extrairPesosPoseidon(reg);
-  document.getElementById('modalPesagemTitulo').textContent = `Conferir Ticket #${reg.ticket_id}`;
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = (ternoIdx >= 0 && ternosCfg[ternoIdx]) ? ternosCfg[ternoIdx] : null;
+
+  document.getElementById('modalPesagemTitulo').textContent = tCfg
+    ? `Lançar Ticket #${reg.ticket_id} — Terno ${tCfg.terno}`
+    : `Conferir Ticket #${reg.ticket_id}`;
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'poseidon';
   document.getElementById('pesTicket').value = reg.ticket_id || '';
@@ -2664,16 +2876,19 @@ function abrirModalConferirTicket(ticketId) {
   document.getElementById('pesEntrada').value = pesos.entrada ? Math.round(pesos.entrada) : '';
   document.getElementById('pesSaida').value = pesos.saida ? Math.round(pesos.saida) : '';
   document.getElementById('pesLiquido').value = Math.round(pesos.liquido);
-  setComboVal('pesTerno', getComboVal('defTerno'));
-  setComboVal('pesPorao', getComboVal('defPorao'));
-  setComboVal('pesDeck', getComboVal('defDeck'));
-  setComboVal('pesEquipamento', getComboVal('defEquipamento'));
-  setComboVal('pesOrigemDestino', getComboVal('defOrigemDestino'));
+
+  setComboVal('pesTerno', tCfg ? tCfg.terno : getComboVal('defTerno'));
+  setComboVal('pesPorao', tCfg ? tCfg.porao : getComboVal('defPorao'));
+  setComboVal('pesDeck', tCfg ? tCfg.deck : getComboVal('defDeck'));
+  setComboVal('pesEquipamento', tCfg ? tCfg.equipamento : getComboVal('defEquipamento'));
+  setComboVal('pesOrigemDestino', tCfg ? tCfg.origem_destino : getComboVal('defOrigemDestino'));
   document.getElementById('pesObs').value = '';
   abrirModal('modalPesagem');
 }
 
 function abrirModalManual() {
+  const ternosCfg = getTernosConfigAtivo();
+  const primeiro = ternosCfg[0] || null;
   document.getElementById('modalPesagemTitulo').textContent = 'Lançamento Manual de Pesagem';
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'manual';
@@ -2684,11 +2899,11 @@ function abrirModalManual() {
   document.getElementById('pesEntrada').value = '';
   document.getElementById('pesSaida').value = '';
   document.getElementById('pesLiquido').value = '';
-  setComboVal('pesTerno', getComboVal('defTerno'));
-  setComboVal('pesPorao', getComboVal('defPorao'));
-  setComboVal('pesDeck', getComboVal('defDeck'));
-  setComboVal('pesEquipamento', getComboVal('defEquipamento'));
-  setComboVal('pesOrigemDestino', getComboVal('defOrigemDestino'));
+  setComboVal('pesTerno', primeiro ? primeiro.terno : getComboVal('defTerno'));
+  setComboVal('pesPorao', primeiro ? primeiro.porao : getComboVal('defPorao'));
+  setComboVal('pesDeck', primeiro ? primeiro.deck : getComboVal('defDeck'));
+  setComboVal('pesEquipamento', primeiro ? primeiro.equipamento : getComboVal('defEquipamento'));
+  setComboVal('pesOrigemDestino', primeiro ? primeiro.origem_destino : getComboVal('defOrigemDestino'));
   document.getElementById('pesObs').value = '';
   abrirModal('modalPesagem');
 }
@@ -2768,26 +2983,21 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   }
 });
 
-async function confirmarSelecionadosPoseidon() {
+async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
   const selecionados = [...document.querySelectorAll('.chk-poseidon:checked')].map(c => c.value);
   if (selecionados.length === 0) return;
 
-  const terno = await ensureComboSaved('defTerno');
-  const porao = await ensureComboSaved('defPorao');
-  const deck = await ensureComboSaved('defDeck');
-  const equipamento = await ensureComboSaved('defEquipamento');
-  const origem_destino = await ensureComboSaved('defOrigemDestino');
-
-  if (!porao) {
-    alert('Defina o Porão Padrão no Cabeçalho Fixo antes de confirmar em lote.');
-    document.getElementById('defPorao').focus();
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = ternosCfg[ternoIdx];
+  if (!tCfg || !tCfg.porao) {
+    toast('Crie um terno com Porão definido no Cabeçalho Fixo acima.', 'error');
     return;
   }
 
   const conferidosSet = getTicketsConferidosSet();
   const batch = db.batch();
   let count = 0;
-  const cargaPorao = obterProdutoPorPorao(porao);
+  const cargaPorao = obterProdutoPorPorao(tCfg.porao);
 
   selecionados.forEach(tk => {
     if (conferidosSet.has(tk)) return;
@@ -2806,8 +3016,11 @@ async function confirmarSelecionadosPoseidon() {
       peso_entrada: Math.round(pesos.entrada),
       peso_saida: Math.round(pesos.saida),
       peso_liquido: Math.round(pesos.liquido),
-      terno: terno || '1',
-      porao, deck, equipamento, origem_destino,
+      terno: tCfg.terno || '1',
+      porao: tCfg.porao || '',
+      deck: tCfg.deck || '',
+      equipamento: tCfg.equipamento || '',
+      origem_destino: tCfg.origem_destino || '',
       observacao: '',
       origem_registro: 'poseidon',
       conferido_por: currentUser ? currentUser.email : '',
@@ -2816,7 +3029,7 @@ async function confirmarSelecionadosPoseidon() {
     count++;
   });
 
-  if (count > 0) { await batch.commit(); toast(`${count} pesagem(ns) conferida(s) em lote!`, 'success'); }
+  if (count > 0) { await batch.commit(); toast(`${count} pesagem(ns) lançada(s) no Terno ${tCfg.terno}!`, 'success'); }
 }
 
 function renderTabelaConferidas() {
@@ -2921,7 +3134,7 @@ document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) 
 });
 
 // ============================================================================
-// 10. PARALISAÇÕES, EQUIPE & RESUMO RÁPIDO
+// 10. PARALISAÇÕES & RESUMO RÁPIDO
 // ============================================================================
 function editarParalisacao(id) {
   const p = stateParalisacoesPeriodo.find(x => x.id === id);
@@ -3002,48 +3215,6 @@ async function excluirParalisacao(id) {
   if (!confirm('Excluir esta paralisação?')) return;
   await db.collection(COL.PARALISACOES).doc(id).delete();
   toast('Paralisação excluída.', 'success');
-}
-
-function abrirModalEquipePeriodo() {
-  if (!periodoAtivo) return;
-  setComboVal('eqFuncao', '');
-  setComboVal('eqAssociado', '');
-  renderListaEquipeModal();
-  abrirModal('modalEquipe');
-}
-
-function renderListaEquipeModal() {
-  const box = document.getElementById('listaEquipeAtual');
-  const eq = periodoAtivo.equipe || [];
-  box.innerHTML = eq.length === 0
-    ? `<div style="color:#64748b;font-size:13px;">Nenhum conferente escalado neste período.</div>`
-    : eq.map((m, idx) => `
-        <div class="periodo-item">
-          <div><strong>${esc(m.funcao)}:</strong> ${esc(m.nome)}</div>
-          <button class="btn btn-sm btn-soft-danger" onclick="removerMembroEquipe(${idx})">Remover</button>
-        </div>`).join('');
-}
-
-async function adicionarMembroEquipe() {
-  if (!periodoAtivo) return;
-  const funcao = await ensureComboSaved('eqFuncao');
-  const nome = await ensureComboSaved('eqAssociado');
-  if (!funcao || !nome) { toast('Informe função e conferente.', 'error'); return; }
-  const eq = [...(periodoAtivo.equipe || []), { funcao, nome }];
-  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ equipe: eq });
-  periodoAtivo.equipe = eq;
-  setComboVal('eqAssociado', '');
-  renderListaEquipeModal();
-  toast('Conferente escalado!', 'success');
-}
-
-async function removerMembroEquipe(idx) {
-  if (!periodoAtivo) return;
-  const eq = [...(periodoAtivo.equipe || [])];
-  eq.splice(idx, 1);
-  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ equipe: eq });
-  periodoAtivo.equipe = eq;
-  renderListaEquipeModal();
 }
 
 function agruparPor(lista, campo) {
@@ -3248,7 +3419,6 @@ function renderRelatorioAtual() {
   else if (abaRelAtual === 'depot') renderRelDepot(box, relOpAtual, periodoSel);
 }
 
-// --- SUB-ABA 1: SALDOS & PROGRESSO DO NAVIO ---
 function renderRelSaldos(box, op) {
   const plano = Array.isArray(op.plano_poroes) ? op.plano_poroes : [];
   const periodosOp = statePeriodos
@@ -3263,7 +3433,6 @@ function renderRelSaldos(box, op) {
   const mediaKg = relPesagensOp.length > 0 ? totalRealKg / relPesagensOp.length : 0;
   const viagensRestEst = (mediaKg > 0 && saldoGeralT > 0) ? Math.ceil((saldoGeralT * 1000) / mediaKg) : 0;
 
-  // Mapa realizado por Porão
   const realPorPorao = {};
   relPesagensOp.forEach(p => {
     const k = normalizarChave(p.porao || 'SEM PORÃO');
@@ -3272,19 +3441,14 @@ function renderRelSaldos(box, op) {
     realPorPorao[k].kg += parsePesoKg(p.peso_liquido);
   });
 
-  // Unir porões do plano + avulsos
   const poroesMap = new Map();
   plano.forEach(item => {
     const k = normalizarChave(item.porao || '1');
-    if (!poroesMap.has(k)) {
-      poroesMap.set(k, { porao: k, deck: item.deck || 'LH', produto: item.produto || op.produto, previstoT: 0, avulso: false });
-    }
+    if (!poroesMap.has(k)) poroesMap.set(k, { porao: k, deck: item.deck || 'LH', produto: item.produto || op.produto, previstoT: 0, avulso: false });
     poroesMap.get(k).previstoT += Number(item.quantidade_planejada_t) || 0;
   });
   Object.keys(realPorPorao).forEach(k => {
-    if (!poroesMap.has(k)) {
-      poroesMap.set(k, { porao: k, deck: '—', produto: op.produto, previstoT: 0, avulso: true });
-    }
+    if (!poroesMap.has(k)) poroesMap.set(k, { porao: k, deck: '—', produto: op.produto, previstoT: 0, avulso: true });
   });
   const linhasPoroes = Array.from(poroesMap.values()).sort((a, b) => a.porao.localeCompare(b.porao, undefined, { numeric: true }));
 
@@ -3385,7 +3549,6 @@ function renderRelSaldos(box, op) {
     </div>`;
 }
 
-// --- SUB-ABA 2: RELATÓRIO DIÁRIO DE OPERAÇÃO ---
 function montarTabelaDiario(pesPer, pesAnt, campo, extraChaves = []) {
   const mapa = {};
   extraChaves.forEach(k => {
@@ -3406,7 +3569,6 @@ function montarTabelaDiario(pesPer, pesAnt, campo, extraChaves = []) {
 }
 
 function gerarSVGGraficoPorHora(pesPeriodo, periodoSel) {
-  // Agrupa por hora (HHh00)
   const horasMap = {};
   if (periodoSel && periodoSel.inicio && periodoSel.fim) {
     const dIni = new Date(periodoSel.inicio);
@@ -3619,7 +3781,6 @@ function renderRelDiario(box, op, periodoSel) {
     </div>`;
 }
 
-// --- SUB-ABA 3: TALLY SHEET (UMA FOLHA POR TERNO + PORÃO) ---
 function renderRelTally(box, op, periodoSel) {
   const { pesPeriodo } = getSplitPeriodoAnterior(op.id, periodoSel);
   if (pesPeriodo.length === 0) {
@@ -3627,7 +3788,6 @@ function renderRelTally(box, op, periodoSel) {
     return;
   }
 
-  // Agrupar por Terno + Porão
   const gruposMap = {};
   pesPeriodo.forEach(p => {
     const terno = normalizarChave(p.terno || '1');
@@ -3730,7 +3890,6 @@ function renderRelTally(box, op, periodoSel) {
   box.innerHTML = barraFiltro + folhasHtml;
 }
 
-// --- SUB-ABA 4: DEPOT (RELATÓRIO POR ORIGEM/DESTINO) ---
 function renderRelDepot(box, op, periodoSel) {
   const { pesPeriodo, pesAnterior } = getSplitPeriodoAnterior(op.id, periodoSel);
   const pesAcumulado = [...pesPeriodo, ...pesAnterior];
