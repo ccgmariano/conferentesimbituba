@@ -2571,6 +2571,28 @@ function renderTernosConfig() {
     </div>`).join('');
 }
 
+function formatarLabelTerno(tCfg, listaTernos, comPrefixoLancar = false) {
+  const ternoNorm = normalizarChave(tCfg.terno);
+  const mesmos = (listaTernos || []).filter(x => normalizarChave(x.terno) === ternoNorm);
+
+  if (mesmos.length <= 1) {
+    return comPrefixoLancar ? `Lançar Terno ${tCfg.terno}` : `Terno ${tCfg.terno}`;
+  }
+
+  const distintos = (campo) => new Set(mesmos.map(x => normalizarChave(x[campo] || ''))).size > 1;
+  const partes = [];
+  if (distintos('origem_destino')) partes.push(tCfg.origem_destino || 'S/ DEST.');
+  if (distintos('porao')) partes.push(`P${tCfg.porao || '?'}`);
+  if (distintos('equipamento')) partes.push(tCfg.equipamento || 'S/ EQUIP.');
+  if (distintos('deck')) partes.push(tCfg.deck || 'S/ DECK');
+
+  if (partes.length === 0) {
+    const pos = mesmos.findIndex(x => x.id === tCfg.id);
+    partes.push(`#${pos >= 0 ? pos + 1 : 1}`);
+  }
+  return `Terno ${tCfg.terno} • ${partes.join(' / ')}`;
+}
+
 async function criarTernoConfig() {
   if (!periodoAtivo) return;
   const terno = await ensureComboSaved('defTerno');
@@ -2590,22 +2612,31 @@ async function criarTernoConfig() {
     terno, porao, deck, equipamento, origem_destino
   };
 
-  // Se já existir terno com mesmo número, atualiza ou permite duplicar? Substitui se mesmo terno+porão, senão adiciona
-  const idxDup = atual.findIndex(x => normalizarChave(x.terno) === terno && normalizarChave(x.porao) === porao);
-  if (idxDup >= 0) {
-    atual[idxDup] = novo;
-    toast(`Terno ${terno} (Porão ${porao}) atualizado!`, 'success');
-  } else {
-    atual.push(novo);
-    atual.sort((a, b) => String(a.terno).localeCompare(String(b.terno), undefined, { numeric: true }));
-    toast(`Terno ${terno} criado!`, 'success');
+  // Só considera duplicado se todos os 5 campos forem idênticos
+  const jaExisteExato = atual.some(x =>
+    normalizarChave(x.terno) === normalizarChave(terno) &&
+    normalizarChave(x.porao) === normalizarChave(porao) &&
+    normalizarChave(x.deck || '') === normalizarChave(deck || '') &&
+    normalizarChave(x.equipamento || '') === normalizarChave(equipamento || '') &&
+    normalizarChave(x.origem_destino || '') === normalizarChave(origem_destino || '')
+  );
+
+  if (jaExisteExato) {
+    toast('Esta configuração exata de terno já está cadastrada.', 'info');
+    return;
   }
+
+  atual.push(novo);
+  atual.sort((a, b) =>
+    String(a.terno).localeCompare(String(b.terno), undefined, { numeric: true }) ||
+    String(a.porao).localeCompare(String(b.porao), undefined, { numeric: true }) ||
+    String(a.origem_destino || '').localeCompare(String(b.origem_destino || ''), undefined, { numeric: true })
+  );
+  toast(`"${formatarLabelTerno(novo, atual, false)}" criado!`, 'success');
 
   await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ ternos_config: atual });
   periodoAtivo.ternos_config = atual;
 
-  // Limpa campo Terno para facilitar criação do próximo (mantém deck/origem se quiser reaproveitar)
-  setComboVal('defTerno', '');
   renderTernosConfig();
   renderTabelaPoseidon();
 }
@@ -2790,9 +2821,11 @@ function renderTabelaPoseidon() {
     if (!jaFoi) {
       if (ternosCfg.length > 0) {
         acaoHtml = `<div class="flex-gap" style="gap:5px;">` +
-          ternosCfg.map((t, idx) =>
-            `<button class="btn btn-xs ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" title="Porão ${esc(t.porao)} • ${esc(t.equipamento || '')}" onclick="abrirModalConferirTicket('${esc(tk)}', ${idx})">Lançar Terno ${esc(t.terno)}</button>`
-          ).join('') + `</div>`;
+          ternosCfg.map((t, idx) => {
+            const lblBtn = formatarLabelTerno(t, ternosCfg, true);
+            const tip = `Terno ${t.terno} • Porão ${t.porao}${t.deck ? ' (' + t.deck + ')' : ''} • ${t.equipamento || 'S/ equip.'} • ${t.origem_destino || 'S/ dest.'}`;
+            return `<button class="btn btn-xs ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" title="${esc(tip)}" onclick="abrirModalConferirTicket('${esc(tk)}', ${idx})">${esc(lblBtn)}</button>`;
+          }).join('') + `</div>`;
       } else {
         acaoHtml = `<button class="btn btn-sm btn-success" onclick="abrirModalConferirTicket('${esc(tk)}', -1)">Conferir</button>`;
       }
@@ -2835,9 +2868,10 @@ function atualizarBotoesLotePoseidon() {
   const ternosCfg = getTernosConfigAtivo();
   box.classList.remove('hidden');
   if (ternosCfg.length > 0) {
-    box.innerHTML = ternosCfg.map((t, idx) =>
-      `<button class="btn btn-sm ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" onclick="confirmarSelecionadosPoseidon(${idx})">✅ Lançar Lote Terno ${esc(t.terno)} (${qtd})</button>`
-    ).join('');
+    box.innerHTML = ternosCfg.map((t, idx) => {
+      const lblLote = formatarLabelTerno(t, ternosCfg, false);
+      return `<button class="btn btn-sm ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" onclick="confirmarSelecionadosPoseidon(${idx})">✅ Lote ${esc(lblLote)} (${qtd})</button>`;
+    }).join('');
   } else {
     box.innerHTML = `<button class="btn btn-sm btn-warning" onclick="toast('Crie pelo menos 1 terno no Cabeçalho Fixo acima para lançar em lote.', 'error')">⚠️ Crie um Terno para lançar (${qtd})</button>`;
   }
@@ -2865,7 +2899,7 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
   const tCfg = (ternoIdx >= 0 && ternosCfg[ternoIdx]) ? ternosCfg[ternoIdx] : null;
 
   document.getElementById('modalPesagemTitulo').textContent = tCfg
-    ? `Lançar Ticket #${reg.ticket_id} — Terno ${tCfg.terno}`
+    ? `Lançar Ticket #${reg.ticket_id} — ${formatarLabelTerno(tCfg, ternosCfg, false)}`
     : `Conferir Ticket #${reg.ticket_id}`;
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'poseidon';
@@ -3029,7 +3063,7 @@ async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
     count++;
   });
 
-  if (count > 0) { await batch.commit(); toast(`${count} pesagem(ns) lançada(s) no Terno ${tCfg.terno}!`, 'success'); }
+  if (count > 0) { await batch.commit(); toast(`${count} pesagem(ns) lançada(s) em ${formatarLabelTerno(tCfg, ternosCfg, false)}!`, 'success'); }
 }
 
 function renderTabelaConferidas() {
