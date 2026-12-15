@@ -378,14 +378,86 @@
     }
     .terno-pill-card {
       background: var(--surface-2);
-      border: 1px solid var(--accent-border);
-      border-left: 4px solid var(--accent);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--t-main, var(--accent));
       border-radius: 10px;
       padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+    .terno-pill-card.is-outline {
+      background: #ffffff;
+      border-color: var(--t-border, var(--accent-border));
+      border-left-style: double;
+      border-left-width: 5px;
+    }
+    .terno-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--t-main, var(--accent));
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    /* Botões coloridos por Terno (Opção 1: Sólido vs Contorno + Opção 3: Pílula de destaque) */
+    .btn-terno {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      border-width: 1.5px;
+      border-style: solid;
+      transition: all 0.15s;
+    }
+    .btn-terno.t-solid {
+      background: var(--t-main);
+      border-color: var(--t-main);
+      color: #ffffff;
+    }
+    .btn-terno.t-solid:hover:not(:disabled) {
+      background: var(--t-hover);
+      border-color: var(--t-hover);
+    }
+    .btn-terno.t-outline {
+      background: var(--t-soft);
+      border-color: var(--t-main);
+      color: var(--t-text);
+    }
+    .btn-terno.t-outline:hover:not(:disabled) {
+      background: var(--t-soft-hover);
+    }
+    .btn-terno.t-dashed {
+      background: #ffffff;
+      border-color: var(--t-main);
+      border-style: dashed;
+      color: var(--t-text);
+    }
+    .btn-terno.t-dashed:hover:not(:disabled) {
+      background: var(--t-soft);
+    }
+    .btn-terno-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+    .btn-terno.t-solid .btn-terno-pill {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .btn-terno.t-outline .btn-terno-pill,
+    .btn-terno.t-dashed .btn-terno-pill {
+      background: var(--t-main);
+      color: #ffffff;
+      border: 1px solid var(--t-main);
     }
     .terno-pill-info { font-size: 12px; color: var(--text); line-height: 1.35; }
     .terno-pill-info strong { color: var(--dark); font-size: 13px; }
@@ -2547,6 +2619,82 @@ function getTernosConfigAtivo() {
   return [];
 }
 
+const TERNO_PALETA = [
+  // Terno 1: Azul
+  { main: '#0284c7', hover: '#0369a1', soft: '#f0f9ff', softHover: '#e0f2fe', border: '#7dd3fc', text: '#0369a1' },
+  // Terno 2: Verde
+  { main: '#16a34a', hover: '#15803d', soft: '#f0fdf4', softHover: '#dcfce7', border: '#86efac', text: '#15803d' },
+  // Terno 3: Roxo
+  { main: '#7c3aed', hover: '#6d28d9', soft: '#f5f3ff', softHover: '#ede9fe', border: '#c4b5fd', text: '#6d28d9' },
+  // Terno 4: Laranja
+  { main: '#ea580c', hover: '#c2410c', soft: '#fff7ed', softHover: '#ffedd5', border: '#fdba74', text: '#c2410c' },
+  // Terno 5: Turquesa (Teal)
+  { main: '#0d9488', hover: '#0f766e', soft: '#f0fdfa', softHover: '#ccfbf1', border: '#5eead4', text: '#0f766e' },
+  // Terno 6: Rosa / Vinho
+  { main: '#e11d48', hover: '#be123c', soft: '#fff1f2', softHover: '#ffe4e6', border: '#fda4af', text: '#be123c' }
+];
+
+function getPaletaTerno(ternoVal) {
+  const s = normalizarChave(ternoVal);
+  const numMatch = s.match(/\d+/);
+  let idx = 0;
+  if (numMatch) {
+    const n = parseInt(numMatch[0], 10);
+    idx = ((isNaN(n) ? 1 : Math.max(1, n)) - 1) % TERNO_PALETA.length;
+  } else {
+    let hash = 0;
+    for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) % TERNO_PALETA.length;
+    idx = Math.abs(hash) % TERNO_PALETA.length;
+  }
+  return TERNO_PALETA[idx];
+}
+
+function getCssVarsTerno(ternoVal) {
+  const c = getPaletaTerno(ternoVal);
+  return `--t-main:${c.main};--t-hover:${c.hover};--t-soft:${c.soft};--t-soft-hover:${c.softHover};--t-border:${c.border};--t-text:${c.text};`;
+}
+
+function analisarVariacaoTerno(tCfg, listaTernos) {
+  const ternoNorm = normalizarChave(tCfg.terno);
+  const mesmos = (listaTernos || []).filter(x => normalizarChave(x.terno) === ternoNorm);
+  const varIdx = Math.max(0, mesmos.findIndex(x => x.id === tCfg.id));
+
+  if (mesmos.length <= 1) {
+    return { multiplo: false, varIdx: 0, pillText: '', styleClass: 't-solid' };
+  }
+
+  const distintos = (campo) => new Set(mesmos.map(x => normalizarChave(x[campo] || ''))).size > 1;
+  const partes = [];
+  if (distintos('origem_destino')) partes.push(tCfg.origem_destino || 'S/ DEST.');
+  if (distintos('porao')) partes.push(`P${tCfg.porao || '?'}`);
+  if (distintos('equipamento')) partes.push(tCfg.equipamento || 'S/ EQUIP.');
+  if (distintos('deck')) partes.push(tCfg.deck || 'S/ DECK');
+  if (partes.length === 0) partes.push(`#${varIdx + 1}`);
+
+  const styleClass = varIdx === 0 ? 't-solid' : (varIdx === 1 ? 't-outline' : 't-dashed');
+  return { multiplo: true, varIdx, pillText: partes.join(' / '), styleClass };
+}
+
+function formatarLabelTerno(tCfg, listaTernos, comPrefixoLancar = false) {
+  const info = analisarVariacaoTerno(tCfg, listaTernos);
+  if (!info.multiplo) {
+    return comPrefixoLancar ? `Lançar Terno ${tCfg.terno}` : `Terno ${tCfg.terno}`;
+  }
+  return `Terno ${tCfg.terno} • ${info.pillText}`;
+}
+
+function renderBotaoTernoHtml(tCfg, listaTernos, { sizeClass = 'btn-xs', prefixo = '', sufixo = '', onClick = '', title = '' }) {
+  const info = analisarVariacaoTerno(tCfg, listaTernos);
+  const vars = getCssVarsTerno(tCfg.terno);
+  const baseLabel = info.multiplo
+    ? `${prefixo ? prefixo + ' ' : ''}Terno ${esc(tCfg.terno)}`
+    : `${prefixo ? prefixo + ' ' : ''}Terno ${esc(tCfg.terno)}`;
+  const pillHtml = info.multiplo ? `<span class="btn-terno-pill">${esc(info.pillText)}</span>` : '';
+  const sufHtml = sufixo ? `<span>${esc(sufixo)}</span>` : '';
+
+  return `<button type="button" class="btn ${sizeClass} btn-terno ${info.styleClass}" style="${vars}" title="${esc(title)}" onclick="${onClick}"><span>${baseLabel}</span>${pillHtml}${sufHtml}</button>`;
+}
+
 function renderTernosConfig() {
   const box = document.getElementById('listaTernosConfig');
   const lbl = document.getElementById('lblQtdTernosCfg');
@@ -2561,36 +2709,21 @@ function renderTernosConfig() {
   }
 
   box.classList.remove('hidden');
-  box.innerHTML = lista.map((t, idx) => `
-    <div class="terno-pill-card">
-      <div class="terno-pill-info">
-        <div><strong>Terno ${esc(t.terno)}</strong> • Porão ${esc(t.porao || '—')}${t.deck ? ` (${esc(t.deck)})` : ''}</div>
-        <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}</div>
-      </div>
-      <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
-    </div>`).join('');
-}
-
-function formatarLabelTerno(tCfg, listaTernos, comPrefixoLancar = false) {
-  const ternoNorm = normalizarChave(tCfg.terno);
-  const mesmos = (listaTernos || []).filter(x => normalizarChave(x.terno) === ternoNorm);
-
-  if (mesmos.length <= 1) {
-    return comPrefixoLancar ? `Lançar Terno ${tCfg.terno}` : `Terno ${tCfg.terno}`;
-  }
-
-  const distintos = (campo) => new Set(mesmos.map(x => normalizarChave(x[campo] || ''))).size > 1;
-  const partes = [];
-  if (distintos('origem_destino')) partes.push(tCfg.origem_destino || 'S/ DEST.');
-  if (distintos('porao')) partes.push(`P${tCfg.porao || '?'}`);
-  if (distintos('equipamento')) partes.push(tCfg.equipamento || 'S/ EQUIP.');
-  if (distintos('deck')) partes.push(tCfg.deck || 'S/ DECK');
-
-  if (partes.length === 0) {
-    const pos = mesmos.findIndex(x => x.id === tCfg.id);
-    partes.push(`#${pos >= 0 ? pos + 1 : 1}`);
-  }
-  return `Terno ${tCfg.terno} • ${partes.join(' / ')}`;
+  box.innerHTML = lista.map((t, idx) => {
+    const info = analisarVariacaoTerno(t, lista);
+    const vars = getCssVarsTerno(t.terno);
+    const badgeVar = info.multiplo
+      ? `<span class="btn-terno-pill" style="background:${info.varIdx === 0 ? 'var(--t-main)' : 'var(--t-soft)'};color:${info.varIdx === 0 ? '#fff' : 'var(--t-text)'};border:1px solid var(--t-main);margin-left:5px;">${esc(info.pillText)}</span>`
+      : '';
+    return `
+      <div class="terno-pill-card ${info.varIdx > 0 ? 'is-outline' : ''}" style="${vars}">
+        <div class="terno-pill-info">
+          <div><span class="terno-dot"></span><strong>Terno ${esc(t.terno)}</strong>${badgeVar} • Porão ${esc(t.porao || '—')}${t.deck ? ` (${esc(t.deck)})` : ''}</div>
+          <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}</div>
+        </div>
+        <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
+      </div>`;
+  }).join('');
 }
 
 async function criarTernoConfig() {
@@ -2822,9 +2955,14 @@ function renderTabelaPoseidon() {
       if (ternosCfg.length > 0) {
         acaoHtml = `<div class="flex-gap" style="gap:5px;">` +
           ternosCfg.map((t, idx) => {
-            const lblBtn = formatarLabelTerno(t, ternosCfg, true);
+            const info = analisarVariacaoTerno(t, ternosCfg);
             const tip = `Terno ${t.terno} • Porão ${t.porao}${t.deck ? ' (' + t.deck + ')' : ''} • ${t.equipamento || 'S/ equip.'} • ${t.origem_destino || 'S/ dest.'}`;
-            return `<button class="btn btn-xs ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" title="${esc(tip)}" onclick="abrirModalConferirTicket('${esc(tk)}', ${idx})">${esc(lblBtn)}</button>`;
+            return renderBotaoTernoHtml(t, ternosCfg, {
+              sizeClass: 'btn-xs',
+              prefixo: info.multiplo ? '' : 'Lançar',
+              title: tip,
+              onClick: `abrirModalConferirTicket('${esc(tk)}', ${idx})`
+            });
           }).join('') + `</div>`;
       } else {
         acaoHtml = `<button class="btn btn-sm btn-success" onclick="abrirModalConferirTicket('${esc(tk)}', -1)">Conferir</button>`;
@@ -2868,10 +3006,15 @@ function atualizarBotoesLotePoseidon() {
   const ternosCfg = getTernosConfigAtivo();
   box.classList.remove('hidden');
   if (ternosCfg.length > 0) {
-    box.innerHTML = ternosCfg.map((t, idx) => {
-      const lblLote = formatarLabelTerno(t, ternosCfg, false);
-      return `<button class="btn btn-sm ${idx % 2 === 0 ? 'btn-success' : 'btn-accent'}" onclick="confirmarSelecionadosPoseidon(${idx})">✅ Lote ${esc(lblLote)} (${qtd})</button>`;
-    }).join('');
+    box.innerHTML = ternosCfg.map((t, idx) =>
+      renderBotaoTernoHtml(t, ternosCfg, {
+        sizeClass: 'btn-sm',
+        prefixo: '✅ Lote',
+        sufixo: `(${qtd})`,
+        title: `Lançar ${qtd} ticket(s) selecionado(s) neste terno`,
+        onClick: `confirmarSelecionadosPoseidon(${idx})`
+      })
+    ).join('');
   } else {
     box.innerHTML = `<button class="btn btn-sm btn-warning" onclick="toast('Crie pelo menos 1 terno no Cabeçalho Fixo acima para lançar em lote.', 'error')">⚠️ Crie um Terno para lançar (${qtd})</button>`;
   }
