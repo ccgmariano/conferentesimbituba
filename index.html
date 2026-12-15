@@ -989,6 +989,85 @@
       border-bottom: 1px solid var(--border-light);
     }
     .modal-header h3 { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .grab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .grab-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--t-main, var(--accent));
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .grab-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .grab-slot {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .grab-slot-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .grab-slot-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .grab-slot-input {
+      width: 58px !important;
+      padding: 4px 6px !important;
+      text-align: center;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .cad-email-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cad-email-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #0369a1;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cad-email-chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
     .email-chk-list {
       display: flex;
       flex-direction: column;
@@ -1251,6 +1330,10 @@
             <label>Origem / Destino</label>
             <div class="combo-wrap" data-combo="defOrigemDestino"></div>
           </div>
+          <div id="wrapDefPesoGrabada" class="hidden">
+            <label>Peso da Grabada (t)</label>
+            <input type="number" step="0.001" min="0" id="defPesoGrabada" placeholder="Ex: 12.5" />
+          </div>
           <div>
             <button type="button" class="btn btn-dark" style="width:100%;" onclick="criarTernoConfig()">+ Criar Terno</button>
           </div>
@@ -1261,7 +1344,7 @@
       <!-- SUB-ABAS DA CONFERÊNCIA -->
       <div class="sub-tabs no-print">
         <button class="sub-tab-btn active" id="tabBtnPoseidon" onclick="trocarAbaConf('poseidon')">
-          📡 Captura Poseidon (<span id="countTabPoseidon">0</span>)
+          <span id="lblTabPoseidonText">📡 Captura Poseidon</span> (<span id="countTabPoseidon">0</span>)
         </button>
         <button class="sub-tab-btn" id="tabBtnConferidas" onclick="trocarAbaConf('conferidas')">
           ✅ Pesagens Conferidas (<span id="countTabConferidas">0</span>)
@@ -1274,9 +1357,22 @@
         </button>
       </div>
 
-      <!-- ABA 1: CAPTURA POSEIDON -->
+      <!-- ABA 1: CAPTURA POSEIDON / GRABADAS (COQUE) -->
       <div id="paneConfPoseidon">
-        <div class="card">
+        <!-- PAINEL COQUE (ESTEIRA / GRABADAS POR HORA) -->
+        <div id="boxCoqueGrabadas" class="card hidden">
+          <div class="card-header">
+            <div>
+              <span class="card-title">🪣 Controle de Grabadas por Hora — Coque (Esteira)</span>
+              <div class="subtitle">Lance as grabadas por faixa horária em cada terno/porão. Ao clicar em <strong>Lançar Ticket</strong>, o total de grabadas é puxado automaticamente.</div>
+            </div>
+            <button type="button" class="btn btn-success" onclick="abrirModalLancarTicketCoque(-1)">+ Lançar Ticket</button>
+          </div>
+          <div id="conteudoCoqueGrabadas"></div>
+        </div>
+
+        <!-- PAINEL POSEIDON (GRANEL / CARGA GERAL) -->
+        <div id="boxPoseidonGranel" class="card">
           <div class="card-header">
             <div class="flex-gap">
               <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon()">
@@ -1561,6 +1657,14 @@
             </select>
           </div>
           <div class="form-group">
+            <label>Modalidade *</label>
+            <select id="opModalidade" required>
+              <option value="granel">Granel</option>
+              <option value="carga_geral">Carga Geral</option>
+              <option value="coque">Coque (Esteira / Grabadas)</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>Status</label>
             <select id="opStatus">
               <option value="ativa">Ativa</option>
@@ -1685,16 +1789,16 @@
           <label>Ticket *</label>
           <input type="text" id="pesTicket" required />
         </div>
-        <div class="form-group">
+        <div class="form-group" id="wrapPesPlaca">
           <label>Placa *</label>
           <input type="text" id="pesPlaca" required style="text-transform:uppercase;" />
         </div>
         <div class="form-group">
-          <label>Data / Hora Saída *</label>
+          <label>Data / Hora *</label>
           <input type="text" id="pesDataHora" required placeholder="dd/mm/yyyy HH:mm" />
         </div>
       </div>
-      <div class="form-grid">
+      <div class="form-grid" id="wrapPesosPadrao">
         <div class="form-group">
           <label>Peso Entrada (kg)</label>
           <input type="number" step="1" id="pesEntrada" placeholder="Ex: 39210" oninput="recalcularLiquidoModal()" />
@@ -1706,6 +1810,36 @@
         <div class="form-group">
           <label>Peso Líquido (kg) *</label>
           <input type="number" step="1" id="pesLiquido" required />
+        </div>
+      </div>
+      <!-- Campos exclusivos: COQUE (Grabadas x Peso Grabada = Peso Lançamento) -->
+      <div class="form-grid hidden" id="wrapPesosCoque">
+        <div class="form-group">
+          <label>Grabadas *</label>
+          <input type="number" step="1" min="0" id="pesGrabadas" placeholder="Ex: 101" oninput="recalcularPesoCoqueModal()" />
+        </div>
+        <div class="form-group">
+          <label>Peso da Grabada (t) *</label>
+          <input type="number" step="0.001" min="0" id="pesPesoGrabada" placeholder="Ex: 12.500" oninput="recalcularPesoCoqueModal()" />
+        </div>
+        <div class="form-group">
+          <label>Peso do Lançamento (t)</label>
+          <input type="number" step="0.001" id="pesPesoLancamento" readonly style="background:#f0f9ff;font-weight:800;color:#0369a1;" />
+        </div>
+      </div>
+      <!-- Campos exclusivos: CARGA GERAL (Nota, Lote, Qtde) -->
+      <div class="form-grid hidden" id="wrapCamposCargaGeral">
+        <div class="form-group">
+          <label>Nota</label>
+          <div class="combo-wrap" data-combo="pesNota"></div>
+        </div>
+        <div class="form-group">
+          <label>Lote</label>
+          <div class="combo-wrap" data-combo="pesLote"></div>
+        </div>
+        <div class="form-group">
+          <label>Qtde (Unidades)</label>
+          <input type="number" step="1" min="0" id="pesQtde" placeholder="Ex: 21" />
         </div>
       </div>
       <div class="form-grid">
@@ -1920,8 +2054,7 @@ const CADASTROS_META = {
     campos: [
       { key: 'nome', label: 'Nome Fantasia *', type: 'text', required: true, placeholder: 'Ex: GRANEIS IMBITUBA' },
       { key: 'razao_social', label: 'Razão Social', type: 'text', placeholder: 'Opcional' },
-      { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: 'Opcional' },
-      { key: 'emails', label: 'E-mails Vinculados (vírgula)', type: 'text', placeholder: 'Ex: ops@empresa.com, gerencia@empresa.com' }
+      { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: 'Opcional' }
     ]
   },
   cargas: {
@@ -1963,6 +2096,14 @@ const CADASTROS_META = {
   motivos_paralisacao: {
     titulo: 'Motivos de Paralisação',
     campos: [{ key: 'nome', label: 'Motivo *', type: 'text', required: true, placeholder: 'Ex: CHUVA / DDS' }]
+  },
+  notas: {
+    titulo: 'Notas (Carga Geral)',
+    campos: [{ key: 'nome', label: 'Número da Nota *', type: 'text', required: true, placeholder: 'Ex: 700117' }]
+  },
+  lotes: {
+    titulo: 'Lotes (Carga Geral)',
+    campos: [{ key: 'nome', label: 'Lote *', type: 'text', required: true, placeholder: 'Ex: 1, A1' }]
   }
 };
 
@@ -2409,6 +2550,19 @@ function inicializarTodosCombos() {
   initCombo({ id: 'parMotivo', tipo: 'motivos_paralisacao', placeholder: 'Motivo...' });
   initCombo({ id: 'parPorao', tipo: 'poroes', placeholder: 'Ex: 1 ou GERAL', getExtraOptions: getPoroesNavio });
   initCombo({ id: 'parTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
+
+  initCombo({ id: 'pesNota', tipo: 'notas', placeholder: 'Selecione ou digite a nota' });
+  initCombo({ id: 'pesLote', tipo: 'lotes', placeholder: 'Selecione ou digite o lote' });
+}
+
+function getModalidadeOp(op) {
+  return (op && op.modalidade) ? op.modalidade : 'granel';
+}
+
+function labelModalidadeOp(mod) {
+  if (mod === 'carga_geral') return 'CARGA GERAL';
+  if (mod === 'coque') return 'COQUE';
+  return 'GRANEL';
 }
 
 // ============================================================================
@@ -2486,6 +2640,7 @@ function iniciarListenersBase() {
         atualizarCabecalhoPeriodoAtivo();
         renderTernosConfig();
         renderTabelaPoseidon();
+        renderPainelCoqueGrabadas();
         renderDashboardIntegrado();
       }
     }
@@ -2548,6 +2703,7 @@ function abrirModalOperacao(opId = null) {
       setComboVal('opEmpresa', op.empresa || '');
       setComboVal('opProduto', op.produto || '');
       document.getElementById('opTipo').value = op.tipo_operacao || 'descarga';
+      document.getElementById('opModalidade').value = op.modalidade || 'granel';
       document.getElementById('opStatus').value = op.status || 'ativa';
       planoPoroesDraft = Array.isArray(op.plano_poroes) && op.plano_poroes.length > 0
         ? op.plano_poroes.map((x, i) => ({
@@ -2563,6 +2719,7 @@ function abrirModalOperacao(opId = null) {
     setComboVal('opNavio', '');
     setComboVal('opEmpresa', '');
     setComboVal('opProduto', '');
+    document.getElementById('opModalidade').value = 'granel';
     planoPoroesDraft = [{ uid: 'p_1_' + Date.now(), porao: '1', deck: 'LH', produto: '', quantidade_planejada_t: 0 }];
   }
 
@@ -2688,6 +2845,7 @@ document.getElementById('formOperacao').addEventListener('submit', async (e) => 
   const payload = {
     navio, empresa, produto: produtoPrincipal,
     tipo_operacao: document.getElementById('opTipo').value,
+    modalidade: document.getElementById('opModalidade').value || 'granel',
     status: document.getElementById('opStatus').value,
     plano_poroes: planoFinal,
     total_planejado_t: totalPlanejadoTon
@@ -2708,14 +2866,16 @@ document.getElementById('formOperacao').addEventListener('submit', async (e) => 
   }
 });
 
-async function excluirOperacao(opId) {
-  if (statePeriodos.some(p => p.operacao_id === opId)) {
-    alert('Exclua primeiro os períodos vinculados a esta operação.');
+async function alternarStatusOperacao(opId) {
+  const op = stateOperacoes.find(o => o.id === opId);
+  if (!op) return;
+  const encerrando = (op.status || 'ativa') === 'ativa';
+  if (encerrando && !confirm(`Encerrar a operação "${op.navio}"? Ela sairá da tela inicial (Ativas), mas todos os dados e relatórios continuam salvos e acessíveis em Encerradas / Relatórios.`)) {
     return;
   }
-  if (!confirm('Confirma excluir esta operação?')) return;
-  await db.collection(COL.OPERACOES).doc(opId).delete();
-  toast('Operação excluída.', 'success');
+  const novoStatus = encerrando ? 'encerrada' : 'ativa';
+  await db.collection(COL.OPERACOES).doc(opId).update({ status: novoStatus });
+  toast(encerrando ? `Operação "${op.navio}" encerrada e arquivada!` : `Operação "${op.navio}" reaberta!`, 'success');
 }
 
 function isPeriodoCorrente(periodo) {
@@ -2798,6 +2958,7 @@ function renderOperacoes() {
               <div style="font-size:12px;color:#475569;font-weight:600;">${esc(op.empresa)}</div>
             </div>
             <div class="flex-gap">
+              <span class="badge badge-dark">${labelModalidadeOp(getModalidadeOp(op))}</span>
               <span class="badge ${op.tipo_operacao === 'carga' ? 'badge-blue' : 'badge-amber'}">${esc((op.tipo_operacao || '').toUpperCase())}</span>
               <span class="badge ${isAtiva ? 'badge-green' : 'badge-gray'}">${isAtiva ? 'ATIVA' : 'ENCERRADA'}</span>
             </div>
@@ -2820,7 +2981,7 @@ function renderOperacoes() {
             <button class="btn btn-sm btn-outline" onclick="abrirModalOperacao('${op.id}')">✏️ Editar / Plano</button>
             <button class="btn btn-sm btn-outline" onclick="abrirRelatoriosPorId('${op.id}')">📊 Relatórios</button>
           </div>
-          <button class="btn btn-sm btn-soft-danger" onclick="excluirOperacao('${op.id}')">Excluir</button>
+          <button class="btn btn-sm ${isAtiva ? 'btn-outline' : 'btn-success'}" onclick="alternarStatusOperacao('${op.id}')">${isAtiva ? '🔒 Encerrar' : '🔓 Reabrir'}</button>
         </div>
       </div>`;
   }).join('');
@@ -2979,7 +3140,17 @@ function atualizarCabecalhoPeriodoAtivo() {
   const encerrado = (periodoAtivo.status || 'aberto') === 'encerrado';
 
   document.getElementById('navConfSub').textContent = operacaoAtiva.navio;
-  document.getElementById('confBadgeTipo').textContent = (operacaoAtiva.tipo_operacao || '').toUpperCase();
+  const modAtiva = getModalidadeOp(operacaoAtiva);
+  document.getElementById('confBadgeTipo').textContent = `${(operacaoAtiva.tipo_operacao || '').toUpperCase()} • ${labelModalidadeOp(modAtiva)}`;
+  const isCoque = modAtiva === 'coque';
+  const wrapDefPG = document.getElementById('wrapDefPesoGrabada');
+  if (wrapDefPG) wrapDefPG.classList.toggle('hidden', !isCoque);
+  const boxCoque = document.getElementById('boxCoqueGrabadas');
+  const boxPos = document.getElementById('boxPoseidonGranel');
+  const lblTabPos = document.getElementById('lblTabPoseidonText');
+  if (boxCoque) boxCoque.classList.toggle('hidden', !isCoque);
+  if (boxPos) boxPos.classList.toggle('hidden', isCoque);
+  if (lblTabPos) lblTabPos.textContent = isCoque ? '🪣 Grabadas & Lançamento' : '📡 Captura Poseidon';
 
   const badgeSt = document.getElementById('confBadgePeriodoStatus');
   if (corrente) { badgeSt.className = 'badge badge-green'; badgeSt.textContent = 'PERÍODO CORRENTE'; }
@@ -3116,7 +3287,7 @@ function renderTernosConfig() {
       <div class="terno-pill-card ${info.varIdx > 0 ? 'is-outline' : ''}" style="${vars}">
         <div class="terno-pill-info">
           <div><span class="terno-dot"></span><strong>Terno ${esc(t.terno)}</strong>${badgeVar} • Porão ${esc(t.porao || '—')}${t.deck ? ` (${esc(t.deck)})` : ''}</div>
-          <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}</div>
+          <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}${Number(t.peso_grabada_t) > 0 ? ` • <strong>Grab: ${fmtTonClean(t.peso_grabada_t)} t</strong>` : ''}</div>
         </div>
         <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
       </div>`;
@@ -3130,6 +3301,7 @@ async function criarTernoConfig() {
   const deck = await ensureComboSaved('defDeck');
   const equipamento = await ensureComboSaved('defEquipamento');
   const origem_destino = await ensureComboSaved('defOrigemDestino');
+  const peso_grabada_t = parseTon(document.getElementById('defPesoGrabada') ? document.getElementById('defPesoGrabada').value : 0);
 
   if (!terno || !porao) {
     toast('Informe pelo menos o Terno e o Porão para criar.', 'error');
@@ -3139,7 +3311,8 @@ async function criarTernoConfig() {
   const atual = getTernosConfigAtivo().map(t => ({ ...t }));
   const novo = {
     id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-    terno, porao, deck, equipamento, origem_destino
+    terno, porao, deck, equipamento, origem_destino,
+    peso_grabada_t: peso_grabada_t > 0 ? peso_grabada_t : 0
   };
 
   // Só considera duplicado se todos os 5 campos forem idênticos
@@ -3169,6 +3342,7 @@ async function criarTernoConfig() {
 
   renderTernosConfig();
   renderTabelaPoseidon();
+  renderPainelCoqueGrabadas();
   renderDashboardIntegrado();
 }
 
@@ -3184,6 +3358,7 @@ async function removerTernoConfig(idx) {
   periodoAtivo.defaults = { terno: '', porao: '', deck: '', equipamento: '', origem_destino: '' };
   renderTernosConfig();
   renderTabelaPoseidon();
+  renderPainelCoqueGrabadas();
   renderDashboardIntegrado();
   toast('Terno removido.', 'info');
 }
@@ -3197,7 +3372,9 @@ function abrirConferencia(operacaoId, periodoId) {
   atualizarCabecalhoPeriodoAtivo();
 
   ['defTerno', 'defPorao', 'defDeck', 'defEquipamento', 'defOrigemDestino'].forEach(k => setComboVal(k, ''));
+  if (document.getElementById('defPesoGrabada')) document.getElementById('defPesoGrabada').value = '';
   renderTernosConfig();
+  renderPainelCoqueGrabadas();
 
   statePoseidonRegistros = [];
   document.getElementById('countTabPoseidon').textContent = '0';
@@ -3872,6 +4049,207 @@ function recalcularLiquidoModal() {
   }
 }
 
+function recalcularPesoCoqueModal() {
+  const grabs = Number(document.getElementById('pesGrabadas').value) || 0;
+  const pesoG = parseTon(document.getElementById('pesPesoGrabada').value);
+  const totalT = grabs * pesoG;
+  document.getElementById('pesPesoLancamento').value = totalT > 0 ? totalT.toFixed(3) : '0.000';
+  document.getElementById('pesLiquido').value = Math.round(totalT * 1000);
+}
+
+function aplicarModoModalPesagem() {
+  const mod = getModalidadeOp(operacaoAtiva);
+  const isCoque = mod === 'coque';
+  const isCG = mod === 'carga_geral';
+
+  document.getElementById('wrapPesPlaca').classList.toggle('hidden', isCoque);
+  document.getElementById('pesPlaca').required = !isCoque;
+
+  document.getElementById('wrapPesosPadrao').classList.toggle('hidden', isCoque);
+  document.getElementById('pesLiquido').required = !isCoque;
+
+  document.getElementById('wrapPesosCoque').classList.toggle('hidden', !isCoque);
+  document.getElementById('pesGrabadas').required = isCoque;
+  document.getElementById('pesPesoGrabada').required = isCoque;
+
+  document.getElementById('wrapCamposCargaGeral').classList.toggle('hidden', !isCG);
+}
+
+// --- COQUE: FAICAS HORÁRIAS & GRABADAS POR TERNO/PORÃO ---
+function gerarFaixasHorariasPeriodo(per) {
+  const faixas = [];
+  if (per && per.inicio && per.fim) {
+    const dIni = new Date(per.inicio);
+    const dFim = new Date(per.fim);
+    if (!isNaN(dIni) && !isNaN(dFim) && dFim >= dIni) {
+      const cur = new Date(dIni);
+      cur.setMinutes(0, 0, 0);
+      let guard = 0;
+      while (cur <= dFim && guard < 12) {
+        const h1 = String(cur.getHours()).padStart(2, '0');
+        const next = new Date(cur.getTime() + 3600000);
+        const h2 = String(next.getHours()).padStart(2, '0');
+        faixas.push({ key: `${h1}00_${h2}00`, label: `${h1}00/${h2}00` });
+        cur.setHours(cur.getHours() + 1);
+        guard++;
+      }
+    }
+  }
+  if (faixas.length === 0) {
+    return [
+      { key: '0700_0800', label: '0700/0800' },
+      { key: '0800_0900', label: '0800/0900' },
+      { key: '0900_1000', label: '0900/1000' },
+      { key: '1000_1100', label: '1000/1100' },
+      { key: '1100_1200', label: '1100/1200' },
+      { key: '1200_1300', label: '1200/1300' }
+    ];
+  }
+  return faixas;
+}
+
+function getGrabadasMapaPeriodo(per) {
+  return (per && per.grabadas_por_terno && typeof per.grabadas_por_terno === 'object')
+    ? per.grabadas_por_terno
+    : {};
+}
+
+function getTotalGrabadasTerno(per, ternoId) {
+  const mapa = getGrabadasMapaPeriodo(per);
+  const reg = mapa[ternoId];
+  if (!reg || !reg.horas) return 0;
+  return Object.values(reg.horas).reduce((s, v) => s + (Number(v) || 0), 0);
+}
+
+function renderPainelCoqueGrabadas() {
+  const box = document.getElementById('conteudoCoqueGrabadas');
+  if (!box || !operacaoAtiva || !periodoAtivo) return;
+  if (getModalidadeOp(operacaoAtiva) !== 'coque') return;
+
+  const ternosCfg = getTernosConfigAtivo();
+  const faixas = gerarFaixasHorariasPeriodo(periodoAtivo);
+  const mapa = getGrabadasMapaPeriodo(periodoAtivo);
+
+  let totalGeralGrabs = 0;
+  ternosCfg.forEach(t => { totalGeralGrabs += getTotalGrabadasTerno(periodoAtivo, t.id); });
+  document.getElementById('countTabPoseidon').textContent = totalGeralGrabs;
+  document.getElementById('kpiPendentesPoseidon').textContent = `Grabadas no turno: ${totalGeralGrabs}`;
+
+  if (ternosCfg.length === 0) {
+    box.innerHTML = `<div class="alert alert-warn" style="margin-bottom:0;">Crie pelo menos 1 terno no <strong>Cabeçalho Fixo</strong> acima (informando Terno, Porão, Equipamento e Peso da Grabada em t) para registrar as grabadas por hora.</div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="grab-grid">` + ternosCfg.map((t, idx) => {
+    const vars = getCssVarsTerno(t.terno);
+    const labelT = formatarLabelTerno(t, ternosCfg, false);
+    const reg = mapa[t.id] || { horas: {} };
+    const horas = reg.horas || {};
+    const tot = Object.values(horas).reduce((s, v) => s + (Number(v) || 0), 0);
+    const pesoEstT = (Number(t.peso_grabada_t) || 0) * tot;
+
+    const slotsHtml = faixas.map(f => {
+      const val = Number(horas[f.key]) || 0;
+      return `
+        <div class="grab-slot">
+          <span class="grab-slot-lbl">${esc(f.label)}</span>
+          <div class="grab-slot-ctrl">
+            <input type="number" min="0" step="1" class="grab-slot-input"
+                   value="${val}"
+                   onchange="salvarGrabadaHora('${esc(t.id)}', '${esc(f.key)}', this.value)" />
+            <button type="button" class="btn btn-xs btn-outline" title="+1 grabada"
+                    onclick="incrementarGrabadaHora('${esc(t.id)}', '${esc(f.key)}')">+1</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="grab-card" style="${vars}">
+        <div class="flex-between">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:var(--dark);"><span class="terno-dot"></span>${esc(labelT)} • P/${esc(t.porao || '—')}</div>
+            <div class="subtitle">${esc(t.equipamento || 'Sem equip.')}${Number(t.peso_grabada_t) > 0 ? ` • Grab: ${fmtTonClean(t.peso_grabada_t)} t` : ''}</div>
+          </div>
+          <span class="badge badge-blue" style="font-size:12px;">TOTAL: ${tot}</span>
+        </div>
+        <div class="grab-slots-grid">${slotsHtml}</div>
+        <div class="flex-between" style="padding-top:6px;border-top:1px solid var(--border-light);">
+          <span class="subtitle">${pesoEstT > 0 ? `Est.: <strong>${fmtTonDireto(pesoEstT)} t</strong>` : 'Defina peso da grabada no lançamento'}</span>
+          ${renderBotaoTernoHtml(t, ternosCfg, {
+            sizeClass: 'btn-sm',
+            prefixo: '+ Lançar Ticket',
+            title: 'Abrir lançamento de ticket puxando o total de grabadas deste terno/porão',
+            onClick: `abrirModalLancarTicketCoque(${idx})`
+          })}
+        </div>
+      </div>`;
+  }).join('') + `</div>`;
+}
+
+async function salvarGrabadaHora(ternoId, faixaKey, novoValor) {
+  if (!periodoAtivo) return;
+  const val = Math.max(0, parseInt(novoValor, 10) || 0);
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = ternosCfg.find(x => x.id === ternoId);
+  const mapa = JSON.parse(JSON.stringify(getGrabadasMapaPeriodo(periodoAtivo)));
+
+  if (!mapa[ternoId]) mapa[ternoId] = { horas: {} };
+  if (tCfg) {
+    mapa[ternoId].terno = tCfg.terno || '';
+    mapa[ternoId].porao = tCfg.porao || '';
+    mapa[ternoId].deck = tCfg.deck || '';
+    mapa[ternoId].equipamento = tCfg.equipamento || '';
+    mapa[ternoId].origem_destino = tCfg.origem_destino || '';
+  }
+  if (!mapa[ternoId].horas) mapa[ternoId].horas = {};
+  mapa[ternoId].horas[faixaKey] = val;
+
+  periodoAtivo.grabadas_por_terno = mapa;
+  renderPainelCoqueGrabadas();
+  await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ grabadas_por_terno: mapa });
+}
+
+async function incrementarGrabadaHora(ternoId, faixaKey) {
+  if (!periodoAtivo) return;
+  const mapa = getGrabadasMapaPeriodo(periodoAtivo);
+  const atual = Number(mapa[ternoId]?.horas?.[faixaKey]) || 0;
+  await salvarGrabadaHora(ternoId, faixaKey, atual + 1);
+}
+
+function abrirModalLancarTicketCoque(ternoIdx = -1) {
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = (ternoIdx >= 0 && ternosCfg[ternoIdx]) ? ternosCfg[ternoIdx] : (ternosCfg[0] || null);
+  const totalGrabs = tCfg ? getTotalGrabadasTerno(periodoAtivo, tCfg.id) : 0;
+  const pesoG = tCfg && Number(tCfg.peso_grabada_t) > 0 ? Number(tCfg.peso_grabada_t) : '';
+
+  aplicarModoModalPesagem();
+  document.getElementById('modalPesagemTitulo').textContent = tCfg
+    ? `Lançar Ticket Coque — ${formatarLabelTerno(tCfg, ternosCfg, false)} (P/${tCfg.porao})`
+    : 'Lançar Ticket Coque';
+  document.getElementById('pesEditId').value = '';
+  document.getElementById('pesOrigemRegistro').value = 'coque';
+  document.getElementById('pesTicket').value = '';
+  document.getElementById('pesTicket').disabled = false;
+  document.getElementById('pesPlaca').value = '';
+  document.getElementById('pesDataHora').value = fmtDataHoraBR(new Date().toISOString().slice(0, 16));
+  document.getElementById('pesEntrada').value = '';
+  document.getElementById('pesSaida').value = '';
+  document.getElementById('pesGrabadas').value = totalGrabs > 0 ? totalGrabs : '';
+  document.getElementById('pesPesoGrabada').value = pesoG;
+  recalcularPesoCoqueModal();
+
+  setComboVal('pesTerno', tCfg ? tCfg.terno : getComboVal('defTerno'));
+  setComboVal('pesPorao', tCfg ? tCfg.porao : getComboVal('defPorao'));
+  setComboVal('pesDeck', tCfg ? tCfg.deck : getComboVal('defDeck'));
+  setComboVal('pesEquipamento', tCfg ? tCfg.equipamento : getComboVal('defEquipamento'));
+  setComboVal('pesOrigemDestino', tCfg ? tCfg.origem_destino : getComboVal('defOrigemDestino'));
+  setComboVal('pesNota', '');
+  setComboVal('pesLote', '');
+  document.getElementById('pesQtde').value = '';
+  document.getElementById('pesObs').value = '';
+  abrirModal('modalPesagem');
+}
+
 function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
   const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === String(ticketId).trim());
   if (!reg) return;
@@ -3897,11 +4275,22 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
   setComboVal('pesDeck', tCfg ? tCfg.deck : getComboVal('defDeck'));
   setComboVal('pesEquipamento', tCfg ? tCfg.equipamento : getComboVal('defEquipamento'));
   setComboVal('pesOrigemDestino', tCfg ? tCfg.origem_destino : getComboVal('defOrigemDestino'));
+  setComboVal('pesNota', '');
+  setComboVal('pesLote', '');
+  document.getElementById('pesQtde').value = '';
+  document.getElementById('pesGrabadas').value = '';
+  document.getElementById('pesPesoGrabada').value = '';
+  document.getElementById('pesPesoLancamento').value = '';
   document.getElementById('pesObs').value = '';
+  aplicarModoModalPesagem();
   abrirModal('modalPesagem');
 }
 
 function abrirModalManual() {
+  if (getModalidadeOp(operacaoAtiva) === 'coque') {
+    abrirModalLancarTicketCoque(-1);
+    return;
+  }
   const ternosCfg = getTernosConfigAtivo();
   const primeiro = ternosCfg[0] || null;
   document.getElementById('modalPesagemTitulo').textContent = 'Lançamento Manual de Pesagem';
@@ -3919,7 +4308,14 @@ function abrirModalManual() {
   setComboVal('pesDeck', primeiro ? primeiro.deck : getComboVal('defDeck'));
   setComboVal('pesEquipamento', primeiro ? primeiro.equipamento : getComboVal('defEquipamento'));
   setComboVal('pesOrigemDestino', primeiro ? primeiro.origem_destino : getComboVal('defOrigemDestino'));
+  setComboVal('pesNota', '');
+  setComboVal('pesLote', '');
+  document.getElementById('pesQtde').value = '';
+  document.getElementById('pesGrabadas').value = '';
+  document.getElementById('pesPesoGrabada').value = '';
+  document.getElementById('pesPesoLancamento').value = '';
   document.getElementById('pesObs').value = '';
+  aplicarModoModalPesagem();
   abrirModal('modalPesagem');
 }
 
@@ -3941,7 +4337,14 @@ function abrirModalEditarConferida(pesId) {
   setComboVal('pesDeck', p.deck || '');
   setComboVal('pesEquipamento', p.equipamento || '');
   setComboVal('pesOrigemDestino', p.origem_destino || '');
+  setComboVal('pesNota', p.nota || '');
+  setComboVal('pesLote', p.lote || '');
+  document.getElementById('pesQtde').value = p.qtde ? Number(p.qtde) : '';
+  document.getElementById('pesGrabadas').value = p.grabadas ? Number(p.grabadas) : '';
+  document.getElementById('pesPesoGrabada').value = p.peso_grabada_t ? Number(p.peso_grabada_t) : '';
+  if (getModalidadeOp(operacaoAtiva) === 'coque') recalcularPesoCoqueModal();
   document.getElementById('pesObs').value = p.observacao || '';
+  aplicarModoModalPesagem();
   abrirModal('modalPesagem');
 }
 
@@ -3963,19 +4366,49 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   const origem_destino = await ensureComboSaved('pesOrigemDestino');
   if (!terno || !porao) { toast('Informe Terno e Porão.', 'error'); return; }
 
+  const mod = getModalidadeOp(operacaoAtiva);
+  const isCoque = mod === 'coque';
+  const isCG = mod === 'carga_geral';
+
+  let nota = '', lote = '', qtde = 0;
+  if (isCG) {
+    nota = await ensureComboSaved('pesNota');
+    lote = await ensureComboSaved('pesLote');
+    qtde = Math.max(0, parseInt(document.getElementById('pesQtde').value, 10) || 0);
+  }
+
+  let grabadas = 0, peso_grabada_t = 0;
+  let peso_entrada = Number(document.getElementById('pesEntrada').value) || 0;
+  let peso_saida = Number(document.getElementById('pesSaida').value) || 0;
+  let peso_liquido = Number(document.getElementById('pesLiquido').value) || 0;
+
+  if (isCoque) {
+    grabadas = Math.max(0, parseInt(document.getElementById('pesGrabadas').value, 10) || 0);
+    peso_grabada_t = parseTon(document.getElementById('pesPesoGrabada').value);
+    if (grabadas <= 0 || peso_grabada_t <= 0) {
+      toast('Informe Grabadas e Peso da Grabada (t) maiores que zero.', 'error');
+      return;
+    }
+    peso_entrada = 0;
+    peso_saida = 0;
+    peso_liquido = Math.round(grabadas * peso_grabada_t * 1000);
+  }
+
   const payload = {
     periodo_id: periodoAtivo.id,
     operacao_id: operacaoAtiva.id,
     ticket,
-    placa: document.getElementById('pesPlaca').value.trim().toUpperCase(),
+    placa: isCoque ? 'ESTEIRA' : document.getElementById('pesPlaca').value.trim().toUpperCase(),
     empresa: operacaoAtiva.empresa || '',
     carga: obterProdutoPorPorao(porao),
     operacao_tipo: operacaoAtiva.tipo_operacao || '',
     data_hora: document.getElementById('pesDataHora').value.trim(),
-    peso_entrada: Number(document.getElementById('pesEntrada').value) || 0,
-    peso_saida: Number(document.getElementById('pesSaida').value) || 0,
-    peso_liquido: Number(document.getElementById('pesLiquido').value) || 0,
+    peso_entrada,
+    peso_saida,
+    peso_liquido,
     terno, porao, deck, equipamento, origem_destino,
+    nota, lote, qtde,
+    grabadas, peso_grabada_t,
     observacao: document.getElementById('pesObs').value.trim(),
     origem_registro: document.getElementById('pesOrigemRegistro').value
   };
@@ -4263,6 +4696,7 @@ function renderTabelaGrupo(titulo, rows, totalKg) {
           </tbody>
         </table>
       </div>
+      ${secaoGrabadasHtml}
     </div>`;
 }
 
@@ -4753,11 +5187,96 @@ function gerarSVGGraficoPorHora(pesPeriodo, periodoSel) {
     </svg>`;
 }
 
+function montarTabelaUnidadesPorPorao(pesPer, pesAnt, extraPoroes = []) {
+  const mapa = {};
+  extraPoroes.forEach(k => {
+    const norm = normalizarChave(k);
+    if (norm && !mapa[norm]) mapa[norm] = { chave: norm, perQtde: 0, antQtde: 0 };
+  });
+  pesPer.forEach(p => {
+    const k = normalizarChave(p.porao || 'NÃO INFORMADO');
+    if (!mapa[k]) mapa[k] = { chave: k, perQtde: 0, antQtde: 0 };
+    mapa[k].perQtde += Number(p.qtde) || 0;
+  });
+  pesAnt.forEach(p => {
+    const k = normalizarChave(p.porao || 'NÃO INFORMADO');
+    if (!mapa[k]) mapa[k] = { chave: k, perQtde: 0, antQtde: 0 };
+    mapa[k].antQtde += Number(p.qtde) || 0;
+  });
+  return Object.values(mapa).sort((a, b) => a.chave.localeCompare(b.chave, undefined, { numeric: true }));
+}
+
+function renderBlocoGrabadasDiario(periodoSel) {
+  if (!periodoSel) return '';
+  const mapa = getGrabadasMapaPeriodo(periodoSel);
+  const faixas = gerarFaixasHorariasPeriodo(periodoSel);
+  const entries = Object.values(mapa).sort((a, b) =>
+    String(a.terno || '').localeCompare(String(b.terno || ''), undefined, { numeric: true }) ||
+    String(a.porao || '').localeCompare(String(b.porao || ''), undefined, { numeric: true })
+  );
+
+  const blocos = [];
+  entries.forEach(reg => {
+    const horas = reg.horas || {};
+    const linhasPositivas = faixas
+      .map(f => ({ label: f.label, val: Number(horas[f.key]) || 0 }))
+      .filter(x => x.val > 0);
+    if (linhasPositivas.length === 0) return;
+    const total = linhasPositivas.reduce((s, x) => s + x.val, 0);
+    blocos.push(`
+      <div class="subcard" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:13px;color:var(--dark);margin-bottom:6px;">
+          ${esc(reg.terno || '—')}º TERNO: P/${esc(reg.porao || '—')}${reg.equipamento ? ' • ' + esc(reg.equipamento) : ''}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;font-variant-numeric:tabular-nums;">
+          ${linhasPositivas.map(l => `<div><strong>${esc(l.label)}</strong> — ${l.val}</div>`).join('')}
+        </div>
+        <div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border-light);font-weight:800;font-size:12px;color:#0369a1;">
+          TOTAL = ${total} grabadas
+        </div>
+      </div>`);
+  });
+
+  if (blocos.length === 0) return '';
+  return `<div class="rep-sec-title">GRABADAS POR HORA</div>${blocos.join('')}`;
+}
+
 function renderRelDiario(box, op, periodoSel) {
   const { pesPeriodo, pesAnterior, parPeriodo } = getSplitPeriodoAnterior(op.id, periodoSel);
+  const mod = getModalidadeOp(op);
   const planoPoroes = (op.plano_poroes || []).map(x => x.porao);
   const rowsPorao = montarTabelaDiario(pesPeriodo, pesAnterior, 'porao', planoPoroes);
   const rowsEquip = montarTabelaDiario(pesPeriodo, pesAnterior, 'equipamento');
+
+  let secaoUnidadesHtml = '';
+  if (mod === 'carga_geral') {
+    const rowsUnid = montarTabelaUnidadesPorPorao(pesPeriodo, pesAnterior, planoPoroes);
+    const totPerU = rowsUnid.reduce((s, r) => s + r.perQtde, 0);
+    const totAntU = rowsUnid.reduce((s, r) => s + r.antQtde, 0);
+    secaoUnidadesHtml = `
+      <div class="rep-sec-title">RESULTADO EM UNIDADES</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PORÃO</th><th class="num">PERÍODO</th><th class="num">ANTERIOR</th><th class="num">ACUMULADO</th></tr></thead>
+          <tbody>
+            ${rowsUnid.map(r => `
+              <tr>
+                <td><strong>${esc(r.chave)}</strong></td>
+                <td class="num">${r.perQtde.toLocaleString('pt-BR')}</td>
+                <td class="num">${r.antQtde.toLocaleString('pt-BR')}</td>
+                <td class="num"><strong>${(r.perQtde + r.antQtde).toLocaleString('pt-BR')}</strong></td>
+              </tr>`).join('')}
+            <tr class="row-total">
+              <td>TOTAL</td>
+              <td class="num">${totPerU.toLocaleString('pt-BR')}</td>
+              <td class="num">${totAntU.toLocaleString('pt-BR')}</td>
+              <td class="num">${(totPerU + totAntU).toLocaleString('pt-BR')}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+  const secaoGrabadasHtml = mod === 'coque' ? renderBlocoGrabadasDiario(periodoSel) : '';
 
   const totPerKg = pesPeriodo.reduce((a, x) => a + parsePesoKg(x.peso_liquido), 0);
   const totAntKg = pesAnterior.reduce((a, x) => a + parsePesoKg(x.peso_liquido), 0);
@@ -4800,6 +5319,8 @@ function renderRelDiario(box, op, periodoSel) {
           </tbody>
         </table>
       </div>
+
+      ${secaoUnidadesHtml}
 
       <div class="rep-sec-title">RESULTADO POR EQUIPAMENTO</div>
       <div class="table-wrap">
@@ -4933,9 +5454,14 @@ function renderRelTally(box, op, periodoSel) {
 
   const folhasHtml = folhasVisiveis.map(f => {
     const itensOrd = [...f.itens].sort((a, b) => String(b.data_hora || '').localeCompare(String(a.data_hora || '')));
+    const mod = getModalidadeOp(op);
+    const isCG = mod === 'carga_geral';
+    const isCoque = mod === 'coque';
     const totEntKg = itensOrd.reduce((s, x) => s + parsePesoKg(x.peso_entrada), 0);
     const totSaiKg = itensOrd.reduce((s, x) => s + parsePesoKg(x.peso_saida), 0);
     const totLiqKg = itensOrd.reduce((s, x) => s + parsePesoKg(x.peso_liquido), 0);
+    const totQtde = itensOrd.reduce((s, x) => s + (Number(x.qtde) || 0), 0);
+    const totGrabs = itensOrd.reduce((s, x) => s + (Number(x.grabadas) || 0), 0);
     const porDestino = agruparPor(itensOrd, 'origem_destino');
 
     return `
@@ -4960,38 +5486,50 @@ function renderRelTally(box, op, periodoSel) {
             <thead>
               <tr>
                 <th>TICKET</th>
-                <th>PLACA</th>
+                ${isCoque ? '' : '<th>PLACA</th>'}
                 <th>PORÃO</th>
                 <th>DECK</th>
                 <th>CARGA</th>
                 <th>ORIGEM/DESTINO</th>
                 <th>EQUIPAMENTO</th>
                 <th>HORÁRIO PESAGEM</th>
-                <th class="num">PESO ENTRADA</th>
-                <th class="num">PESO SAÍDA</th>
-                <th class="num">PESO LÍQUIDO</th>
+                ${isCoque
+                  ? '<th class="num">GRABADAS</th><th class="num">PESO GRABADA</th><th class="num">PESO LÍQUIDO</th>'
+                  : '<th class="num">PESO ENTRADA</th><th class="num">PESO SAÍDA</th><th class="num">PESO LÍQUIDO</th>'}
+                ${isCG ? '<th>NOTA</th><th>LOTE</th><th class="num">QTDE</th><th class="num">PESO UNITÁRIO</th>' : ''}
               </tr>
             </thead>
             <tbody>
-              ${itensOrd.map(p => `
+              ${itensOrd.map(p => {
+                const liqKg = parsePesoKg(p.peso_liquido);
+                const qt = Number(p.qtde) || 0;
+                const pesoUnitT = qt > 0 ? (liqKg / 1000) / qt : 0;
+                return `
                 <tr>
                   <td>${esc(p.ticket || '0')}</td>
-                  <td><strong>${esc(p.placa)}</strong></td>
+                  ${isCoque ? '' : `<td><strong>${esc(p.placa)}</strong></td>`}
                   <td>${esc(p.porao || '—')}</td>
                   <td>${esc(p.deck || 'LH')}</td>
                   <td>${esc(p.carga || op.produto)}</td>
                   <td>${esc(p.origem_destino || '—')}</td>
                   <td>${esc(p.equipamento || '—')}</td>
                   <td>${esc(p.data_hora || '—')}</td>
-                  <td class="num">${fmtTon(parsePesoKg(p.peso_entrada))}</td>
-                  <td class="num">${fmtTon(parsePesoKg(p.peso_saida))}</td>
-                  <td class="num"><strong>${fmtTon(parsePesoKg(p.peso_liquido))}</strong></td>
-                </tr>`).join('')}
+                  ${isCoque
+                    ? `<td class="num">${Number(p.grabadas) || 0}</td><td class="num">${fmtTonDireto(Number(p.peso_grabada_t) || 0)}</td><td class="num"><strong>${fmtTon(liqKg)}</strong></td>`
+                    : `<td class="num">${fmtTon(parsePesoKg(p.peso_entrada))}</td><td class="num">${fmtTon(parsePesoKg(p.peso_saida))}</td><td class="num"><strong>${fmtTon(liqKg)}</strong></td>`}
+                  ${isCG
+                    ? `<td>${esc(p.nota || '—')}</td><td>${esc(p.lote || '—')}</td><td class="num">${qt > 0 ? qt : '—'}</td><td class="num">${qt > 0 ? fmtTonDireto(pesoUnitT) : '—'}</td>`
+                    : ''}
+                </tr>`;
+              }).join('')}
               <tr class="row-total">
-                <td colspan="8">TOTAL (${itensOrd.length} viagens)</td>
-                <td class="num">${fmtTon(totEntKg)}</td>
-                <td class="num">${fmtTon(totSaiKg)}</td>
-                <td class="num">${fmtTon(totLiqKg)}</td>
+                <td colspan="${isCoque ? 7 : 8}">TOTAL (${itensOrd.length} lançamento(s))</td>
+                ${isCoque
+                  ? `<td class="num">${totGrabs}</td><td class="num">—</td><td class="num">${fmtTon(totLiqKg)}</td>`
+                  : `<td class="num">${fmtTon(totEntKg)}</td><td class="num">${fmtTon(totSaiKg)}</td><td class="num">${fmtTon(totLiqKg)}</td>`}
+                ${isCG
+                  ? `<td>—</td><td>—</td><td class="num">${totQtde}</td><td class="num">${totQtde > 0 ? fmtTonDireto((totLiqKg / 1000) / totQtde) : '—'}</td>`
+                  : ''}
               </tr>
             </tbody>
           </table>
@@ -5064,6 +5602,48 @@ function exportarCSVNavioGeral() {
 // ============================================================================
 // 12. CADASTROS AUXILIARES
 // ============================================================================
+let cadOperadorEmailsDraft = [];
+let cadOperadorEditLoadedId = null;
+
+function renderChipsEmailsOperador() {
+  const box = document.getElementById('cadEmailsChipList');
+  if (!box) return;
+  if (cadOperadorEmailsDraft.length === 0) {
+    box.innerHTML = `<span class="subtitle">Nenhum e-mail vinculado ainda.</span>`;
+    return;
+  }
+  box.innerHTML = cadOperadorEmailsDraft.map((em, idx) => `
+    <span class="cad-email-chip">
+      <span>${esc(em)}</span>
+      <button type="button" title="Remover e-mail" onclick="removerEmailOperadorDraft(${idx})">✕</button>
+    </span>`).join('');
+}
+
+function adicionarEmailOperadorDraft() {
+  const inp = document.getElementById('cadNovoEmailOp');
+  if (!inp) return;
+  const novos = extrairListaEmails(inp.value);
+  if (novos.length === 0) {
+    toast('Digite um e-mail válido.', 'error');
+    return;
+  }
+  let addCount = 0;
+  novos.forEach(em => {
+    if (!cadOperadorEmailsDraft.includes(em)) {
+      cadOperadorEmailsDraft.push(em);
+      addCount++;
+    }
+  });
+  inp.value = '';
+  renderChipsEmailsOperador();
+  if (addCount === 0) toast('Este e-mail já está na lista.', 'info');
+}
+
+function removerEmailOperadorDraft(idx) {
+  cadOperadorEmailsDraft.splice(idx, 1);
+  renderChipsEmailsOperador();
+}
+
 function renderTelaCadastro() {
   const tabsBox = document.getElementById('tabsCadastros');
   if (!tabsBox) return;
@@ -5077,41 +5657,68 @@ function renderTelaCadastro() {
   document.getElementById('cadTituloSecao').textContent = itemEdit ? `Editar ${meta.titulo}: ${itemEdit.nome}` : `Gerenciar ${meta.titulo}`;
   document.getElementById('btnCancelarEditCad').classList.toggle('hidden', !itemEdit);
 
+  const isOperadores = abaCadAtual === 'operadores';
+  if (isOperadores && cadOperadorEditLoadedId !== (cadEditId || '__NEW__')) {
+    cadOperadorEditLoadedId = cadEditId || '__NEW__';
+    cadOperadorEmailsDraft = itemEdit ? extrairListaEmails(itemEdit.emails) : [];
+  }
+
+  const emailsWidgetHtml = isOperadores ? `
+    <div style="grid-column:1 / -1;background:var(--surface-2);border:1px solid var(--border-light);border-radius:10px;padding:12px;">
+      <label style="display:block;margin-bottom:6px;">E-mails Vinculados (adicione ou remova individualmente)</label>
+      <div class="flex-gap" style="flex-wrap:nowrap;">
+        <input type="email" id="cadNovoEmailOp" placeholder="Digite um e-mail e clique em + Adicionar..." onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarEmailOperadorDraft();}" />
+        <button type="button" class="btn btn-accent" onclick="adicionarEmailOperadorDraft()">+ Adicionar</button>
+      </div>
+      <div id="cadEmailsChipList" class="cad-email-list"></div>
+    </div>` : '';
+
   document.getElementById('formCadastro').innerHTML = meta.campos.map(c => `
     <div>
       <label>${c.label}</label>
       <input type="${c.type}" id="cadField_${c.key}" ${c.required ? 'required' : ''}
              value="${itemEdit ? esc(itemEdit[c.key] ?? '') : ''}" placeholder="${c.placeholder || ''}" />
-    </div>`).join('') + `
+    </div>`).join('') + emailsWidgetHtml + `
     <div style="display:flex;align-items:end;">
       <button type="submit" class="btn btn-dark" style="width:100%;">${itemEdit ? 'Salvar Alteração' : '+ Adicionar'}</button>
     </div>`;
 
+  if (isOperadores) renderChipsEmailsOperador();
+
   document.getElementById('theadCadastro').innerHTML =
-    `<tr>` + meta.campos.map(c => `<th>${c.label.replace(' *', '')}</th>`).join('') + `<th>Status</th><th>Ações</th></tr>`;
+    `<tr>` + meta.campos.map(c => `<th>${c.label.replace(' *', '')}</th>`).join('') +
+    (isOperadores ? `<th>E-mails Vinculados</th>` : '') +
+    `<th>Status</th><th>Ações</th></tr>`;
 
   const itens = stateCadastros[abaCadAtual] || [];
   const tbody = document.getElementById('tbodyCadastro');
   if (itens.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${meta.campos.length + 2}" style="text-align:center;color:#64748b;padding:18px;">Nenhum registro cadastrado.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${meta.campos.length + (isOperadores ? 3 : 2)}" style="text-align:center;color:#64748b;padding:18px;">Nenhum registro cadastrado.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = itens.map(item => `
+  tbody.innerHTML = itens.map(item => {
+    const emList = isOperadores ? extrairListaEmails(item.emails) : [];
+    const emCol = isOperadores
+      ? `<td>${emList.length > 0 ? `<span class="badge badge-blue" title="${esc(emList.join(', '))}">${emList.length} e-mail(s)</span>` : '—'}</td>`
+      : '';
+    return `
     <tr>
       ${meta.campos.map(c => `<td>${esc(item[c.key] ?? '—')}</td>`).join('')}
+      ${emCol}
       <td><span class="badge ${item.ativo !== false ? 'badge-green' : 'badge-gray'}">${item.ativo !== false ? 'Ativo' : 'Inativo'}</span></td>
       <td>
         <button class="btn btn-sm btn-outline" onclick="editarCadastro('${item.id}')">✏️</button>
         <button class="btn btn-sm btn-outline" onclick="toggleAtivoCadastro('${item.id}', ${item.ativo !== false})">${item.ativo !== false ? 'Desativar' : 'Ativar'}</button>
         <button class="btn btn-sm btn-soft-danger" onclick="excluirCadastro('${item.id}')">🗑️</button>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
-function selecionarAbaCadastro(key) { abaCadAtual = key; cadEditId = null; renderTelaCadastro(); }
-function editarCadastro(id) { cadEditId = id; renderTelaCadastro(); }
-function cancelarEdicaoCadastro() { cadEditId = null; renderTelaCadastro(); }
+function selecionarAbaCadastro(key) { abaCadAtual = key; cadEditId = null; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
+function editarCadastro(id) { cadEditId = id; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
+function cancelarEdicaoCadastro() { cadEditId = null; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
 
 document.getElementById('formCadastro').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -5122,17 +5729,29 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
     docData[c.key] = c.key === 'nome' ? normalizarChave(val) : val;
   });
 
+  if (abaCadAtual === 'operadores') {
+    const pendente = document.getElementById('cadNovoEmailOp');
+    if (pendente && pendente.value.trim()) {
+      extrairListaEmails(pendente.value).forEach(em => {
+        if (!cadOperadorEmailsDraft.includes(em)) cadOperadorEmailsDraft.push(em);
+      });
+    }
+    docData.emails = [...cadOperadorEmailsDraft];
+  }
+
   const duplicado = (stateCadastros[abaCadAtual] || []).find(x => x.id !== cadEditId && normalizarChave(x.nome) === docData.nome);
   if (duplicado) { toast(`Já existe "${duplicado.nome}".`, 'error'); return; }
 
   if (cadEditId) {
     await db.collection(COL.CADASTROS).doc(cadEditId).update(docData);
     cadEditId = null;
+    cadOperadorEditLoadedId = null;
     toast('Cadastro atualizado!', 'success');
   } else {
     docData.ativo = true;
     docData.criado_em = new Date().toISOString();
     await db.collection(COL.CADASTROS).add(docData);
+    cadOperadorEditLoadedId = null;
     toast('Registro adicionado!', 'success');
   }
   renderTelaCadastro();
@@ -5174,9 +5793,10 @@ async function popularCadastrosIniciais() {
 // ============================================================================
 // 13. ENVIO DE RELATÓRIOS EM PDF POR E-MAIL (BREVO VIA CLOUDFLARE WORKER)
 // ============================================================================
-function extrairListaEmails(texto) {
-  if (!texto) return [];
-  const partes = String(texto).split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
+function extrairListaEmails(entrada) {
+  if (!entrada) return [];
+  const bruto = Array.isArray(entrada) ? entrada.join(',') : String(entrada);
+  const partes = bruto.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
   const validos = [];
   const vistos = new Set();
   partes.forEach(em => {
