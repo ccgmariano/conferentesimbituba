@@ -491,38 +491,76 @@
       background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 78%, #dbeafe 100%);
       border: 1px solid var(--border-light);
       border-radius: 12px;
-      padding: 12px 14px 14px 14px;
+      padding: 16px 16px 14px 16px;
       margin-bottom: 14px;
       position: relative;
       overflow: hidden;
     }
     .ship-viz-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: stretch;
-      gap: 10px;
-      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
     }
     .ship-float-box {
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 11px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-      min-width: 210px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border-light);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ship-float-box.sf-turno {
+      border-left-color: #0284c7;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+    }
+    .ship-float-box.sf-saldo {
+      border-left: 1.5px solid var(--border-light);
+      border-right: 5px solid #16a34a;
+      background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+      text-align: right;
+    }
+    .ship-float-box.sf-saldo.sf-over {
+      border-right-color: #d97706;
+      background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%);
     }
     .ship-float-box .sf-title {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
-    .ship-float-box .sf-main { font-size: 13px; font-weight: 800; color: var(--dark); font-variant-numeric: tabular-nums; }
-    .ship-float-box .sf-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .ship-float-box.sf-turno .sf-title { color: #0369a1; }
+    .ship-float-box.sf-saldo .sf-title { color: #15803d; }
+    .ship-float-box.sf-saldo.sf-over .sf-title { color: #b45309; }
+    .ship-float-box .sf-main {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .ship-float-box.sf-turno .sf-main { color: #0369a1; }
+    .ship-float-box.sf-saldo .sf-main { color: #15803d; }
+    .ship-float-box.sf-saldo.sf-over .sf-main { color: #b45309; }
+    .ship-float-box .sf-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .ship-float-box .sf-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Estrutura contínua em 3 blocos: Proa (esq) + Corpo/Porões (centro) + Popa/Casaria (dir) */
     .ship-assembly-scroll {
@@ -1405,34 +1443,6 @@
 
         <div id="bannerPeriodoAnterior" class="alert alert-warn hidden no-print" style="margin-bottom:12px;">
           <strong>Período Anterior / Encerrado:</strong> modo de consulta e correção liberado. Você pode editar, excluir ou incluir pesagens e paralisações normalmente.
-        </div>
-
-        <div class="dash-kpi-strip">
-          <div class="dash-kpi-pill">
-            <div class="dk-val" id="kpiViagens">0</div>
-            <div class="dk-lbl">Viagens Conferidas</div>
-            <div class="dk-sub" id="kpiPendentesPoseidon">Poseidon: aguardando sync</div>
-          </div>
-          <div class="dash-kpi-pill blue">
-            <div class="dk-val" id="kpiPesoTotalTon">0,000 t</div>
-            <div class="dk-lbl">No Período</div>
-            <div class="dk-sub" id="kpiPesoTotalKg">0 kg</div>
-          </div>
-          <div class="dash-kpi-pill green">
-            <div class="dk-val" id="kpiMediaViagem">0 kg</div>
-            <div class="dk-lbl">Média / Viagem</div>
-            <div class="dk-sub" id="kpiPoroesResumo">Porões: —</div>
-          </div>
-          <div class="dash-kpi-pill blue">
-            <div class="dk-val" id="kpiRitmoAtual">0 t/h</div>
-            <div class="dk-lbl">Ritmo Atual</div>
-            <div class="dk-sub" id="kpiTempoDecorrido">Turno: 00h00</div>
-          </div>
-          <div class="dash-kpi-pill amber">
-            <div class="dk-val" id="kpiParalisacaoMin">0 min</div>
-            <div class="dk-lbl">Paralisações</div>
-            <div class="dk-sub" id="kpiParalisacaoQtd">0 ocorrências • 100% op.</div>
-          </div>
         </div>
 
         <!-- DASHBOARD INTEGRADO: VISÃO DO NAVIO + DESEMPENHO DOS TERNOS -->
@@ -3982,7 +3992,7 @@ function abrirConferencia(operacaoId, periodoId) {
 
   statePoseidonRegistros = [];
   document.getElementById('countTabPoseidon').textContent = '0';
-  document.getElementById('kpiPendentesPoseidon').textContent = 'Poseidon: aguardando sync';
+  const elPendPos0 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos0) elPendPos0.textContent = 'Poseidon: aguardando sync';
   document.getElementById('poseidonStatusBox').className = 'alert alert-info';
   document.getElementById('poseidonStatusBox').innerHTML =
     'Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.';
@@ -4102,15 +4112,16 @@ function atualizarKPIs() {
   const ritmoTH = (totalKg / 1000) / tempo.decorridoHoras;
   const eficPct = Math.max(0, Math.min(100, Math.round(((tempo.decorridoMin - totalMinPar) / Math.max(1, tempo.decorridoMin)) * 100)));
 
-  document.getElementById('kpiViagens').textContent = totalViagens;
-  document.getElementById('kpiPesoTotalTon').textContent = `${fmtTon(totalKg)} t`;
-  document.getElementById('kpiPesoTotalKg').textContent = `${fmtKg(totalKg)} kg`;
-  document.getElementById('kpiMediaViagem').textContent = `${fmtKg(mediaKg)} kg`;
-  document.getElementById('kpiPoroesResumo').textContent = `Porões: ${poroesSet.size > 0 ? [...poroesSet].sort().join(', ') : '—'}`;
-  document.getElementById('kpiRitmoAtual').textContent = `${ritmoTH.toFixed(1).replace('.', ',')} t/h`;
-  document.getElementById('kpiTempoDecorrido').textContent = `${tempo.decorridoStr} de ${tempo.totalStr}`;
-  document.getElementById('kpiParalisacaoMin').textContent = `${totalMinPar} min`;
-  document.getElementById('kpiParalisacaoQtd').textContent = `${stateParalisacoesPeriodo.length} ocorr. • ${eficPct}% op.`;
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('kpiViagens', totalViagens);
+  setTxt('kpiPesoTotalTon', `${fmtTon(totalKg)} t`);
+  setTxt('kpiPesoTotalKg', `${fmtKg(totalKg)} kg`);
+  setTxt('kpiMediaViagem', `${fmtKg(mediaKg)} kg`);
+  setTxt('kpiPoroesResumo', `Porões: ${poroesSet.size > 0 ? [...poroesSet].sort().join(', ') : '—'}`);
+  setTxt('kpiRitmoAtual', `${ritmoTH.toFixed(1).replace('.', ',')} t/h`);
+  setTxt('kpiTempoDecorrido', `${tempo.decorridoStr} de ${tempo.totalStr}`);
+  setTxt('kpiParalisacaoMin', `${totalMinPar} min`);
+  setTxt('kpiParalisacaoQtd', `${stateParalisacoesPeriodo.length} ocorr. • ${eficPct}% op.`);
   document.getElementById('countTabConferidas').textContent = totalViagens;
   document.getElementById('countTabParalisacoes').textContent = stateParalisacoesPeriodo.length;
 
@@ -4500,14 +4511,14 @@ function renderDashboardIntegrado() {
   box.innerHTML = `
     <div class="ship-viz-section">
       <div class="ship-viz-top">
-        <div class="ship-float-box">
-          <div class="sf-title">Status do Turno</div>
-          <div class="sf-main">${fmtTonDireto(totalPeriodoT)} t no período</div>
-          <div class="sf-sub">Tempo: ${tempo.decorridoStr} de ${tempo.totalStr} • Ritmo: ${ritmoTotalTH.toFixed(1).replace('.', ',')} t/h</div>
+        <div class="ship-float-box sf-turno">
+          <div class="sf-title">Total no Período</div>
+          <div class="sf-main">${fmtTonDireto(totalPeriodoT)} t<span class="sf-unit">no período</span></div>
+          <div class="sf-sub">${statePesagensPeriodo.length} viagem(ns) • Ritmo: ${ritmoTotalTH.toFixed(1).replace('.', ',')} t/h • Tempo: ${tempo.decorridoStr} / ${tempo.totalStr}</div>
         </div>
-        <div class="ship-float-box" style="text-align:right;">
+        <div class="ship-float-box sf-saldo ${saldoGeralT < 0 ? 'sf-over' : ''}">
           <div class="sf-title">Saldo do Navio</div>
-          <div class="sf-main">${fmtTonDireto(saldoGeralT)} t restante</div>
+          <div class="sf-main">${fmtTonDireto(saldoGeralT)} t<span class="sf-unit">${saldoGeralT < 0 ? 'excedente' : 'restante'}</span></div>
           <div class="sf-sub">Acum.: ${fmtTonDireto(totalAcumT)} / ${fmtTonClean(totalPrevistoT)} t • Prev.: ${prevTerminoTxt}</div>
         </div>
       </div>
@@ -4590,7 +4601,7 @@ function renderTabelaPoseidon() {
   const pendentesTotal = statePoseidonRegistros.filter(r => !conferidosSet.has(String(r.ticket_id).trim())).length;
   document.getElementById('countTabPoseidon').textContent = pendentesTotal;
   if (statePoseidonRegistros.length > 0) {
-    document.getElementById('kpiPendentesPoseidon').textContent = `Poseidon: ${pendentesTotal} pendente(s) de ${statePoseidonRegistros.length}`;
+    const elPendPos1 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos1) elPendPos1.textContent = `Poseidon: ${pendentesTotal} pendente(s) de ${statePoseidonRegistros.length}`;
   }
 
   const filtrados = statePoseidonRegistros.filter(r => {
@@ -4785,7 +4796,7 @@ function renderPainelCoqueGrabadas() {
   let totalGeralGrabs = 0;
   ternosCfg.forEach(t => { totalGeralGrabs += getTotalGrabadasTerno(periodoAtivo, t.id); });
   document.getElementById('countTabPoseidon').textContent = totalGeralGrabs;
-  document.getElementById('kpiPendentesPoseidon').textContent = `Grabadas no turno: ${totalGeralGrabs}`;
+  const elPendPos2 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos2) elPendPos2.textContent = `Grabadas no turno: ${totalGeralGrabs}`;
 
   if (ternosCfg.length === 0) {
     box.innerHTML = `<div class="alert alert-warn" style="margin-bottom:0;">Crie pelo menos 1 terno no <strong>Cabeçalho Fixo</strong> acima (informando Terno, Porão, Equipamento e Peso da Grabada em t) para registrar as grabadas por hora.</div>`;
