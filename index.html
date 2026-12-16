@@ -1670,7 +1670,7 @@
             <div class="subtitle">Acompanhamento exclusivo em tempo real dos acessos, horários de pico, dispositivos e atividades dos usuários.</div>
           </div>
           <div class="flex-gap">
-            <button class="btn btn-sm btn-outline" onclick="renderPainelAdmin()">🔄 Atualizar</button>
+            <button class="btn btn-sm btn-outline" id="btnAtualizarAdmin" onclick="carregarAcessosAdmin(true)">🔄 Atualizar</button>
             <button class="btn btn-sm btn-dark" onclick="exportarCSVAcessosAdmin()">📥 Exportar CSV</button>
           </div>
         </div>
@@ -2174,6 +2174,26 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: AVISO DE INATIVIDADE (LOGOUT AUTOMÁTICO) ==================== -->
+<div id="modalInatividade" class="modal-backdrop">
+  <div class="modal-box" style="max-width:440px;text-align:center;">
+    <div class="modal-header" style="justify-content:center;">
+      <h3>⏳ Sessão prestes a expirar</h3>
+    </div>
+    <p style="font-size:14px;color:var(--text);margin-bottom:10px;">
+      Você está há <strong>59 minutos</strong> sem atividade no sistema.
+    </p>
+    <div style="font-size:32px;font-weight:800;color:var(--danger);margin:10px 0;font-variant-numeric:tabular-nums;" id="inatividadeCountdown">60s</div>
+    <p class="subtitle" style="margin-bottom:18px;">
+      Por segurança, sua sessão será encerrada automaticamente ao fim da contagem.
+    </p>
+    <div class="flex-gap" style="justify-content:center;">
+      <button type="button" class="btn btn-outline" onclick="fazerLogout('manual')">Sair agora</button>
+      <button type="button" class="btn btn-success" onclick="continuarSessaoAtiva()">Continuar conectado</button>
+    </div>
+  </div>
+</div>
+
 <div id="toastContainer"></div>
 
 <script>
@@ -2243,13 +2263,28 @@ let relParalisacoesOp = [];
 let filtroTallyFolha = 'todas';
 
 let planoPoroesDraft = [];
+let listenersBaseAtivos = false;
+let unsubOperacoesBase = null;
+let unsubPeriodosBase = null;
+let unsubCadastrosBase = null;
 let unsubPesagens = null;
 let unsubPesagensOp = null;
+let operacaoAtivaPesagensId = null;
 let unsubParalisacoes = null;
 let unsubAcessosAdmin = null;
 let stateAcessosAdmin = [];
+let acessosAdminCarregados = false;
 let sessaoAcessoDocId = null;
 let sessaoHeartbeatTimer = null;
+
+// Controle de logout automático por inatividade (60 min, aviso 1 min antes)
+const INATIVIDADE_LIMITE_MS = 60 * 60 * 1000;
+const INATIVIDADE_AVISO_SEG = 60;
+let ultimaAtividadeMs = Date.now();
+let inatividadeCheckTimer = null;
+let inatividadeCountdownTimer = null;
+let inatividadeAvisoAberto = false;
+let inatividadeListenersRegistrados = false;
 let abaCadAtual = 'navios';
 let cadEditId = null;
 
@@ -2505,7 +2540,10 @@ function navegar(tela, opts = {}) {
   registrarAtividadeSessao(`Acessou aba: ${tela}`, tela);
 
   if (tela === 'cadastros') renderTelaCadastro();
-  if (tela === 'admin_painel') renderPainelAdmin();
+  if (tela === 'admin_painel') {
+    if (!acessosAdminCarregados) carregarAcessosAdmin(false);
+    else renderPainelAdmin();
+  }
   if (tela === 'relatorios') {
     atualizarSelectRelatorioOp();
     const sel = document.getElementById('selRelatorioOp');
@@ -2823,11 +2861,14 @@ auth.onAuthStateChanged(user => {
     registrarHistorico({ tela: 'operacoes', sub: '' }, true);
     iniciarListenersBase();
     iniciarRegistroAcessoUsuario(user);
-    if (admin) iniciarListenerAcessosAdmin();
+    iniciarMonitorInatividade();
   } else {
+    pararMonitorInatividade();
+    encerrarListenersBase();
     if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
     if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
     stateAcessosAdmin = [];
+    acessosAdminCarregados = false;
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
   }
@@ -2853,21 +2894,40 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-async function fazerLogout() {
-  await encerrarRegistroAcessoUsuario();
-  if (unsubPesagens) unsubPesagens();
-  if (unsubPesagensOp) unsubPesagensOp();
-  if (unsubParalisacoes) unsubParalisacoes();
+async function fazerLogout(motivo = 'manual') {
+  pararMonitorInatividade();
+  await encerrarRegistroAcessoUsuario(motivo);
+  encerrarListenersBase();
+  if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
+  if (unsubPesagensOp) { unsubPesagensOp(); unsubPesagensOp = null; operacaoAtivaPesagensId = null; }
+  if (unsubParalisacoes) { unsubParalisacoes(); unsubParalisacoes = null; }
   if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
   if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
-  auth.signOut();
+  await auth.signOut();
+  if (motivo === 'inatividade') {
+    const errBox = document.getElementById('loginError');
+    if (errBox) {
+      errBox.textContent = 'Sessão encerrada automaticamente após 60 minutos de inatividade.';
+      errBox.classList.remove('hidden');
+    }
+  }
 }
 
 // ============================================================================
 // 6. LISTENERS BASE
 // ============================================================================
+function encerrarListenersBase() {
+  if (unsubOperacoesBase) { unsubOperacoesBase(); unsubOperacoesBase = null; }
+  if (unsubPeriodosBase) { unsubPeriodosBase(); unsubPeriodosBase = null; }
+  if (unsubCadastrosBase) { unsubCadastrosBase(); unsubCadastrosBase = null; }
+  listenersBaseAtivos = false;
+}
+
 function iniciarListenersBase() {
-  db.collection(COL.OPERACOES).orderBy('criado_em', 'desc').onSnapshot(snap => {
+  if (listenersBaseAtivos) return;
+  listenersBaseAtivos = true;
+
+  unsubOperacoesBase = db.collection(COL.OPERACOES).orderBy('criado_em', 'desc').onSnapshot(snap => {
     stateOperacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderOperacoes();
     atualizarSelectRelatorioOp();
@@ -2884,7 +2944,7 @@ function iniciarListenersBase() {
     }
   });
 
-  db.collection(COL.PERIODOS).orderBy('inicio', 'desc').onSnapshot(snap => {
+  unsubPeriodosBase = db.collection(COL.PERIODOS).orderBy('inicio', 'desc').onSnapshot(snap => {
     statePeriodos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderOperacoes();
     if (periodoAtivo) {
@@ -2904,22 +2964,7 @@ function iniciarListenersBase() {
     }
   });
 
-  // Listener leve para somar produção (t) de cada período na tela de Operações
-  db.collection(COL.PESAGENS).onSnapshot(snap => {
-    const prod = {};
-    snap.docs.forEach(d => {
-      const p = d.data();
-      const pid = p.periodo_id;
-      if (!pid) return;
-      if (!prod[pid]) prod[pid] = { kg: 0, viagens: 0 };
-      prod[pid].kg += parsePesoKg(p.peso_liquido);
-      prod[pid].viagens += 1;
-    });
-    stateProducaoPorPeriodo = prod;
-    renderOperacoes();
-  });
-
-  db.collection(COL.CADASTROS).onSnapshot(snap => {
+  unsubCadastrosBase = db.collection(COL.CADASTROS).onSnapshot(snap => {
     const mapa = {};
     Object.keys(CADASTROS_META).forEach(k => mapa[k] = []);
     snap.docs.forEach(d => {
@@ -3181,7 +3226,10 @@ function renderOperacoes() {
       : periodosOp.map(p => {
           const corrente = isPeriodoCorrente(p);
           const encerrado = (p.status || 'aberto') === 'encerrado';
-          const prod = stateProducaoPorPeriodo[p.id] || { kg: 0, viagens: 0 };
+          const prodMem = stateProducaoPorPeriodo[p.id];
+          const prod = (p.total_kg !== undefined || p.total_viagens !== undefined)
+            ? { kg: Number(p.total_kg) || 0, viagens: Number(p.total_viagens) || 0 }
+            : (prodMem || { kg: 0, viagens: 0 });
           const prodTxt = `${fmtTon(prod.kg)} t`;
           return `
             <div class="periodo-item ${corrente ? 'periodo-corrente' : ''}">
@@ -3357,6 +3405,8 @@ document.getElementById('formPeriodo').addEventListener('submit', async (e) => {
         operacao_id: operacaoId, data, turno_label: turnoLabel, inicio, fim,
         status: 'aberto',
         modalidade: getModalidadeOp(stateOperacoes.find(o => o.id === operacaoId)),
+        total_kg: 0,
+        total_viagens: 0,
         ternos_config: [],
         defaults: { terno: '', porao: '', deck: '', equipamento: '', origem_destino: '' },
         equipe: equipePeriodoDraft,
@@ -3740,23 +3790,56 @@ function abrirConferencia(operacaoId, periodoId) {
     'Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.';
   renderTabelaPoseidon();
 
-  if (unsubPesagensOp) unsubPesagensOp();
-  statePesagensOpAtiva = [];
-  unsubPesagensOp = db.collection(COL.PESAGENS).where('operacao_id', '==', operacaoId).onSnapshot(snap => {
-    statePesagensOpAtiva = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderDashboardIntegrado();
-  });
+  if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
 
-  if (unsubPesagens) unsubPesagens();
-  unsubPesagens = db.collection(COL.PESAGENS).where('periodo_id', '==', periodoId).onSnapshot(snap => {
-    statePesagensPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const aplicarPesagensDaOpAtiva = () => {
+    if (!periodoAtivo) return;
+    // Atualiza cache em memória e totais dos períodos desta operação
+    const porPer = {};
+    statePesagensOpAtiva.forEach(x => {
+      if (!x.periodo_id) return;
+      if (!porPer[x.periodo_id]) porPer[x.periodo_id] = { kg: 0, viagens: 0 };
+      porPer[x.periodo_id].kg += parsePesoKg(x.peso_liquido);
+      porPer[x.periodo_id].viagens += 1;
+    });
+    Object.keys(porPer).forEach(pid => { stateProducaoPorPeriodo[pid] = porPer[pid]; });
+
+    statePesagensPeriodo = statePesagensOpAtiva.filter(x => x.periodo_id === periodoAtivo.id);
     statePesagensPeriodo.sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+
+    // Sincroniza total_kg e total_viagens no documento do período (elimina leitura global de pesagens)
+    const totKgAtual = Math.round(statePesagensPeriodo.reduce((acc, p) => acc + parsePesoKg(p.peso_liquido), 0));
+    const totVgAtual = statePesagensPeriodo.length;
+    stateProducaoPorPeriodo[periodoAtivo.id] = { kg: totKgAtual, viagens: totVgAtual };
+    if (Math.round(Number(periodoAtivo.total_kg) || 0) !== totKgAtual || (Number(periodoAtivo.total_viagens) || 0) !== totVgAtual) {
+      periodoAtivo.total_kg = totKgAtual;
+      periodoAtivo.total_viagens = totVgAtual;
+      db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({
+        total_kg: totKgAtual,
+        total_viagens: totVgAtual
+      }).catch(() => {});
+    }
+
     atualizarKPIs();
     renderTabelaConferidas();
     renderTabelaPoseidon();
     renderResumoTally();
     renderDashboardIntegrado();
-  });
+  };
+
+  // Reaproveita o listener único da operação se já estiver aberto para o mesmo navio
+  if (operacaoAtivaPesagensId === operacaoId && unsubPesagensOp) {
+    aplicarPesagensDaOpAtiva();
+  } else {
+    if (unsubPesagensOp) unsubPesagensOp();
+    operacaoAtivaPesagensId = operacaoId;
+    statePesagensOpAtiva = [];
+    statePesagensPeriodo = [];
+    unsubPesagensOp = db.collection(COL.PESAGENS).where('operacao_id', '==', operacaoId).onSnapshot(snap => {
+      statePesagensOpAtiva = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      aplicarPesagensDaOpAtiva();
+    });
+  }
 
   if (unsubParalisacoes) unsubParalisacoes();
   unsubParalisacoes = db.collection(COL.PARALISACOES).where('periodo_id', '==', periodoId).onSnapshot(snap => {
@@ -6457,7 +6540,7 @@ async function iniciarRegistroAcessoUsuario(user) {
         tela_atual: telaAtual || 'operacoes',
         operacao_atual: operacaoAtiva ? (operacaoAtiva.navio || '') : ''
       }).catch(() => {});
-    }, 120000);
+    }, 180000);
   } catch (err) {
     console.warn('Registro de acesso indisponível:', err.message || err);
   }
@@ -6476,7 +6559,7 @@ function registrarAtividadeSessao(evento, telaOverride = null) {
   }).catch(() => {});
 }
 
-async function encerrarRegistroAcessoUsuario() {
+async function encerrarRegistroAcessoUsuario(motivo = 'manual') {
   if (!sessaoAcessoDocId) return;
   const idEncerrar = sessaoAcessoDocId;
   sessaoAcessoDocId = null;
@@ -6488,23 +6571,102 @@ async function encerrarRegistroAcessoUsuario() {
       logout_em: agora,
       ultimo_ping_em: agora,
       status: 'encerrada',
-      ultimo_evento: 'Logout'
+      ultimo_evento: motivo === 'inatividade' ? 'Logout automático (60 min inativo)' : 'Logout'
     });
   } catch (e) { /* silencia erro no logout */ }
 }
 
-function iniciarListenerAcessosAdmin() {
+async function carregarAcessosAdmin(mostrarToast = false) {
   if (!isAdminUser(currentUser)) return;
-  if (unsubAcessosAdmin) unsubAcessosAdmin();
-  unsubAcessosAdmin = db.collection(COL.ACESSOS)
-    .orderBy('login_em', 'desc')
-    .limit(500)
-    .onSnapshot(snap => {
-      stateAcessosAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (telaAtual === 'admin_painel') renderPainelAdmin();
-    }, err => {
-      console.warn('Erro ao ler acessos admin:', err.message || err);
+  const btn = document.getElementById('btnAtualizarAdmin');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Carregando...'; }
+  try {
+    const snap = await db.collection(COL.ACESSOS)
+      .orderBy('login_em', 'desc')
+      .limit(250)
+      .get();
+    stateAcessosAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    acessosAdminCarregados = true;
+    renderPainelAdmin();
+    if (mostrarToast) toast('Acessos atualizados!', 'success');
+  } catch (err) {
+    toast('Erro ao carregar acessos: ' + (err.message || err), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Atualizar'; }
+  }
+}
+
+// ============================================================================
+// 15. LOGOUT AUTOMÁTICO POR INATIVIDADE (60 MINUTOS + AVISO 1 MIN ANTES)
+// ============================================================================
+function marcarAtividadeUsuario() {
+  if (!currentUser || inatividadeAvisoAberto) return;
+  const agora = Date.now();
+  if (agora - ultimaAtividadeMs > 5000) {
+    ultimaAtividadeMs = agora;
+  }
+}
+
+function iniciarMonitorInatividade() {
+  ultimaAtividadeMs = Date.now();
+  inatividadeAvisoAberto = false;
+
+  if (!inatividadeListenersRegistrados) {
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach(ev => {
+      window.addEventListener(ev, marcarAtividadeUsuario, { passive: true });
     });
+    inatividadeListenersRegistrados = true;
+  }
+
+  if (inatividadeCheckTimer) clearInterval(inatividadeCheckTimer);
+  inatividadeCheckTimer = setInterval(() => {
+    if (!currentUser || inatividadeAvisoAberto) return;
+    const inativoMs = Date.now() - ultimaAtividadeMs;
+    const limiteAvisoMs = INATIVIDADE_LIMITE_MS - (INATIVIDADE_AVISO_SEG * 1000);
+    if (inativoMs >= INATIVIDADE_LIMITE_MS) {
+      fazerLogout('inatividade');
+    } else if (inativoMs >= limiteAvisoMs) {
+      const segRest = Math.max(1, Math.ceil((INATIVIDADE_LIMITE_MS - inativoMs) / 1000));
+      abrirAvisoInatividade(segRest);
+    }
+  }, 10000);
+}
+
+function abrirAvisoInatividade(segundosIniciais = INATIVIDADE_AVISO_SEG) {
+  inatividadeAvisoAberto = true;
+  let rest = segundosIniciais;
+  const elCount = document.getElementById('inatividadeCountdown');
+  if (elCount) elCount.textContent = `${rest}s`;
+  const modal = document.getElementById('modalInatividade');
+  if (modal) modal.classList.add('open');
+
+  if (inatividadeCountdownTimer) clearInterval(inatividadeCountdownTimer);
+  inatividadeCountdownTimer = setInterval(() => {
+    rest -= 1;
+    if (elCount) elCount.textContent = `${Math.max(0, rest)}s`;
+    if (rest <= 0) {
+      clearInterval(inatividadeCountdownTimer);
+      inatividadeCountdownTimer = null;
+      fazerLogout('inatividade');
+    }
+  }, 1000);
+}
+
+function continuarSessaoAtiva() {
+  ultimaAtividadeMs = Date.now();
+  inatividadeAvisoAberto = false;
+  if (inatividadeCountdownTimer) { clearInterval(inatividadeCountdownTimer); inatividadeCountdownTimer = null; }
+  const modal = document.getElementById('modalInatividade');
+  if (modal) modal.classList.remove('open');
+  toast('Sessão renovada por mais 60 minutos!', 'success');
+}
+
+function pararMonitorInatividade() {
+  inatividadeAvisoAberto = false;
+  if (inatividadeCheckTimer) { clearInterval(inatividadeCheckTimer); inatividadeCheckTimer = null; }
+  if (inatividadeCountdownTimer) { clearInterval(inatividadeCountdownTimer); inatividadeCountdownTimer = null; }
+  const modal = document.getElementById('modalInatividade');
+  if (modal) modal.classList.remove('open');
 }
 
 function isSessaoOnlineAgora(reg) {
