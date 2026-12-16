@@ -537,37 +537,64 @@
       width: 100%;
       position: relative;
     }
-    .ship-bow-block {
-      flex: 0 0 116px;
-      width: 116px;
-      height: 272px;
+    .ship-bow-wrap {
+      flex: 0 0 124px;
+      width: 124px;
+      height: 288px;
+      position: relative;
       display: block;
     }
+    .ship-bow-block {
+      width: 124px;
+      height: 288px;
+      display: block;
+    }
+    .bow-labels-overlay {
+      position: absolute;
+      top: 151.5px;
+      left: 0;
+      right: 0;
+      padding-right: 10px;
+      pointer-events: none;
+    }
+    .bow-lbl-row {
+      height: 22px;
+      line-height: 22px;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.55);
+      white-space: nowrap;
+    }
+    .bow-lbl-row.lbl-per { color: #7dd3fc; }
+    .bow-lbl-row.lbl-sal { color: #86efac; }
     .ship-stern-block {
       flex: 0 0 156px;
       width: 156px;
-      height: 272px;
+      height: 288px;
       display: block;
     }
     .ship-midbody-block {
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      height: 272px;
+      height: 288px;
       min-width: 0;
     }
     .ship-mid-columns {
       display: flex;
       align-items: stretch;
       flex: 1 1 auto;
-      height: 256px;
+      height: 272px;
     }
     .ship-hold-col {
       flex: 1 1 0;
-      min-width: 152px;
+      min-width: 160px;
       display: flex;
       flex-direction: column;
-      height: 256px;
+      height: 272px;
     }
     /* Zona superior (acima do convés: 108px) com guindaste e braçola */
     .hold-top-deck {
@@ -597,9 +624,9 @@
     .hold-hatch-coaming.open-hatch {
       background: repeating-linear-gradient(90deg, #475569 0px, #475569 6px, #1e293b 6px, #1e293b 9px);
     }
-    /* Zona do casco (148px) com corte transversal do porão */
+    /* Zona do casco (164px) com corte transversal do porão */
     .hold-hull-box {
-      height: 148px;
+      height: 164px;
       background: #1e3a5f;
       border-top: 3px solid #0f294a;
       padding: 6px 4px 5px 4px;
@@ -612,7 +639,7 @@
       background: #f8fafc;
       border: 1.5px solid #94a3b8;
       border-radius: 7px;
-      padding: 7px 9px;
+      padding: 6px 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -650,11 +677,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      margin-bottom: 4px;
+      height: 22px;
+      margin-bottom: 5px;
     }
-    .hold-name { font-size: 11.5px; font-weight: 800; color: var(--dark); }
+    .hold-name { font-size: 12.5px; font-weight: 800; color: var(--dark); }
     .hold-status-tag {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 800;
       text-transform: uppercase;
       padding: 1.5px 6px;
@@ -666,10 +694,17 @@
       background: var(--h-main, #0284c7);
       color: #ffffff;
     }
-    .hold-metrics { font-size: 12px; line-height: 1.38; color: #334155; font-variant-numeric: tabular-nums; }
-    .hold-metrics .hm-row { display: flex; justify-content: space-between; gap: 4px; }
-    .hold-metrics .hm-lbl { color: var(--text-muted); font-weight: 600; }
-    .hold-metrics .hm-val { font-weight: 700; color: var(--dark); }
+    .hold-metrics { font-size: 13px; color: #334155; font-variant-numeric: tabular-nums; }
+    .hold-metrics .hm-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 22px;
+      line-height: 22px;
+      white-space: nowrap;
+    }
+    .hold-metrics .hm-val { font-weight: 800; color: var(--dark); }
+    .hold-metrics .hm-val .hm-pct { font-size: 11px; font-weight: 700; color: #64748b; margin-left: 3px; }
     .hold-metrics .hm-val.per { color: #0369a1; font-weight: 800; }
     .hold-metrics .hm-val.sal { color: #15803d; }
     .hold-metrics .hm-val.sal-over { color: #b45309; }
@@ -4191,40 +4226,49 @@ function renderDashboardIntegrado() {
     prevTerminoTxt = `+${hInt}h ${String(mInt).padStart(2, '0')}min`;
   }
 
-  // SVG da PROA (Esquerda — alinhada perfeitamente aos 272px: convés em y=108, quilha em y=256..272)
+  // PROA (Esquerda — alinhada aos 288px: convés em y=108, casco em y=108..272, quilha em y=272..288)
+  // Com legenda dos campos alinhada às linhas de valores dos porões
   const bowSvg = `
-    <svg class="ship-bow-block" viewBox="0 0 116 272" preserveAspectRatio="none">
-      <!-- Mastro dianteiro de proa -->
-      <line x1="58" y1="96" x2="58" y2="54" stroke="#475569" stroke-width="2" />
-      <line x1="51" y1="64" x2="65" y2="64" stroke="#475569" stroke-width="1.5" />
-      <circle cx="58" cy="52" r="2.2" fill="#0284c7" />
-      <!-- Cabeços de amarração e molinete -->
-      <rect x="68" y="90" width="12" height="6" rx="1.5" fill="#334155" />
-      <rect x="86" y="91" width="6" height="5" rx="1" fill="#475569" />
-      <!-- Guarda-corpo do castelo de proa -->
-      <path d="M 10 92 L 116 96" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" fill="none" />
-      <!-- Castelo de proa elevado -->
-      <path d="M 6 96 L 116 96 L 116 108 L 12 108 Z" fill="#0f294a" />
-      <!-- Casco principal da proa (y=108 até y=256) -->
-      <path d="M 12 108 L 116 108 L 116 256 L 34 256 C 26 232, 18 165, 12 108 Z" fill="#1e3a5f" stroke="#0f294a" stroke-width="1.5" />
-      <!-- Faixa decorativa e linha do convés -->
-      <line x1="12" y1="109.5" x2="116" y2="109.5" stroke="#38bdf8" stroke-width="2" />
-      <!-- Escovém e Âncora -->
-      <ellipse cx="44" cy="142" rx="4" ry="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1" />
-      <path d="M 44 146 L 44 166 M 37 161 Q 44 170 51 161 M 40 151 L 48 151" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" fill="none" />
-      <!-- Marcas de calado na roda de proa -->
-      <line x1="28" y1="185" x2="34" y2="185" stroke="#e2e8f0" stroke-width="1.2" />
-      <line x1="30" y1="205" x2="36" y2="205" stroke="#e2e8f0" stroke-width="1.2" />
-      <line x1="32" y1="225" x2="38" y2="225" stroke="#e2e8f0" stroke-width="1.2" />
-      <!-- Linha d'água branca e fundo vermelho com bulbo de proa (y=256..272) -->
-      <path d="M 34 256 L 116 256 L 116 260 L 35 260 Z" fill="#0f294a" />
-      <path d="M 35 260 L 116 260 L 116 262 L 35 262 Z" fill="#ffffff" />
-      <path d="M 35 262 L 116 262 L 116 271 L 26 271 C 14 271, 14 262, 28 262 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2" />
-    </svg>`;
+    <div class="ship-bow-wrap">
+      <svg class="ship-bow-block" viewBox="0 0 124 288" preserveAspectRatio="none">
+        <!-- Mastro dianteiro de proa -->
+        <line x1="60" y1="96" x2="60" y2="54" stroke="#475569" stroke-width="2" />
+        <line x1="53" y1="64" x2="67" y2="64" stroke="#475569" stroke-width="1.5" />
+        <circle cx="60" cy="52" r="2.2" fill="#0284c7" />
+        <!-- Cabeços de amarração e molinete -->
+        <rect x="72" y="90" width="12" height="6" rx="1.5" fill="#334155" />
+        <rect x="92" y="91" width="6" height="5" rx="1" fill="#475569" />
+        <!-- Guarda-corpo do castelo de proa -->
+        <path d="M 10 92 L 124 96" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" fill="none" />
+        <!-- Castelo de proa elevado -->
+        <path d="M 6 96 L 124 96 L 124 108 L 12 108 Z" fill="#0f294a" />
+        <!-- Casco principal da proa (y=108 até y=272) -->
+        <path d="M 12 108 L 124 108 L 124 272 L 34 272 C 26 244, 18 172, 12 108 Z" fill="#1e3a5f" stroke="#0f294a" stroke-width="1.5" />
+        <!-- Faixa decorativa e linha do convés -->
+        <line x1="12" y1="109.5" x2="124" y2="109.5" stroke="#38bdf8" stroke-width="2" />
+        <!-- Escovém e Âncora compactos no topo da proa (sem sobrepor os rótulos) -->
+        <ellipse cx="32" cy="124" rx="3" ry="4.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1" />
+        <path d="M 32 127 L 32 141 M 27 137 Q 32 144 37 137 M 29 131 L 35 131" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.85" />
+        <!-- Marcas de calado na roda de proa -->
+        <line x1="25" y1="195" x2="31" y2="195" stroke="#e2e8f0" stroke-width="1.2" opacity="0.7" />
+        <line x1="28" y1="220" x2="34" y2="220" stroke="#e2e8f0" stroke-width="1.2" opacity="0.7" />
+        <line x1="31" y1="245" x2="37" y2="245" stroke="#e2e8f0" stroke-width="1.2" opacity="0.7" />
+        <!-- Linha d'água branca e fundo vermelho com bulbo de proa (y=272..288) -->
+        <path d="M 34 272 L 124 272 L 124 276 L 35 276 Z" fill="#0f294a" />
+        <path d="M 35 276 L 124 276 L 124 278 L 35 278 Z" fill="#ffffff" />
+        <path d="M 35 278 L 124 278 L 124 287 L 26 287 C 14 287, 14 278, 28 278 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2" />
+      </svg>
+      <div class="bow-labels-overlay">
+        <div class="bow-lbl-row">Previsto</div>
+        <div class="bow-lbl-row lbl-per">No período</div>
+        <div class="bow-lbl-row">Acumulado</div>
+        <div class="bow-lbl-row lbl-sal">Saldo</div>
+      </div>
+    </div>`;
 
-  // SVG da POPA / CASARIA (Direita — alinhada aos 272px: convés em y=108, quilha em y=256..272)
+  // SVG da POPA / CASARIA (Direita — alinhada aos 288px: convés em y=108, quilha em y=272..288)
   const sternSvg = `
-    <svg class="ship-stern-block" viewBox="0 0 156 272" preserveAspectRatio="none">
+    <svg class="ship-stern-block" viewBox="0 0 156 288" preserveAspectRatio="none">
       <!-- Mastro de radar e comunicações no topo do passadiço -->
       <line x1="48" y1="34" x2="48" y2="8" stroke="#334155" stroke-width="2.2" />
       <line x1="36" y1="17" x2="60" y2="17" stroke="#475569" stroke-width="1.5" />
@@ -4262,18 +4306,18 @@ function renderDashboardIntegrado() {
       <line x1="130" y1="68" x2="130" y2="82" stroke="#475569" stroke-width="1.4" />
       <!-- Mastro de popa -->
       <line x1="140" y1="108" x2="140" y2="82" stroke="#475569" stroke-width="1.6" />
-      <!-- Casco da popa (y=108 até y=256) -->
-      <path d="M 0 108 L 148 108 L 144 175 L 128 256 L 0 256 Z" fill="#1e3a5f" stroke="#0f294a" stroke-width="1.5" />
+      <!-- Casco da popa (y=108 até y=272) -->
+      <path d="M 0 108 L 148 108 L 144 185 L 128 272 L 0 272 Z" fill="#1e3a5f" stroke="#0f294a" stroke-width="1.5" />
       <line x1="0" y1="109.5" x2="148" y2="109.5" stroke="#38bdf8" stroke-width="2" />
       <!-- Nome do navio no costado da popa -->
-      <text x="66" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2e8f0" letter-spacing="0.06em">${esc((operacaoAtiva.navio || '').slice(0, 14))}</text>
-      <!-- Fundo vermelho, hélice e leme (y=256..272) -->
-      <path d="M 0 256 L 128 256 L 126 260 L 0 260 Z" fill="#0f294a" />
-      <path d="M 0 260 L 126 260 L 125 262 L 0 262 Z" fill="#ffffff" />
-      <path d="M 0 262 L 125 262 L 120 271 L 0 271 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2" />
+      <text x="66" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2e8f0" letter-spacing="0.06em">${esc((operacaoAtiva.navio || '').slice(0, 14))}</text>
+      <!-- Fundo vermelho, hélice e leme (y=272..288) -->
+      <path d="M 0 272 L 128 272 L 126 276 L 0 276 Z" fill="#0f294a" />
+      <path d="M 0 276 L 126 276 L 125 278 L 0 278 Z" fill="#ffffff" />
+      <path d="M 0 278 L 125 278 L 120 287 L 0 287 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2" />
       <!-- Leme e Hélice -->
-      <rect x="131" y="256" width="8" height="14" rx="2" fill="#991b1b" stroke="#7f1d1d" stroke-width="1" />
-      <ellipse cx="126" cy="264" rx="2.5" ry="6.5" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
+      <rect x="131" y="272" width="8" height="14" rx="2" fill="#991b1b" stroke="#7f1d1d" stroke-width="1" />
+      <ellipse cx="126" cy="280" rx="2.5" ry="6.5" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
     </svg>`;
 
   // Colunas centrais (cada coluna = Guindaste acima do convés + Porão dentro do casco)
@@ -4351,10 +4395,10 @@ function renderDashboardIntegrado() {
                 <span class="hold-status-tag">${statusTxt}</span>
               </div>
               <div class="hold-metrics">
-                <div class="hm-row"><span class="hm-lbl">Previsto:</span><span class="hm-val">${fmtTonClean(h.previstoT)} t</span></div>
-                <div class="hm-row"><span class="hm-lbl">No período:</span><span class="hm-val per">${fmtTonDireto(perT)} t</span></div>
-                <div class="hm-row"><span class="hm-lbl">Acumulado:</span><span class="hm-val">${fmtTonDireto(acumT)} t${h.previstoT > 0 ? ` (${pct.toFixed(1)}%)` : ''}</span></div>
-                <div class="hm-row"><span class="hm-lbl">Saldo:</span><span class="hm-val ${saldoT < 0 ? 'sal-over' : 'sal'}">${fmtTonDireto(saldoT)} t</span></div>
+                <div class="hm-row" title="Previsto"><span class="hm-val">${fmtTonClean(h.previstoT)} t</span></div>
+                <div class="hm-row" title="No período"><span class="hm-val per">${fmtTonDireto(perT)} t</span></div>
+                <div class="hm-row" title="Acumulado"><span class="hm-val">${fmtTonDireto(acumT)} t${h.previstoT > 0 ? `<span class="hm-pct">(${pct.toFixed(1)}%)</span>` : ''}</span></div>
+                <div class="hm-row" title="Saldo"><span class="hm-val ${saldoT < 0 ? 'sal-over' : 'sal'}">${fmtTonDireto(saldoT)} t</span></div>
               </div>
             </div>
             ${chips ? `<div class="hold-terno-tags">${chips}</div>` : ''}
