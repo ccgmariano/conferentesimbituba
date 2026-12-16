@@ -1670,6 +1670,7 @@
             <div class="subtitle">Acompanhamento exclusivo em tempo real dos acessos, horários de pico, dispositivos e atividades dos usuários.</div>
           </div>
           <div class="flex-gap">
+            <button class="btn btn-sm btn-accent" id="btnConsolidarTurnos" onclick="consolidarTurnosAntigosAdmin()" title="Gera o resumo consolidado em turnos antigos para zerar leituras extras no Firestore">⚡ Consolidar Turnos Antigos</button>
             <button class="btn btn-sm btn-outline" id="btnAtualizarAdmin" onclick="carregarAcessosAdmin(true)">🔄 Atualizar</button>
             <button class="btn btn-sm btn-dark" onclick="exportarCSVAcessosAdmin()">📥 Exportar CSV</button>
           </div>
@@ -2214,6 +2215,11 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Ativa cache local no navegador (IndexedDB) para evitar releituras no F5 / reabertura
+db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+  console.warn('Cache local Firestore não ativado:', err.code || err.message);
+});
+
 const POSEIDON_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens";
 const EMAIL_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/email/relatorios";
 
@@ -2260,6 +2266,7 @@ let equipePeriodoDraft = [];
 let relOpAtual = null;
 let relPesagensOp = [];
 let relParalisacoesOp = [];
+let cacheRelPeriodo = {}; // { [periodoId]: { pesagens, paralisacoes } }
 let filtroTallyFolha = 'todas';
 
 let planoPoroesDraft = [];
@@ -3769,6 +3776,107 @@ document.getElementById('formEditarTerno').addEventListener('submit', async (e) 
   }
 });
 
+// --- PRÉ-AGREGAÇÃO POR PERÍODO (ECONOMIA DE LEITURAS NO FIRESTORE) ---
+function extrairChaveHoraPesagem(dataHoraRaw) {
+  const raw = String(dataHoraRaw || '').trim();
+  const mBR = raw.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):\d{2}/);
+  const mISO = raw.match(/(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):\d{2}/);
+  if (mBR) return { sortKey: `${mBR[3]}-${mBR[2]}-${mBR[1]}_${mBR[4]}`, label: `${mBR[1]}/${mBR[2]} ${mBR[4]}h` };
+  if (mISO) return { sortKey: `${mISO[1]}-${mISO[2]}-${mISO[3]}_${mISO[4]}`, label: `${mISO[3]}/${mISO[2]} ${mISO[4]}h` };
+  const mH = raw.match(/(\d{2}):\d{2}/);
+  if (mH) return { sortKey: `9999-99-99_${mH[1]}`, label: `${mH[1]}h00` };
+  return { sortKey: '0000-00-00_00', label: '—' };
+}
+
+function calcularResumoPeriodo(pesagens) {
+  const por_porao = {};
+  const por_equipamento = {};
+  const por_origem_destino = {};
+  const por_hora = {};
+  let total_kg = 0;
+
+  (pesagens || []).forEach(p => {
+    const kg = Math.round(parsePesoKg(p.peso_liquido));
+    total_kg += kg;
+
+    const kPor = normalizarChave(p.porao || 'NÃO INFORMADO') || 'NÃO INFORMADO';
+    if (!por_porao[kPor]) por_porao[kPor] = { kg: 0, viagens: 0, qtde: 0 };
+    por_porao[kPor].kg += kg;
+    por_porao[kPor].viagens += 1;
+    por_porao[kPor].qtde += Number(p.qtde) || 0;
+
+    const kEq = normalizarChave(p.equipamento || 'NÃO INFORMADO') || 'NÃO INFORMADO';
+    por_equipamento[kEq] = (por_equipamento[kEq] || 0) + kg;
+
+    const kOrig = normalizarChave(p.origem_destino || 'NÃO INFORMADO') || 'NÃO INFORMADO';
+    por_origem_destino[kOrig] = (por_origem_destino[kOrig] || 0) + kg;
+
+    const hInfo = extrairChaveHoraPesagem(p.data_hora);
+    if (!por_hora[hInfo.sortKey]) por_hora[hInfo.sortKey] = { label: hInfo.label, kg: 0, viagens: 0 };
+    por_hora[hInfo.sortKey].kg += kg;
+    por_hora[hInfo.sortKey].viagens += 1;
+  });
+
+  return {
+    total_kg: Math.round(total_kg),
+    total_viagens: (pesagens || []).length,
+    por_porao,
+    por_equipamento,
+    por_origem_destino,
+    por_hora
+  };
+}
+
+function somarResumosPeriodos(periodosLista) {
+  const agg = {
+    total_kg: 0,
+    total_viagens: 0,
+    total_paralisacao_min: 0,
+    por_porao: {},
+    por_equipamento: {},
+    por_origem_destino: {},
+    por_hora: {},
+    faltandoResumo: 0
+  };
+
+  (periodosLista || []).forEach(per => {
+    if (!per) return;
+    agg.total_paralisacao_min += Number(per.total_paralisacao_min) || 0;
+    const r = per.resumo;
+    if (r && typeof r === 'object') {
+      agg.total_kg += Number(r.total_kg) || 0;
+      agg.total_viagens += Number(r.total_viagens) || 0;
+
+      Object.entries(r.por_porao || {}).forEach(([k, v]) => {
+        const kn = normalizarChave(k);
+        if (!agg.por_porao[kn]) agg.por_porao[kn] = { kg: 0, viagens: 0, qtde: 0 };
+        agg.por_porao[kn].kg += Number(v.kg) || 0;
+        agg.por_porao[kn].viagens += Number(v.viagens) || 0;
+        agg.por_porao[kn].qtde += Number(v.qtde) || 0;
+      });
+      Object.entries(r.por_equipamento || {}).forEach(([k, v]) => {
+        const kn = normalizarChave(k);
+        agg.por_equipamento[kn] = (agg.por_equipamento[kn] || 0) + (Number(v) || 0);
+      });
+      Object.entries(r.por_origem_destino || {}).forEach(([k, v]) => {
+        const kn = normalizarChave(k);
+        agg.por_origem_destino[kn] = (agg.por_origem_destino[kn] || 0) + (Number(v) || 0);
+      });
+      Object.entries(r.por_hora || {}).forEach(([k, v]) => {
+        if (!agg.por_hora[k]) agg.por_hora[k] = { label: v.label || k, kg: 0, viagens: 0 };
+        agg.por_hora[k].kg += Number(v.kg) || 0;
+        agg.por_hora[k].viagens += Number(v.viagens) || 0;
+      });
+    } else {
+      agg.total_kg += Number(per.total_kg) || 0;
+      agg.total_viagens += Number(per.total_viagens) || 0;
+      agg.faltandoResumo += 1;
+    }
+  });
+
+  return agg;
+}
+
 function abrirConferencia(operacaoId, periodoId) {
   operacaoAtiva = stateOperacoes.find(o => o.id === operacaoId);
   periodoAtivo = statePeriodos.find(p => p.id === periodoId);
@@ -3790,33 +3898,33 @@ function abrirConferencia(operacaoId, periodoId) {
     'Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.';
   renderTabelaPoseidon();
 
+  if (unsubPesagensOp) { unsubPesagensOp(); unsubPesagensOp = null; operacaoAtivaPesagensId = null; }
   if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
 
-  const aplicarPesagensDaOpAtiva = () => {
-    if (!periodoAtivo) return;
-    // Atualiza cache em memória e totais dos períodos desta operação
-    const porPer = {};
-    statePesagensOpAtiva.forEach(x => {
-      if (!x.periodo_id) return;
-      if (!porPer[x.periodo_id]) porPer[x.periodo_id] = { kg: 0, viagens: 0 };
-      porPer[x.periodo_id].kg += parsePesoKg(x.peso_liquido);
-      porPer[x.periodo_id].viagens += 1;
-    });
-    Object.keys(porPer).forEach(pid => { stateProducaoPorPeriodo[pid] = porPer[pid]; });
-
-    statePesagensPeriodo = statePesagensOpAtiva.filter(x => x.periodo_id === periodoAtivo.id);
+  statePesagensPeriodo = [];
+  unsubPesagens = db.collection(COL.PESAGENS).where('periodo_id', '==', periodoId).onSnapshot(snap => {
+    if (!periodoAtivo || periodoAtivo.id !== periodoId) return;
+    statePesagensPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     statePesagensPeriodo.sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
 
-    // Sincroniza total_kg e total_viagens no documento do período (elimina leitura global de pesagens)
-    const totKgAtual = Math.round(statePesagensPeriodo.reduce((acc, p) => acc + parsePesoKg(p.peso_liquido), 0));
-    const totVgAtual = statePesagensPeriodo.length;
-    stateProducaoPorPeriodo[periodoAtivo.id] = { kg: totKgAtual, viagens: totVgAtual };
-    if (Math.round(Number(periodoAtivo.total_kg) || 0) !== totKgAtual || (Number(periodoAtivo.total_viagens) || 0) !== totVgAtual) {
-      periodoAtivo.total_kg = totKgAtual;
-      periodoAtivo.total_viagens = totVgAtual;
-      db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({
-        total_kg: totKgAtual,
-        total_viagens: totVgAtual
+    const resumoNovo = calcularResumoPeriodo(statePesagensPeriodo);
+    stateProducaoPorPeriodo[periodoId] = { kg: resumoNovo.total_kg, viagens: resumoNovo.total_viagens };
+    delete cacheRelPeriodo[periodoId];
+
+    // Salva o resumo pré-agregado no documento do período somente se houve alteração
+    const mudouResumo =
+      Math.round(Number(periodoAtivo.total_kg) || 0) !== resumoNovo.total_kg ||
+      (Number(periodoAtivo.total_viagens) || 0) !== resumoNovo.total_viagens ||
+      JSON.stringify(periodoAtivo.resumo || null) !== JSON.stringify(resumoNovo);
+
+    if (mudouResumo) {
+      periodoAtivo.total_kg = resumoNovo.total_kg;
+      periodoAtivo.total_viagens = resumoNovo.total_viagens;
+      periodoAtivo.resumo = resumoNovo;
+      db.collection(COL.PERIODOS).doc(periodoId).update({
+        total_kg: resumoNovo.total_kg,
+        total_viagens: resumoNovo.total_viagens,
+        resumo: resumoNovo
       }).catch(() => {});
     }
 
@@ -3825,26 +3933,23 @@ function abrirConferencia(operacaoId, periodoId) {
     renderTabelaPoseidon();
     renderResumoTally();
     renderDashboardIntegrado();
-  };
-
-  // Reaproveita o listener único da operação se já estiver aberto para o mesmo navio
-  if (operacaoAtivaPesagensId === operacaoId && unsubPesagensOp) {
-    aplicarPesagensDaOpAtiva();
-  } else {
-    if (unsubPesagensOp) unsubPesagensOp();
-    operacaoAtivaPesagensId = operacaoId;
-    statePesagensOpAtiva = [];
-    statePesagensPeriodo = [];
-    unsubPesagensOp = db.collection(COL.PESAGENS).where('operacao_id', '==', operacaoId).onSnapshot(snap => {
-      statePesagensOpAtiva = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      aplicarPesagensDaOpAtiva();
-    });
-  }
+  });
 
   if (unsubParalisacoes) unsubParalisacoes();
   unsubParalisacoes = db.collection(COL.PARALISACOES).where('periodo_id', '==', periodoId).onSnapshot(snap => {
+    if (!periodoAtivo || periodoAtivo.id !== periodoId) return;
     stateParalisacoesPeriodo = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     stateParalisacoesPeriodo.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
+    delete cacheRelPeriodo[periodoId];
+
+    const totMinPar = stateParalisacoesPeriodo.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
+    if ((Number(periodoAtivo.total_paralisacao_min) || 0) !== totMinPar) {
+      periodoAtivo.total_paralisacao_min = totMinPar;
+      db.collection(COL.PERIODOS).doc(periodoId).update({
+        total_paralisacao_min: totMinPar
+      }).catch(() => {});
+    }
+
     atualizarKPIs();
     renderTabelaParalisacoes();
     renderResumoTally();
@@ -3940,7 +4045,8 @@ function renderDashboardIntegrado() {
   const totalMinPar = stateParalisacoesPeriodo.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
   const eficPct = Math.max(0, Math.min(100, Math.round(((tempo.decorridoMin - totalMinPar) / Math.max(1, tempo.decorridoMin)) * 100)));
 
-  const pesAcumList = statePesagensOpAtiva.length > 0 ? statePesagensOpAtiva : statePesagensPeriodo;
+  const outrosPeriodosOp = statePeriodos.filter(p => p.operacao_id === operacaoAtiva.id && p.id !== periodoAtivo.id);
+  const aggOutros = somarResumosPeriodos(outrosPeriodosOp);
 
   const perKgPorPorao = {};
   statePesagensPeriodo.forEach(p => {
@@ -3949,9 +4055,11 @@ function renderDashboardIntegrado() {
   });
 
   const acumKgPorPorao = {};
-  pesAcumList.forEach(p => {
-    const k = normalizarChave(p.porao || 'SEM PORÃO');
-    acumKgPorPorao[k] = (acumKgPorPorao[k] || 0) + parsePesoKg(p.peso_liquido);
+  Object.entries(aggOutros.por_porao).forEach(([k, v]) => {
+    acumKgPorPorao[k] = (acumKgPorPorao[k] || 0) + (Number(v.kg) || 0);
+  });
+  Object.entries(perKgPorPorao).forEach(([k, kg]) => {
+    acumKgPorPorao[k] = (acumKgPorPorao[k] || 0) + kg;
   });
 
   // Monta lista unificada de porões (do Porão 1 na proa à esquerda até o último na popa à direita)
@@ -4012,7 +4120,7 @@ function renderDashboardIntegrado() {
   // Totais gerais do navio e do turno
   const totalPrevistoT = holds.reduce((s, h) => s + h.previstoT, 0);
   const totalPeriodoKg = statePesagensPeriodo.reduce((s, p) => s + parsePesoKg(p.peso_liquido), 0);
-  const totalAcumKg = pesAcumList.reduce((s, p) => s + parsePesoKg(p.peso_liquido), 0);
+  const totalAcumKg = aggOutros.total_kg + totalPeriodoKg;
   const totalPeriodoT = totalPeriodoKg / 1000;
   const totalAcumT = totalAcumKg / 1000;
   const saldoGeralT = totalPrevistoT - totalAcumT;
@@ -5228,12 +5336,51 @@ function trocarAbaRelatorio(aba, opts = {}) {
   renderRelatorioAtual();
 }
 
+async function garantirDadosPeriodoRelatorio(periodoId) {
+  if (!periodoId) return { pesagens: [], paralisacoes: [] };
+
+  // Reaproveita dados já abertos em memória se for o turno ativo na Conferência (0 leituras!)
+  if (periodoAtivo && periodoAtivo.id === periodoId) {
+    return { pesagens: statePesagensPeriodo, paralisacoes: stateParalisacoesPeriodo };
+  }
+
+  if (cacheRelPeriodo[periodoId]) {
+    return cacheRelPeriodo[periodoId];
+  }
+
+  const [snapPes, snapPar] = await Promise.all([
+    db.collection(COL.PESAGENS).where('periodo_id', '==', periodoId).get(),
+    db.collection(COL.PARALISACOES).where('periodo_id', '==', periodoId).get()
+  ]);
+  const pesagens = snapPes.docs.map(d => ({ id: d.id, ...d.data() }));
+  const paralisacoes = snapPar.docs.map(d => ({ id: d.id, ...d.data() }));
+  paralisacoes.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
+  cacheRelPeriodo[periodoId] = { pesagens, paralisacoes };
+
+  // Aproveita a leitura para gravar o resumo se este turno antigo ainda não tiver resumo consolidado
+  const perDoc = statePeriodos.find(p => p.id === periodoId);
+  if (perDoc && !perDoc.resumo) {
+    const res = calcularResumoPeriodo(pesagens);
+    const totPar = paralisacoes.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
+    perDoc.resumo = res;
+    perDoc.total_kg = res.total_kg;
+    perDoc.total_viagens = res.total_viagens;
+    perDoc.total_paralisacao_min = totPar;
+    db.collection(COL.PERIODOS).doc(periodoId).update({
+      resumo: res,
+      total_kg: res.total_kg,
+      total_viagens: res.total_viagens,
+      total_paralisacao_min: totPar
+    }).catch(() => {});
+  }
+
+  return cacheRelPeriodo[periodoId];
+}
+
 async function selecionarOperacaoRelatorio(opId, preferPerId = null) {
   const box = document.getElementById('conteudoRelatorios');
   if (!opId) {
     relOpAtual = null;
-    relPesagensOp = [];
-    relParalisacoesOp = [];
     atualizarSelectRelatorioPeriodos('');
     box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Selecione uma operação acima para visualizar os saldos e relatórios.</div>`;
     return;
@@ -5243,20 +5390,8 @@ async function selecionarOperacaoRelatorio(opId, preferPerId = null) {
   if (!op) return;
   relOpAtual = op;
   atualizarSelectRelatorioPeriodos(opId, preferPerId);
-  box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">⏳ Carregando dados consolidados de <strong>${esc(op.navio)}</strong>...</div>`;
-
-  try {
-    const [snapPes, snapPar] = await Promise.all([
-      db.collection(COL.PESAGENS).where('operacao_id', '==', opId).get(),
-      db.collection(COL.PARALISACOES).where('operacao_id', '==', opId).get()
-    ]);
-    relPesagensOp = snapPes.docs.map(d => ({ id: d.id, ...d.data() }));
-    relParalisacoesOp = snapPar.docs.map(d => ({ id: d.id, ...d.data() }));
-    filtroTallyFolha = 'todas';
-    renderRelatorioAtual();
-  } catch (err) {
-    box.innerHTML = `<div class="alert alert-err">Erro ao carregar relatório: ${esc(err.message)}</div>`;
-  }
+  filtroTallyFolha = 'todas';
+  await renderRelatorioAtual();
 }
 
 function htmlCabecalhoSindicato(titulo, op, periodo) {
@@ -5285,29 +5420,54 @@ function getSplitPeriodoAnterior(opId, periodoSel) {
     .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
 
   if (!periodoSel) {
-    return { pesPeriodo: relPesagensOp, pesAnterior: [], parPeriodo: relParalisacoesOp, periodosOp };
+    return {
+      pesPeriodo: [],
+      parPeriodo: [],
+      resumoAnterior: somarResumosPeriodos(periodosOp),
+      periodosOp
+    };
   }
 
-  const perAntIds = new Set(
-    periodosOp.filter(p => p.id !== periodoSel.id && String(p.inicio || '') < String(periodoSel.inicio || '')).map(p => p.id)
+  const periodosAnteriores = periodosOp.filter(
+    p => p.id !== periodoSel.id && String(p.inicio || '') < String(periodoSel.inicio || '')
   );
-  const pesPeriodo = relPesagensOp.filter(x => x.periodo_id === periodoSel.id);
-  const pesAnterior = relPesagensOp.filter(x => perAntIds.has(x.periodo_id));
-  const parPeriodo = relParalisacoesOp
-    .filter(x => x.periodo_id === periodoSel.id)
-    .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
+  const resumoAnterior = somarResumosPeriodos(periodosAnteriores);
 
-  return { pesPeriodo, pesAnterior, parPeriodo, periodosOp };
+  let pesPeriodo = [];
+  let parPeriodo = [];
+  if (periodoAtivo && periodoAtivo.id === periodoSel.id) {
+    pesPeriodo = statePesagensPeriodo;
+    parPeriodo = stateParalisacoesPeriodo;
+  } else if (cacheRelPeriodo[periodoSel.id]) {
+    pesPeriodo = cacheRelPeriodo[periodoSel.id].pesagens || [];
+    parPeriodo = cacheRelPeriodo[periodoSel.id].paralisacoes || [];
+  }
+
+  return { pesPeriodo, parPeriodo, resumoAnterior, periodosOp };
 }
 
-function renderRelatorioAtual() {
+async function renderRelatorioAtual() {
   const box = document.getElementById('conteudoRelatorios');
   if (!relOpAtual) return;
   const perId = document.getElementById('selRelatorioPeriodo').value;
   const periodoSel = statePeriodos.find(p => p.id === perId) || null;
 
-  if (abaRelAtual === 'saldos') renderRelSaldos(box, relOpAtual);
-  else if (abaRelAtual === 'diario') renderRelDiario(box, relOpAtual, periodoSel);
+  if (abaRelAtual === 'saldos') {
+    renderRelSaldos(box, relOpAtual);
+    return;
+  }
+
+  if (periodoSel && !(periodoAtivo && periodoAtivo.id === periodoSel.id) && !cacheRelPeriodo[periodoSel.id]) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:28px;">⏳ Carregando lançamentos do turno selecionado...</div>`;
+    try {
+      await garantirDadosPeriodoRelatorio(periodoSel.id);
+    } catch (err) {
+      box.innerHTML = `<div class="alert alert-err">Erro ao carregar turno: ${esc(err.message)}</div>`;
+      return;
+    }
+  }
+
+  if (abaRelAtual === 'diario') renderRelDiario(box, relOpAtual, periodoSel);
   else if (abaRelAtual === 'tally') renderRelTally(box, relOpAtual, periodoSel);
   else if (abaRelAtual === 'depot') renderRelDepot(box, relOpAtual, periodoSel);
 }
@@ -5318,21 +5478,17 @@ function renderRelSaldos(box, op) {
     .filter(p => p.operacao_id === op.id)
     .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
 
+  const aggOp = somarResumosPeriodos(periodosOp);
   const totalPrevistoT = plano.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
-  const totalRealKg = relPesagensOp.reduce((acc, p) => acc + parsePesoKg(p.peso_liquido), 0);
+  const totalRealKg = aggOp.total_kg;
+  const totalViagensOp = aggOp.total_viagens;
   const totalRealT = totalRealKg / 1000;
   const saldoGeralT = totalPrevistoT - totalRealT;
   const pctGeral = totalPrevistoT > 0 ? Math.min(100, (totalRealT / totalPrevistoT) * 100) : 0;
-  const mediaKg = relPesagensOp.length > 0 ? totalRealKg / relPesagensOp.length : 0;
+  const mediaKg = totalViagensOp > 0 ? totalRealKg / totalViagensOp : 0;
   const viagensRestEst = (mediaKg > 0 && saldoGeralT > 0) ? Math.ceil((saldoGeralT * 1000) / mediaKg) : 0;
 
-  const realPorPorao = {};
-  relPesagensOp.forEach(p => {
-    const k = normalizarChave(p.porao || 'SEM PORÃO');
-    if (!realPorPorao[k]) realPorPorao[k] = { viagens: 0, kg: 0 };
-    realPorPorao[k].viagens += 1;
-    realPorPorao[k].kg += parsePesoKg(p.peso_liquido);
-  });
+  const realPorPorao = aggOp.por_porao;
 
   const poroesMap = new Map();
   plano.forEach(item => {
@@ -5373,22 +5529,26 @@ function renderRelSaldos(box, op) {
   }).join('');
 
   const turnosRows = periodosOp.map(per => {
-    const pes = relPesagensOp.filter(x => x.periodo_id === per.id);
-    const par = relParalisacoesOp.filter(x => x.periodo_id === per.id);
-    const kg = pes.reduce((acc, x) => acc + parsePesoKg(x.peso_liquido), 0);
-    const minPar = par.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
+    const kg = per.resumo ? (Number(per.resumo.total_kg) || 0) : (Number(per.total_kg) || 0);
+    const vg = per.resumo ? (Number(per.resumo.total_viagens) || 0) : (Number(per.total_viagens) || 0);
+    const minPar = Number(per.total_paralisacao_min) || 0;
     return `
       <tr>
         <td><strong>${esc(per.turno_label || per.data)}</strong></td>
         <td>${fmtDataHoraBR(per.inicio)} → ${fmtDataHoraBR(per.fim)}</td>
-        <td class="num">${pes.length}</td>
+        <td class="num">${vg}</td>
         <td class="num"><strong>${fmtTon(kg)}</strong></td>
         <td class="num">${minPar} min</td>
         <td class="no-print"><button class="btn btn-sm btn-outline" onclick="abrirConferencia('${op.id}', '${per.id}')">Abrir</button></td>
       </tr>`;
   }).join('');
 
+  const avisoConsolidar = aggOp.faltandoResumo > 0
+    ? `<div class="alert alert-warn no-print">⚠️ <strong>${aggOp.faltandoResumo} turno(s) antigo(s)</strong> ainda sem resumo consolidado. ${isAdminUser(currentUser) ? 'Acesse <strong>5. PAINEL ADMIN → ⚡ Consolidar Turnos Antigos</strong> uma única vez para atualizar.' : 'Peça ao administrador para consolidar os turnos antigos.'}</div>`
+    : '';
+
   box.innerHTML = `
+    ${avisoConsolidar}
     <div class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <div>
@@ -5413,7 +5573,7 @@ function renderRelSaldos(box, op) {
         <div class="kpi-box blue">
           <div class="kpi-label">Realizado Acumulado</div>
           <div class="kpi-value">${fmtTonDireto(totalRealT)} t</div>
-          <div class="kpi-sub">${relPesagensOp.length} viagens (média ${fmtKg(mediaKg)} kg)</div>
+          <div class="kpi-sub">${totalViagensOp} viagens (média ${fmtKg(mediaKg)} kg)</div>
         </div>
         <div class="kpi-box ${saldoGeralT < 0 ? 'amber' : 'green'}">
           <div class="kpi-label">Saldo Restante</div>
@@ -5436,7 +5596,7 @@ function renderRelSaldos(box, op) {
         <span class="card-title">📈 Produção por Hora ao Longo da Operação (t/h)</span>
         <span class="subtitle">Curva horária acumulada de todos os turnos</span>
       </div>
-      ${gerarSVGGraficoLinhaPorHora(relPesagensOp)}
+      ${gerarSVGGraficoLinhaPorHoraFromMap(aggOp.por_hora)}
     </div>
 
     <div class="card">
@@ -5450,35 +5610,15 @@ function renderRelSaldos(box, op) {
     </div>`;
 }
 
-function gerarSVGGraficoLinhaPorHora(pesagens) {
-  if (!pesagens || pesagens.length === 0) {
-    return `<div class="subtitle" style="text-align:center;padding:18px;">Sem pesagens registradas para montar a curva horária.</div>`;
+function gerarSVGGraficoLinhaPorHoraFromMap(porHoraMap) {
+  const entries = Object.entries(porHoraMap || {});
+  if (entries.length === 0) {
+    return `<div class="subtitle" style="text-align:center;padding:18px;">Sem pesagens consolidadas para montar a curva horária.</div>`;
   }
 
-  // Agrupa por chave cronológica YYYY-MM-DD HH
-  const mapa = {};
-  pesagens.forEach(p => {
-    const raw = String(p.data_hora || '').trim();
-    let sortKey = '0000-00-00 00';
-    let label = '—';
-    const mBR = raw.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):\d{2}/);
-    const mISO = raw.match(/(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):\d{2}/);
-    if (mBR) {
-      sortKey = `${mBR[3]}-${mBR[2]}-${mBR[1]} ${mBR[4]}`;
-      label = `${mBR[1]}/${mBR[2]} ${mBR[4]}h`;
-    } else if (mISO) {
-      sortKey = `${mISO[1]}-${mISO[2]}-${mISO[3]} ${mISO[4]}`;
-      label = `${mISO[3]}/${mISO[2]} ${mISO[4]}h`;
-    } else {
-      const mH = raw.match(/(\d{2}):\d{2}/);
-      if (mH) { sortKey = `9999-99-99 ${mH[1]}`; label = `${mH[1]}h00`; }
-    }
-    if (!mapa[sortKey]) mapa[sortKey] = { sortKey, label, ton: 0, viagens: 0 };
-    mapa[sortKey].ton += parsePesoKg(p.peso_liquido) / 1000;
-    mapa[sortKey].viagens += 1;
-  });
-
-  const pontos = Object.values(mapa).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  const pontos = entries
+    .map(([sortKey, v]) => ({ sortKey, label: v.label || sortKey, ton: (Number(v.kg) || 0) / 1000, viagens: Number(v.viagens) || 0 }))
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
   const mediaTon = pontos.reduce((s, x) => s + x.ton, 0) / pontos.length;
   const maxTon = Math.max(10, ...pontos.map(p => p.ton)) * 1.15;
 
@@ -5539,7 +5679,7 @@ function gerarSVGGraficoLinhaPorHora(pesagens) {
     </svg>`;
 }
 
-function montarTabelaDiario(pesPer, pesAnt, campo, extraChaves = []) {
+function montarTabelaDiario(pesPer, antMapKg, campo, extraChaves = []) {
   const mapa = {};
   extraChaves.forEach(k => {
     const norm = normalizarChave(k);
@@ -5550,10 +5690,11 @@ function montarTabelaDiario(pesPer, pesAnt, campo, extraChaves = []) {
     if (!mapa[k]) mapa[k] = { chave: k, perKg: 0, antKg: 0 };
     mapa[k].perKg += parsePesoKg(p.peso_liquido);
   });
-  pesAnt.forEach(p => {
-    const k = normalizarChave(p[campo] || 'NÃO INFORMADO');
-    if (!mapa[k]) mapa[k] = { chave: k, perKg: 0, antKg: 0 };
-    mapa[k].antKg += parsePesoKg(p.peso_liquido);
+  Object.entries(antMapKg || {}).forEach(([k, val]) => {
+    const norm = normalizarChave(k || 'NÃO INFORMADO');
+    const kg = typeof val === 'object' ? (Number(val.kg) || 0) : (Number(val) || 0);
+    if (!mapa[norm]) mapa[norm] = { chave: norm, perKg: 0, antKg: 0 };
+    mapa[norm].antKg += kg;
   });
   return Object.values(mapa).sort((a, b) => a.chave.localeCompare(b.chave, undefined, { numeric: true }));
 }
@@ -5631,7 +5772,7 @@ function gerarSVGGraficoPorHora(pesPeriodo, periodoSel) {
     </svg>`;
 }
 
-function montarTabelaUnidadesPorPorao(pesPer, pesAnt, extraPoroes = []) {
+function montarTabelaUnidadesPorPorao(pesPer, antPorPoraoMap, extraPoroes = []) {
   const mapa = {};
   extraPoroes.forEach(k => {
     const norm = normalizarChave(k);
@@ -5642,10 +5783,10 @@ function montarTabelaUnidadesPorPorao(pesPer, pesAnt, extraPoroes = []) {
     if (!mapa[k]) mapa[k] = { chave: k, perQtde: 0, antQtde: 0 };
     mapa[k].perQtde += Number(p.qtde) || 0;
   });
-  pesAnt.forEach(p => {
-    const k = normalizarChave(p.porao || 'NÃO INFORMADO');
-    if (!mapa[k]) mapa[k] = { chave: k, perQtde: 0, antQtde: 0 };
-    mapa[k].antQtde += Number(p.qtde) || 0;
+  Object.entries(antPorPoraoMap || {}).forEach(([k, v]) => {
+    const norm = normalizarChave(k || 'NÃO INFORMADO');
+    if (!mapa[norm]) mapa[norm] = { chave: norm, perQtde: 0, antQtde: 0 };
+    mapa[norm].antQtde += Number(v.qtde) || 0;
   });
   return Object.values(mapa).sort((a, b) => a.chave.localeCompare(b.chave, undefined, { numeric: true }));
 }
@@ -5686,15 +5827,15 @@ function renderBlocoGrabadasDiario(periodoSel) {
 }
 
 function renderRelDiario(box, op, periodoSel) {
-  const { pesPeriodo, pesAnterior, parPeriodo } = getSplitPeriodoAnterior(op.id, periodoSel);
+  const { pesPeriodo, parPeriodo, resumoAnterior } = getSplitPeriodoAnterior(op.id, periodoSel);
   const mod = getModalidadePeriodo(op, periodoSel, pesPeriodo);
   const planoPoroes = (op.plano_poroes || []).map(x => x.porao);
-  const rowsPorao = montarTabelaDiario(pesPeriodo, pesAnterior, 'porao', planoPoroes);
-  const rowsEquip = montarTabelaDiario(pesPeriodo, pesAnterior, 'equipamento');
+  const rowsPorao = montarTabelaDiario(pesPeriodo, resumoAnterior.por_porao, 'porao', planoPoroes);
+  const rowsEquip = montarTabelaDiario(pesPeriodo, resumoAnterior.por_equipamento, 'equipamento');
 
   let secaoUnidadesHtml = '';
   if (mod === 'carga_geral') {
-    const rowsUnid = montarTabelaUnidadesPorPorao(pesPeriodo, pesAnterior, planoPoroes);
+    const rowsUnid = montarTabelaUnidadesPorPorao(pesPeriodo, resumoAnterior.por_porao, planoPoroes);
     const totPerU = rowsUnid.reduce((s, r) => s + r.perQtde, 0);
     const totAntU = rowsUnid.reduce((s, r) => s + r.antQtde, 0);
     secaoUnidadesHtml = `
@@ -5723,7 +5864,7 @@ function renderRelDiario(box, op, periodoSel) {
   const secaoGrabadasHtml = mod === 'coque' ? renderBlocoGrabadasDiario(periodoSel) : '';
 
   const totPerKg = pesPeriodo.reduce((a, x) => a + parsePesoKg(x.peso_liquido), 0);
-  const totAntKg = pesAnterior.reduce((a, x) => a + parsePesoKg(x.peso_liquido), 0);
+  const totAntKg = resumoAnterior.total_kg;
   const totAcuKg = totPerKg + totAntKg;
 
   const placasUnicas = new Set(pesPeriodo.map(p => normalizarChave(p.placa)).filter(Boolean)).size;
@@ -5986,13 +6127,24 @@ function renderRelTally(box, op, periodoSel) {
 }
 
 function renderRelDepot(box, op, periodoSel) {
-  const { pesPeriodo, pesAnterior } = getSplitPeriodoAnterior(op.id, periodoSel);
-  const pesAcumulado = [...pesPeriodo, ...pesAnterior];
+  const { pesPeriodo, resumoAnterior } = getSplitPeriodoAnterior(op.id, periodoSel);
 
   const rowsAtual = agruparPor(pesPeriodo, 'origem_destino');
-  const rowsAcum = agruparPor(pesAcumulado, 'origem_destino');
+  const mapaAcum = {};
+  Object.entries(resumoAnterior.por_origem_destino || {}).forEach(([k, kg]) => {
+    const kn = normalizarChave(k || 'NÃO INFORMADO');
+    mapaAcum[kn] = (mapaAcum[kn] || 0) + (Number(kg) || 0);
+  });
+  rowsAtual.forEach(r => {
+    const kn = normalizarChave(r.chave || 'NÃO INFORMADO');
+    mapaAcum[kn] = (mapaAcum[kn] || 0) + r.kg;
+  });
+  const rowsAcum = Object.entries(mapaAcum)
+    .map(([chave, kg]) => ({ chave, kg }))
+    .sort((a, b) => a.chave.localeCompare(b.chave, undefined, { numeric: true }));
+
   const totAtualKg = pesPeriodo.reduce((s, x) => s + parsePesoKg(x.peso_liquido), 0);
-  const totAcumKg = pesAcumulado.reduce((s, x) => s + parsePesoKg(x.peso_liquido), 0);
+  const totAcumKg = totAtualKg + resumoAnterior.total_kg;
 
   box.innerHTML = `
     <div class="report-sheet">
@@ -6031,12 +6183,16 @@ function renderRelDepot(box, op, periodoSel) {
     </div>`;
 }
 
-function exportarCSVNavioGeral() {
-  if (!relOpAtual || relPesagensOp.length === 0) { toast('Sem pesagens neste navio para exportar.', 'error'); return; }
+async function exportarCSVNavioGeral() {
+  if (!relOpAtual) { toast('Selecione uma operação primeiro.', 'error'); return; }
+  toast('Preparando CSV geral do navio...', 'info');
+  const snap = await db.collection(COL.PESAGENS).where('operacao_id', '==', relOpAtual.id).get();
+  const todas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (todas.length === 0) { toast('Sem pesagens neste navio para exportar.', 'error'); return; }
   const perMap = {};
   statePeriodos.forEach(p => perMap[p.id] = p.turno_label || p.data);
   const headers = ['Navio', 'Empresa', 'Produto', 'Periodo', 'Ticket', 'Placa', 'DataHora', 'PesoEntradaKg', 'PesoSaidaKg', 'PesoLiquidoKg', 'Porao', 'Deck', 'Terno', 'Equipamento', 'OrigemDestino', 'Observacao'];
-  const linhas = relPesagensOp.map(p => [
+  const linhas = todas.map(p => [
     relOpAtual.navio, relOpAtual.empresa, p.carga || relOpAtual.produto, perMap[p.periodo_id] || '',
     p.ticket, p.placa, p.data_hora, parsePesoKg(p.peso_entrada), parsePesoKg(p.peso_saida), parsePesoKg(p.peso_liquido),
     p.porao, p.deck, p.terno, p.equipamento, p.origem_destino, p.observacao || ''
@@ -6321,6 +6477,10 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     throw new Error('Biblioteca html2pdf não carregada. Verifique sua conexão e recarregue a página.');
   }
 
+  if (periodoSel) {
+    await garantirDadosPeriodoRelatorio(periodoSel.id);
+  }
+
   const targetWidth = tipo === 'tally' ? 1040 : 780;
 
   // Wrapper fora do fluxo visual (atrás da interface em 0,0) e elemento interno estático
@@ -6597,6 +6757,48 @@ async function encerrarRegistroAcessoUsuario(motivo = 'manual') {
       ultimo_evento: motivo === 'inatividade' ? 'Logout automático (60 min inativo)' : 'Logout'
     });
   } catch (e) { /* silencia erro no logout */ }
+}
+
+async function consolidarTurnosAntigosAdmin() {
+  if (!isAdminUser(currentUser)) return;
+  const pendentes = statePeriodos.filter(p => !p.resumo);
+  let alvo = pendentes;
+  if (pendentes.length === 0) {
+    if (!confirm('Todos os períodos já possuem resumo consolidado. Deseja recalcular todos mesmo assim?')) return;
+    alvo = [...statePeriodos];
+  } else {
+    if (!confirm(`Consolidar ${pendentes.length} turno(s) antigo(s) sem resumo? Isso grava os totais em cada período para evitar leituras extras no Firestore.`)) return;
+  }
+
+  const btn = document.getElementById('btnConsolidarTurnos');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Consolidando...'; }
+  try {
+    let ok = 0;
+    for (let i = 0; i < alvo.length; i++) {
+      const per = alvo[i];
+      if (btn) btn.textContent = `⏳ Consolidando (${i + 1}/${alvo.length})...`;
+      const [snapPes, snapPar] = await Promise.all([
+        db.collection(COL.PESAGENS).where('periodo_id', '==', per.id).get(),
+        db.collection(COL.PARALISACOES).where('periodo_id', '==', per.id).get()
+      ]);
+      const pes = snapPes.docs.map(d => d.data());
+      const par = snapPar.docs.map(d => d.data());
+      const resumo = calcularResumoPeriodo(pes);
+      const totPar = par.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
+      await db.collection(COL.PERIODOS).doc(per.id).update({
+        resumo,
+        total_kg: resumo.total_kg,
+        total_viagens: resumo.total_viagens,
+        total_paralisacao_min: totPar
+      });
+      ok++;
+    }
+    toast(`${ok} turno(s) consolidado(s) com sucesso!`, 'success');
+  } catch (err) {
+    toast('Erro ao consolidar turnos: ' + (err.message || err), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ Consolidar Turnos Antigos'; }
+  }
 }
 
 async function carregarAcessosAdmin(mostrarToast = false) {
