@@ -6321,15 +6321,27 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     throw new Error('Biblioteca html2pdf não carregada. Verifique sua conexão e recarregue a página.');
   }
 
+  const targetWidth = tipo === 'tally' ? 1040 : 780;
+
+  // Wrapper fora do fluxo visual (atrás da interface em 0,0) e elemento interno estático
+  // Evita que o clone interno do html2pdf herde position:fixed / left negativo (que gera PDF em branco)
+  const wrap = document.createElement('div');
+  wrap.style.position = 'fixed';
+  wrap.style.left = '0';
+  wrap.style.top = '0';
+  wrap.style.width = `${targetWidth}px`;
+  wrap.style.zIndex = '-9999';
+  wrap.style.pointerEvents = 'none';
+  wrap.style.overflow = 'visible';
+  wrap.style.background = '#ffffff';
+
   const host = document.createElement('div');
-  host.style.position = 'fixed';
-  host.style.left = '-12000px';
-  host.style.top = '0';
-  host.style.width = tipo === 'tally' ? '1080px' : '820px';
+  host.style.width = `${targetWidth}px`;
   host.style.background = '#ffffff';
+  host.style.color = '#0f172a';
   host.style.padding = '8px';
-  host.style.zIndex = '-1';
-  document.body.appendChild(host);
+  wrap.appendChild(host);
+  document.body.appendChild(wrap);
 
   const prevFiltroTally = filtroTallyFolha;
   try {
@@ -6354,10 +6366,21 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
       el.style.marginBottom = '0';
     });
 
+    // Aguarda um frame para o navegador finalizar o layout de tabelas e gráficos SVG
+    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 60)));
+
     const opt = {
       margin: [8, 8, 8, 8],
       image: { type: 'jpeg', quality: 0.94 },
-      html2canvas: { scale: 1.6, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+      html2canvas: {
+        scale: 1.5,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: targetWidth + 40
+      },
       jsPDF: { unit: 'mm', format: 'a4', orientation: tipo === 'tally' ? 'landscape' : 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] }
     };
@@ -6368,7 +6391,7 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     return dataUri.slice(idxB64 + 7);
   } finally {
     filtroTallyFolha = prevFiltroTally;
-    host.remove();
+    wrap.remove();
   }
 }
 
