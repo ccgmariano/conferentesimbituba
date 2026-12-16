@@ -1186,6 +1186,61 @@
       .perf-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+    /* ================= EXPORTAÇÃO PDF (E-MAIL) ================= */
+    .pdf-export-root {
+      background: #ffffff;
+      color: #0f172a;
+      margin: 0;
+      padding: 4px;
+      box-sizing: border-box;
+      font-size: 12px;
+    }
+    .pdf-export-root * { box-sizing: border-box; }
+    .pdf-export-root .report-sheet {
+      box-shadow: none !important;
+      border: none !important;
+      padding: 6px 8px !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+    .pdf-export-root .sindicato-header {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pdf-export-root .sindicato-header h3 { font-size: 14px; }
+    .pdf-export-root .sindicato-header .rep-title { font-size: 13px; margin-top: 6px; }
+    .pdf-export-root .rep-info-strip {
+      padding: 8px;
+      margin-bottom: 12px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pdf-export-root .rep-info-strip .ri-val { font-size: 11px; }
+    .pdf-export-root .rep-sec-title { margin: 12px 0 6px 0; font-size: 12px; break-after: avoid; page-break-after: avoid; }
+    .pdf-export-root .table-wrap { overflow: visible !important; width: 100% !important; }
+    .pdf-export-root table { width: 100% !important; table-layout: auto; font-size: 11px; }
+    .pdf-export-root th, .pdf-export-root td { padding: 5px 6px; }
+    .pdf-export-root tr,
+    .pdf-export-root .subcard,
+    .pdf-export-root .rep-two-col,
+    .pdf-export-root .tally-mini-grid {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pdf-export-root .rep-two-col {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pdf-export-root.pdf-tally table { font-size: 9.5px; }
+    .pdf-export-root.pdf-tally th { font-size: 8.5px; padding: 5px 4px; white-space: normal; }
+    .pdf-export-root.pdf-tally td { padding: 4px 4px; white-space: normal; word-break: break-word; }
+    .pdf-export-root.pdf-tally td.num, .pdf-export-root.pdf-tally th.num { white-space: nowrap; }
+
     @media print {
       .topbar, .stepper-wrap, .no-print, .sub-tabs, .btn { display: none !important; }
       body { background: #fff; font-size: 12px; }
@@ -6481,27 +6536,16 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     await garantirDadosPeriodoRelatorio(periodoSel.id);
   }
 
-  const targetWidth = tipo === 'tally' ? 1040 : 780;
+  // Largura exata dentro da área útil do A4 com margem de 8mm (Retrato: ~733px, Paisagem: ~1062px)
+  const isLandscape = tipo === 'tally';
+  const targetWidth = isLandscape ? 1020 : 710;
 
-  // Wrapper fora do fluxo visual (atrás da interface em 0,0) e elemento interno estático
-  // Evita que o clone interno do html2pdf herde position:fixed / left negativo (que gera PDF em branco)
-  const wrap = document.createElement('div');
-  wrap.style.position = 'fixed';
-  wrap.style.left = '0';
-  wrap.style.top = '0';
-  wrap.style.width = `${targetWidth}px`;
-  wrap.style.zIndex = '-9999';
-  wrap.style.pointerEvents = 'none';
-  wrap.style.overflow = 'visible';
-  wrap.style.background = '#ffffff';
-
+  // Elemento destacado do DOM: o html2pdf monta no próprio container A4 em (0,0),
+  // evitando deslocamento/corte lateral no celular e em telas menores
   const host = document.createElement('div');
+  host.className = `pdf-export-root ${isLandscape ? 'pdf-tally' : 'pdf-portrait'}`;
   host.style.width = `${targetWidth}px`;
-  host.style.background = '#ffffff';
-  host.style.color = '#0f172a';
-  host.style.padding = '8px';
-  wrap.appendChild(host);
-  document.body.appendChild(wrap);
+  host.style.maxWidth = `${targetWidth}px`;
 
   const prevFiltroTally = filtroTallyFolha;
   try {
@@ -6517,32 +6561,26 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     // Remove controles no-print (ex.: barra de filtro do Tally)
     host.querySelectorAll('.no-print').forEach(el => el.remove());
 
-    // Ajusta tabelas para caberem sem corte horizontal no PDF
-    host.querySelectorAll('.table-wrap').forEach(el => { el.style.overflow = 'visible'; });
-    host.querySelectorAll('.report-sheet').forEach(el => {
-      el.style.boxShadow = 'none';
-      el.style.border = 'none';
-      el.style.padding = '10px';
-      el.style.marginBottom = '0';
-    });
-
-    // Aguarda um frame para o navegador finalizar o layout de tabelas e gráficos SVG
-    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 60)));
-
     const opt = {
       margin: [8, 8, 8, 8],
       image: { type: 'jpeg', quality: 0.94 },
       html2canvas: {
-        scale: 1.5,
+        scale: 1.8,
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
+        x: 0,
+        y: 0,
         scrollX: 0,
         scrollY: 0,
-        windowWidth: targetWidth + 40
+        width: targetWidth,
+        windowWidth: targetWidth
       },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: tipo === 'tally' ? 'landscape' : 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'] }
+      jsPDF: { unit: 'mm', format: 'a4', orientation: isLandscape ? 'landscape' : 'portrait' },
+      pagebreak: {
+        mode: ['css', 'legacy'],
+        avoid: ['tr', '.subcard', '.rep-info-strip', '.tally-mini-grid', '.rep-two-col', '.sindicato-header']
+      }
     };
 
     const dataUri = await html2pdf().set(opt).from(host).outputPdf('datauristring');
@@ -6551,7 +6589,6 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     return dataUri.slice(idxB64 + 7);
   } finally {
     filtroTallyFolha = prevFiltroTally;
-    wrap.remove();
   }
 }
 
