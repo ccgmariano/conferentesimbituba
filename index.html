@@ -1057,6 +1057,48 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .status-dot-online {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .status-dot-offline {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .admin-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .admin-device-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin: 8px 0 6px 0;
+    }
+    .step-tab.admin-tab {
+      border-color: #cbd5e1;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+    }
+    .step-tab.admin-tab.active {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+      border-color: #0369a1;
+    }
+
     .cad-email-chip button {
       background: none;
       border: none;
@@ -1194,7 +1236,7 @@
     <div class="topbar-right">
       <div class="user-info">
         <span class="u-email" id="userEmailLabel">—</span>
-        <span class="u-role">CONFERENTE</span>
+        <span class="u-role" id="userRoleLabel">CONFERENTE</span>
       </div>
       <button class="btn-sair" onclick="fazerLogout()">Sair</button>
     </div>
@@ -1215,8 +1257,12 @@
         <span class="step-label">Saldos &amp; Impressão</span>
       </button>
       <button class="step-tab" id="navCadastros" onclick="navegar('cadastros')">
-        <span class="step-num">4. ADMIN</span>
-        <span class="step-label">Cadastros</span>
+        <span class="step-num">4. CADASTROS</span>
+        <span class="step-label">Base Operacional</span>
+      </button>
+      <button class="step-tab admin-tab hidden" id="navAdminPainel" onclick="navegar('admin_painel')">
+        <span class="step-num">5. PAINEL ADMIN</span>
+        <span class="step-label">🛡️ Acessos &amp; Auditoria</span>
       </button>
     </div>
   </div>
@@ -1610,6 +1656,118 @@
           <table>
             <thead id="theadCadastro"></thead>
             <tbody id="tbodyCadastro"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PAINEL DO ADMINISTRADOR (ACESSOS) ==================== -->
+    <section id="secAdminPainel" class="hidden">
+      <div class="card">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>🛡️ Painel do Administrador — Monitoramento de Acessos</h2>
+            <div class="subtitle">Acompanhamento exclusivo em tempo real dos acessos, horários de pico, dispositivos e atividades dos usuários.</div>
+          </div>
+          <div class="flex-gap">
+            <button class="btn btn-sm btn-outline" onclick="renderPainelAdmin()">🔄 Atualizar</button>
+            <button class="btn btn-sm btn-dark" onclick="exportarCSVAcessosAdmin()">📥 Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="align-items:end;margin-bottom:0;">
+          <div>
+            <label>Período de Análise</label>
+            <select id="adminFiltroPeriodo" onchange="renderPainelAdmin()">
+              <option value="hoje">Hoje</option>
+              <option value="7d" selected>Últimos 7 dias</option>
+              <option value="30d">Últimos 30 dias</option>
+              <option value="todos">Todo o histórico</option>
+            </select>
+          </div>
+          <div>
+            <label>Filtrar por Usuário</label>
+            <select id="adminFiltroUsuario" onchange="renderPainelAdmin()">
+              <option value="">Todos os usuários</option>
+            </select>
+          </div>
+          <div>
+            <label>Buscar (e-mail, navio, navegador...)</label>
+            <input type="text" id="adminFiltroBusca" placeholder="Filtrar registros..." oninput="renderPainelAdmin()" />
+          </div>
+          <div style="display:flex;align-items:center;height:38px;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--dark);margin:0;">
+              <input type="checkbox" id="adminOcultarProprio" checked onchange="renderPainelAdmin()" style="width:16px;height:16px;accent-color:var(--accent);" />
+              <span>Ocultar meus acessos (Admin)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminKpiGrid" class="dash-kpi-strip"></div>
+
+      <div class="admin-charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <span class="card-title">📊 Acessos por Dia</span>
+            <span class="subtitle" id="adminSubChartDias">—</span>
+          </div>
+          <div id="adminChartDias"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <span class="card-title">🕒 Horários de Pico &amp; Dispositivos</span>
+            <span class="subtitle" id="adminSubChartHoras">—</span>
+          </div>
+          <div id="adminChartHoras"></div>
+          <div id="adminDeviceResumo" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">👥 Resumo por Usuário</span>
+          <span class="subtitle" id="adminResumoUsuariosSub">Ranking de acessos no período</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Status</th>
+                <th class="num">Acessos</th>
+                <th>Último Acesso</th>
+                <th class="num">Tempo Est.</th>
+                <th class="num">Ações</th>
+                <th>Dispositivo</th>
+                <th>Última Tela / Navio</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAdminUsuarios"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Histórico Detalhado de Sessões</span>
+          <span class="subtitle" id="adminLogSessoesSub">0 sessão(ões)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data / Hora Login</th>
+                <th>Usuário</th>
+                <th>Status</th>
+                <th class="num">Duração</th>
+                <th>Dispositivo / Sistema</th>
+                <th>Tela / Navio</th>
+                <th>Última Atividade</th>
+                <th class="num">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAdminSessoes"></tbody>
           </table>
         </div>
       </div>
@@ -2039,12 +2197,20 @@ const db = firebase.firestore();
 const POSEIDON_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/poseidon/pesagens";
 const EMAIL_WORKER_URL = "https://poseidon-proxy.cristiano14053.workers.dev/email/relatorios";
 
+const ADMIN_EMAILS = ['cristiano14053@gmail.com'];
+
+function isAdminUser(user) {
+  const em = (user && user.email ? user.email : '').toLowerCase().trim();
+  return ADMIN_EMAILS.includes(em);
+}
+
 const COL = {
   OPERACOES: 'conf_operacoes',
   PERIODOS: 'conf_periodos',
   PESAGENS: 'conf_pesagens',
   PARALISACOES: 'conf_paralisacoes',
-  CADASTROS: 'conf_cadastros'
+  CADASTROS: 'conf_cadastros',
+  ACESSOS: 'conf_acessos'
 };
 
 // ============================================================================
@@ -2080,6 +2246,10 @@ let planoPoroesDraft = [];
 let unsubPesagens = null;
 let unsubPesagensOp = null;
 let unsubParalisacoes = null;
+let unsubAcessosAdmin = null;
+let stateAcessosAdmin = [];
+let sessaoAcessoDocId = null;
+let sessaoHeartbeatTimer = null;
 let abaCadAtual = 'navios';
 let cadEditId = null;
 
@@ -2305,6 +2475,11 @@ function fecharModal(id, fromPopstate = false) {
 }
 
 function navegar(tela, opts = {}) {
+  if (tela === 'admin_painel' && !isAdminUser(currentUser)) {
+    toast('Acesso restrito ao administrador.', 'error');
+    tela = 'operacoes';
+  }
+
   fecharTodosCombos();
   telaAtual = tela;
 
@@ -2312,18 +2487,25 @@ function navegar(tela, opts = {}) {
   document.getElementById('secConferencia').classList.toggle('hidden', tela !== 'conferencia');
   document.getElementById('secRelatorios').classList.toggle('hidden', tela !== 'relatorios');
   document.getElementById('secCadastros').classList.toggle('hidden', tela !== 'cadastros');
+  const secAdmin = document.getElementById('secAdminPainel');
+  if (secAdmin) secAdmin.classList.toggle('hidden', tela !== 'admin_painel');
 
   document.getElementById('navOperacoes').classList.toggle('active', tela === 'operacoes');
   document.getElementById('navConferencia').classList.toggle('active', tela === 'conferencia');
   document.getElementById('navRelatorios').classList.toggle('active', tela === 'relatorios');
   document.getElementById('navCadastros').classList.toggle('active', tela === 'cadastros');
+  const navAdmin = document.getElementById('navAdminPainel');
+  if (navAdmin) navAdmin.classList.toggle('active', tela === 'admin_painel');
 
   if (!opts.fromPopstate) {
     const sub = tela === 'conferencia' ? abaConfAtual : (tela === 'relatorios' ? abaRelAtual : '');
     registrarHistorico({ tela, sub });
   }
 
+  registrarAtividadeSessao(`Acessou aba: ${tela}`, tela);
+
   if (tela === 'cadastros') renderTelaCadastro();
+  if (tela === 'admin_painel') renderPainelAdmin();
   if (tela === 'relatorios') {
     atualizarSelectRelatorioOp();
     const sel = document.getElementById('selRelatorioOp');
@@ -2628,13 +2810,24 @@ function labelModalidadeOp(mod) {
 // ============================================================================
 auth.onAuthStateChanged(user => {
   currentUser = user;
+  const admin = isAdminUser(user);
+  const navAdmin = document.getElementById('navAdminPainel');
+  const roleLbl = document.getElementById('userRoleLabel');
+  if (navAdmin) navAdmin.classList.toggle('hidden', !admin);
+  if (roleLbl) roleLbl.textContent = admin ? 'ADMINISTRADOR' : 'CONFERENTE';
+
   if (user) {
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('userEmailLabel').textContent = user.email;
     registrarHistorico({ tela: 'operacoes', sub: '' }, true);
     iniciarListenersBase();
+    iniciarRegistroAcessoUsuario(user);
+    if (admin) iniciarListenerAcessosAdmin();
   } else {
+    if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
+    if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
+    stateAcessosAdmin = [];
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
   }
@@ -2660,10 +2853,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-function fazerLogout() {
+async function fazerLogout() {
+  await encerrarRegistroAcessoUsuario();
   if (unsubPesagens) unsubPesagens();
   if (unsubPesagensOp) unsubPesagensOp();
   if (unsubParalisacoes) unsubParalisacoes();
+  if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
+  if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
   auth.signOut();
 }
 
@@ -3574,6 +3770,7 @@ function abrirConferencia(operacaoId, periodoId) {
   abaConfAtual = 'poseidon';
   trocarAbaConf('poseidon', { fromPopstate: true });
   navegar('conferencia');
+  registrarAtividadeSessao(`Abriu conferência: ${operacaoAtiva.navio} (${periodoAtivo.turno_label || periodoAtivo.data})`, 'conferencia');
 }
 
 function trocarAbaConf(aba, opts = {}) {
@@ -6179,6 +6376,482 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
     btnEnviar.textContent = '✉️ ENVIAR';
   }
 });
+
+// ============================================================================
+// 14. TELEMETRIA DE ACESSOS & PAINEL DO ADMINISTRADOR (EXCLUSIVO ADMIN)
+// ============================================================================
+function detectarAmbienteUsuario() {
+  const ua = navigator.userAgent || '';
+  let dispositivo = 'Desktop';
+  if (/Tablet|iPad/i.test(ua)) dispositivo = 'Tablet';
+  else if (/Mobi|Android|iPhone|iPod/i.test(ua)) dispositivo = 'Mobile';
+
+  let sistema = 'Outro';
+  if (/Windows/i.test(ua)) sistema = 'Windows';
+  else if (/Android/i.test(ua)) sistema = 'Android';
+  else if (/iPhone|iPad|iPod/i.test(ua)) sistema = 'iOS';
+  else if (/Mac OS X/i.test(ua)) sistema = 'macOS';
+  else if (/Linux/i.test(ua)) sistema = 'Linux';
+
+  let navegador = 'Outro';
+  if (/Edg\//i.test(ua)) navegador = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) navegador = 'Opera';
+  else if (/Chrome\//i.test(ua)) navegador = 'Chrome';
+  else if (/Firefox\//i.test(ua)) navegador = 'Firefox';
+  else if (/Safari\//i.test(ua)) navegador = 'Safari';
+
+  const resolucao = (window.screen && window.screen.width)
+    ? `${window.screen.width}x${window.screen.height}`
+    : '';
+  return { dispositivo, sistema, navegador, resolucao };
+}
+
+async function iniciarRegistroAcessoUsuario(user) {
+  if (!user) return;
+  try {
+    const agora = new Date().toISOString();
+    const amb = detectarAmbienteUsuario();
+    const savedId = sessionStorage.getItem('imb_ops_sessao_id');
+    const savedUid = sessionStorage.getItem('imb_ops_sessao_uid');
+
+    if (savedId && savedUid === user.uid) {
+      sessaoAcessoDocId = savedId;
+      await db.collection(COL.ACESSOS).doc(savedId).set({
+        uid: user.uid,
+        email: (user.email || '').toLowerCase(),
+        ultimo_ping_em: agora,
+        status: 'online',
+        dispositivo: amb.dispositivo,
+        sistema: amb.sistema,
+        navegador: amb.navegador,
+        resolucao: amb.resolucao
+      }, { merge: true });
+    } else {
+      const ref = await db.collection(COL.ACESSOS).add({
+        uid: user.uid,
+        email: (user.email || '').toLowerCase(),
+        login_em: agora,
+        ultimo_ping_em: agora,
+        logout_em: '',
+        status: 'online',
+        dispositivo: amb.dispositivo,
+        sistema: amb.sistema,
+        navegador: amb.navegador,
+        resolucao: amb.resolucao,
+        tela_atual: telaAtual || 'operacoes',
+        operacao_atual: '',
+        ultimo_evento: 'Login no sistema',
+        acoes_sessao: 1
+      });
+      sessaoAcessoDocId = ref.id;
+      sessionStorage.setItem('imb_ops_sessao_id', ref.id);
+      sessionStorage.setItem('imb_ops_sessao_uid', user.uid);
+    }
+
+    if (sessaoHeartbeatTimer) clearInterval(sessaoHeartbeatTimer);
+    sessaoHeartbeatTimer = setInterval(() => {
+      if (!currentUser || !sessaoAcessoDocId || document.visibilityState !== 'visible') return;
+      db.collection(COL.ACESSOS).doc(sessaoAcessoDocId).update({
+        ultimo_ping_em: new Date().toISOString(),
+        status: 'online',
+        tela_atual: telaAtual || 'operacoes',
+        operacao_atual: operacaoAtiva ? (operacaoAtiva.navio || '') : ''
+      }).catch(() => {});
+    }, 120000);
+  } catch (err) {
+    console.warn('Registro de acesso indisponível:', err.message || err);
+  }
+}
+
+function registrarAtividadeSessao(evento, telaOverride = null) {
+  if (!currentUser || !sessaoAcessoDocId) return;
+  const navioAtual = operacaoAtiva ? (operacaoAtiva.navio || '') : (relOpAtual ? (relOpAtual.navio || '') : '');
+  db.collection(COL.ACESSOS).doc(sessaoAcessoDocId).update({
+    ultimo_ping_em: new Date().toISOString(),
+    status: 'online',
+    tela_atual: telaOverride || telaAtual || 'operacoes',
+    operacao_atual: navioAtual,
+    ultimo_evento: String(evento || '').slice(0, 120),
+    acoes_sessao: firebase.firestore.FieldValue.increment(1)
+  }).catch(() => {});
+}
+
+async function encerrarRegistroAcessoUsuario() {
+  if (!sessaoAcessoDocId) return;
+  const idEncerrar = sessaoAcessoDocId;
+  sessaoAcessoDocId = null;
+  try {
+    sessionStorage.removeItem('imb_ops_sessao_id');
+    sessionStorage.removeItem('imb_ops_sessao_uid');
+    const agora = new Date().toISOString();
+    await db.collection(COL.ACESSOS).doc(idEncerrar).update({
+      logout_em: agora,
+      ultimo_ping_em: agora,
+      status: 'encerrada',
+      ultimo_evento: 'Logout'
+    });
+  } catch (e) { /* silencia erro no logout */ }
+}
+
+function iniciarListenerAcessosAdmin() {
+  if (!isAdminUser(currentUser)) return;
+  if (unsubAcessosAdmin) unsubAcessosAdmin();
+  unsubAcessosAdmin = db.collection(COL.ACESSOS)
+    .orderBy('login_em', 'desc')
+    .limit(500)
+    .onSnapshot(snap => {
+      stateAcessosAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (telaAtual === 'admin_painel') renderPainelAdmin();
+    }, err => {
+      console.warn('Erro ao ler acessos admin:', err.message || err);
+    });
+}
+
+function isSessaoOnlineAgora(reg) {
+  if (!reg || reg.status === 'encerrada') return false;
+  const refIso = reg.ultimo_ping_em || reg.login_em;
+  if (!refIso) return false;
+  const diffMs = Date.now() - new Date(refIso).getTime();
+  return !isNaN(diffMs) && diffMs <= 5 * 60 * 1000;
+}
+
+function calcularDuracaoSessaoMin(reg) {
+  if (!reg || !reg.login_em) return 0;
+  const dIni = new Date(reg.login_em);
+  const dFim = new Date(reg.logout_em || reg.ultimo_ping_em || reg.login_em);
+  if (isNaN(dIni) || isNaN(dFim) || dFim < dIni) return 0;
+  return Math.max(1, Math.round((dFim - dIni) / 60000));
+}
+
+function fmtTempoRelativo(isoStr) {
+  if (!isoStr) return '—';
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+  if (isNaN(diffSec)) return '—';
+  if (diffSec < 60) return 'agora';
+  if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)} min`;
+  if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)}h`;
+  return `há ${Math.floor(diffSec / 86400)}d`;
+}
+
+function fmtIsoLocalBR(isoStr) {
+  if (!isoStr) return '—';
+  const d = new Date(isoStr);
+  if (isNaN(d)) return isoStr;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${yy} ${hh}:${mi}`;
+}
+
+function labelTelaSistema(t) {
+  const mapa = {
+    operacoes: 'Operações',
+    conferencia: 'Conferência',
+    relatorios: 'Relatórios',
+    cadastros: 'Cadastros',
+    admin_painel: 'Painel Admin'
+  };
+  return mapa[t] || t || '—';
+}
+
+function getAcessosAdminFiltrados() {
+  const per = document.getElementById('adminFiltroPeriodo')?.value || '7d';
+  const usr = (document.getElementById('adminFiltroUsuario')?.value || '').toLowerCase();
+  const busca = normalizarBusca(document.getElementById('adminFiltroBusca')?.value || '');
+  const ocultarAdmin = !!document.getElementById('adminOcultarProprio')?.checked;
+
+  const agora = new Date();
+  let corteMs = 0;
+  if (per === 'hoje') {
+    const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    corteMs = inicioHoje.getTime();
+  } else if (per === '7d') {
+    corteMs = agora.getTime() - 7 * 86400000;
+  } else if (per === '30d') {
+    corteMs = agora.getTime() - 30 * 86400000;
+  }
+
+  return stateAcessosAdmin.filter(r => {
+    const em = (r.email || '').toLowerCase();
+    if (ocultarAdmin && ADMIN_EMAILS.includes(em)) return false;
+    if (usr && em !== usr) return false;
+    if (corteMs > 0) {
+      const tMs = new Date(r.login_em || r.ultimo_ping_em || 0).getTime();
+      if (isNaN(tMs) || tMs < corteMs) return false;
+    }
+    if (busca) {
+      const blob = `${r.email} ${r.dispositivo} ${r.sistema} ${r.navegador} ${r.operacao_atual} ${r.tela_atual} ${r.ultimo_evento}`;
+      if (!normalizarBusca(blob).includes(busca)) return false;
+    }
+    return true;
+  });
+}
+
+function renderSVGAdminAcessosPorDia(lista) {
+  if (!lista || lista.length === 0) {
+    return `<div class="subtitle" style="text-align:center;padding:24px;">Sem acessos registrados neste filtro.</div>`;
+  }
+  const mapa = {};
+  lista.forEach(r => {
+    const d = new Date(r.login_em || r.ultimo_ping_em || 0);
+    if (isNaN(d)) return;
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const lbl = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (!mapa[key]) mapa[key] = { key, lbl, qtd: 0, users: new Set() };
+    mapa[key].qtd += 1;
+    if (r.email) mapa[key].users.add(r.email);
+  });
+
+  const dias = Object.values(mapa).sort((a, b) => a.key.localeCompare(b.key)).slice(-14);
+  const maxQ = Math.max(3, ...dias.map(x => x.qtd));
+  const W = 540, H = 185, padL = 34, padR = 16, padT = 22, padB = 30;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const slot = cW / dias.length;
+  const barW = Math.min(34, slot * 0.56);
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + cH - (cH * i) / 3;
+    const v = Math.round((maxQ * i) / 3);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+             <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${v}</text>`;
+  }
+
+  const bars = dias.map((d, i) => {
+    const cx = padL + slot * i + slot / 2;
+    const h = (d.qtd / maxQ) * cH;
+    const y = padT + cH - h;
+    return `
+      <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="#0284c7">
+        <title>${esc(d.lbl)}: ${d.qtd} acesso(s) • ${d.users.size} usuário(s) único(s)</title>
+      </rect>
+      <text x="${cx.toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">${d.qtd}</text>
+      <text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#475569">${esc(d.lbl)}</text>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:200px;display:block;">${grid}${bars}</svg>`;
+}
+
+function renderSVGAdminAcessosPorHora(lista) {
+  const buckets = Array.from({ length: 24 }, (_, h) => ({ h, qtd: 0 }));
+  lista.forEach(r => {
+    const d = new Date(r.login_em || r.ultimo_ping_em || 0);
+    if (!isNaN(d)) buckets[d.getHours()].qtd += 1;
+  });
+
+  const maxQ = Math.max(2, ...buckets.map(b => b.qtd));
+  const W = 540, H = 135, padL = 24, padR = 12, padT = 18, padB = 24;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const slot = cW / 24;
+  const barW = Math.max(8, slot * 0.65);
+
+  const bars = buckets.map((b, i) => {
+    const cx = padL + slot * i + slot / 2;
+    const h = (b.qtd / maxQ) * cH;
+    const y = padT + cH - h;
+    const fill = b.qtd === 0 ? '#e2e8f0' : (b.qtd === maxQ ? '#16a34a' : '#4f46e5');
+    return `
+      <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="2.5" fill="${fill}">
+        <title>${String(b.h).padStart(2, '0')}h00–${String((b.h + 1) % 24).padStart(2, '0')}h00: ${b.qtd} acesso(s)</title>
+      </rect>
+      ${b.qtd > 0 ? `<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">${b.qtd}</text>` : ''}
+      ${i % 3 === 0 ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="#64748b">${String(b.h).padStart(2, '0')}h</text>` : ''}`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:150px;display:block;">${bars}</svg>`;
+}
+
+function renderPainelAdmin() {
+  if (!isAdminUser(currentUser)) return;
+
+  // Atualiza dropdown de usuários com base no histórico completo
+  const selUsr = document.getElementById('adminFiltroUsuario');
+  if (selUsr) {
+    const cur = selUsr.value;
+    const emailsUnicos = [...new Set(stateAcessosAdmin.map(r => (r.email || '').toLowerCase()).filter(Boolean))].sort();
+    selUsr.innerHTML = `<option value="">Todos os usuários (${emailsUnicos.length})</option>` +
+      emailsUnicos.map(em => `<option value="${esc(em)}">${esc(em)}${ADMIN_EMAILS.includes(em) ? ' (Admin)' : ''}</option>`).join('');
+    selUsr.value = cur;
+  }
+
+  const filtrados = getAcessosAdminFiltrados();
+
+  // Online agora (considera filtro de ocultar admin)
+  const onlineEmails = new Set();
+  filtrados.forEach(r => { if (isSessaoOnlineAgora(r) && r.email) onlineEmails.add(r.email); });
+  const usuariosUnicosSet = new Set(filtrados.map(r => r.email).filter(Boolean));
+  const totalSessoes = filtrados.length;
+
+  // Horário de pico
+  const horasCount = Array(24).fill(0);
+  let somaDurMin = 0;
+  let qtdDesk = 0, qtdMob = 0;
+  filtrados.forEach(r => {
+    const d = new Date(r.login_em || r.ultimo_ping_em || 0);
+    if (!isNaN(d)) horasCount[d.getHours()]++;
+    somaDurMin += calcularDuracaoSessaoMin(r);
+    if (r.dispositivo === 'Mobile' || r.dispositivo === 'Tablet') qtdMob++;
+    else qtdDesk++;
+  });
+  const maxHoraVal = Math.max(...horasCount);
+  const horaPicoIdx = maxHoraVal > 0 ? horasCount.indexOf(maxHoraVal) : -1;
+  const horaPicoStr = horaPicoIdx >= 0
+    ? `${String(horaPicoIdx).padStart(2, '0')}h–${String((horaPicoIdx + 1) % 24).padStart(2, '0')}h`
+    : '—';
+  const mediaDurMin = totalSessoes > 0 ? Math.round(somaDurMin / totalSessoes) : 0;
+  const pctDesk = totalSessoes > 0 ? Math.round((qtdDesk / totalSessoes) * 100) : 0;
+  const pctMob = totalSessoes > 0 ? 100 - pctDesk : 0;
+
+  // KPIs
+  document.getElementById('adminKpiGrid').innerHTML = `
+    <div class="dash-kpi-pill green">
+      <div class="dk-val"><span class="status-dot-online"></span>${onlineEmails.size}</div>
+      <div class="dk-lbl">Online Agora</div>
+      <div class="dk-sub">Ativos nos últimos 5 min</div>
+    </div>
+    <div class="dash-kpi-pill blue">
+      <div class="dk-val">${totalSessoes}</div>
+      <div class="dk-lbl">Total de Acessos</div>
+      <div class="dk-sub">Sessões no período filtrado</div>
+    </div>
+    <div class="dash-kpi-pill">
+      <div class="dk-val">${usuariosUnicosSet.size}</div>
+      <div class="dk-lbl">Usuários Únicos</div>
+      <div class="dk-sub">Contas distintas ativas</div>
+    </div>
+    <div class="dash-kpi-pill amber">
+      <div class="dk-val">${horaPicoStr}</div>
+      <div class="dk-lbl">Horário de Pico</div>
+      <div class="dk-sub">${maxHoraVal > 0 ? `${maxHoraVal} login(s) nessa faixa` : 'Sem dados'}</div>
+    </div>
+    <div class="dash-kpi-pill">
+      <div class="dk-val">${mediaDurMin} min</div>
+      <div class="dk-lbl">Duração Média</div>
+      <div class="dk-sub">Desktop ${pctDesk}% • Mobile ${pctMob}%</div>
+    </div>`;
+
+  // Gráficos
+  document.getElementById('adminSubChartDias').textContent = `${totalSessoes} acesso(s) no período`;
+  document.getElementById('adminChartDias').innerHTML = renderSVGAdminAcessosPorDia(filtrados);
+  document.getElementById('adminSubChartHoras').textContent = horaPicoIdx >= 0 ? `Pico: ${horaPicoStr}` : 'Sem registros';
+  document.getElementById('adminChartHoras').innerHTML = renderSVGAdminAcessosPorHora(filtrados);
+  document.getElementById('adminDeviceResumo').innerHTML = `
+    <div class="flex-between" style="font-size:12px;">
+      <span>💻 Desktop: <strong>${qtdDesk}</strong> (${pctDesk}%)</span>
+      <span>📱 Mobile / Tablet: <strong>${qtdMob}</strong> (${pctMob}%)</span>
+    </div>
+    <div class="admin-device-bar">
+      <div style="width:${pctDesk}%;background:#0284c7;"></div>
+      <div style="width:${pctMob}%;background:#16a34a;"></div>
+    </div>`;
+
+  // Tabela consolidada por usuário
+  const porUsuario = {};
+  filtrados.forEach(r => {
+    const em = (r.email || 'desconhecido').toLowerCase();
+    if (!porUsuario[em]) {
+      porUsuario[em] = {
+        email: em,
+        acessos: 0,
+        online: false,
+        ultimoIso: r.ultimo_ping_em || r.login_em || '',
+        tempoMin: 0,
+        acoes: 0,
+        dispositivos: {},
+        ultimaTela: r.tela_atual || '',
+        ultimaOp: r.operacao_atual || ''
+      };
+    }
+    const u = porUsuario[em];
+    u.acessos += 1;
+    if (isSessaoOnlineAgora(r)) u.online = true;
+    u.tempoMin += calcularDuracaoSessaoMin(r);
+    u.acoes += Number(r.acoes_sessao) || 1;
+    const disp = r.dispositivo || 'Desktop';
+    u.dispositivos[disp] = (u.dispositivos[disp] || 0) + 1;
+
+    const isoCand = r.ultimo_ping_em || r.login_em || '';
+    if (isoCand > u.ultimoIso) {
+      u.ultimoIso = isoCand;
+      u.ultimaTela = r.tela_atual || '';
+      u.ultimaOp = r.operacao_atual || '';
+    }
+  });
+
+  const listaUsuarios = Object.values(porUsuario).sort((a, b) =>
+    (b.online - a.online) || String(b.ultimoIso).localeCompare(String(a.ultimoIso))
+  );
+
+  document.getElementById('adminResumoUsuariosSub').textContent = `${listaUsuarios.length} usuário(s) encontrado(s)`;
+  const tbodyU = document.getElementById('tbodyAdminUsuarios');
+  if (listaUsuarios.length === 0) {
+    tbodyU.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">Nenhum acesso de usuário encontrado neste período.</td></tr>`;
+  } else {
+    tbodyU.innerHTML = listaUsuarios.map(u => {
+      const dispTop = Object.entries(u.dispositivos).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Desktop';
+      const dispIcon = dispTop === 'Mobile' ? '📱' : (dispTop === 'Tablet' ? '📲' : '💻');
+      const localTxt = u.ultimaOp ? `${labelTelaSistema(u.ultimaTela)} • ${u.ultimaOp}` : labelTelaSistema(u.ultimaTela);
+      return `
+        <tr>
+          <td><strong>${esc(u.email)}</strong></td>
+          <td>${u.online
+            ? '<span class="badge badge-green"><span class="status-dot-online" style="margin-right:5px;"></span>Online</span>'
+            : '<span class="badge badge-gray"><span class="status-dot-offline" style="margin-right:5px;"></span>Offline</span>'}</td>
+          <td class="num"><strong>${u.acessos}</strong></td>
+          <td>${fmtIsoLocalBR(u.ultimoIso)} <span class="subtitle">(${fmtTempoRelativo(u.ultimoIso)})</span></td>
+          <td class="num">${u.tempoMin} min</td>
+          <td class="num">${u.acoes}</td>
+          <td>${dispIcon} ${esc(dispTop)}</td>
+          <td>${esc(localTxt)}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  // Tabela de sessões detalhadas
+  document.getElementById('adminLogSessoesSub').textContent = `${filtrados.length} sessão(ões) exibida(s)`;
+  const tbodyS = document.getElementById('tbodyAdminSessoes');
+  if (filtrados.length === 0) {
+    tbodyS.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">Nenhuma sessão registrada neste filtro.</td></tr>`;
+  } else {
+    tbodyS.innerHTML = filtrados.slice(0, 150).map(r => {
+      const online = isSessaoOnlineAgora(r);
+      const encerrada = r.status === 'encerrada';
+      const durMin = calcularDuracaoSessaoMin(r);
+      const stHtml = online
+        ? '<span class="badge badge-green">Online</span>'
+        : (encerrada ? '<span class="badge badge-gray">Encerrada</span>' : '<span class="badge badge-amber">Inativa</span>');
+      const localTxt = r.operacao_atual ? `${labelTelaSistema(r.tela_atual)} • ${r.operacao_atual}` : labelTelaSistema(r.tela_atual);
+      return `
+        <tr>
+          <td><strong>${fmtIsoLocalBR(r.login_em)}</strong></td>
+          <td>${esc(r.email || '—')}</td>
+          <td>${stHtml}</td>
+          <td class="num">${durMin} min</td>
+          <td>${esc(r.dispositivo || '—')} • ${esc(r.sistema || '—')} / ${esc(r.navegador || '—')}</td>
+          <td>${esc(localTxt)}</td>
+          <td>${esc(r.ultimo_evento || '—')}</td>
+          <td class="num">${Number(r.acoes_sessao) || 1}</td>
+        </tr>`;
+    }).join('');
+  }
+}
+
+function exportarCSVAcessosAdmin() {
+  if (!isAdminUser(currentUser)) return;
+  const lista = getAcessosAdminFiltrados();
+  if (lista.length === 0) { toast('Sem acessos para exportar neste filtro.', 'error'); return; }
+  const headers = ['Login', 'UltimoPing', 'Logout', 'Usuario', 'Status', 'DuracaoMin', 'Dispositivo', 'Sistema', 'Navegador', 'Resolucao', 'TelaAtual', 'Navio', 'UltimoEvento', 'Acoes'];
+  const linhas = lista.map(r => [
+    fmtIsoLocalBR(r.login_em), fmtIsoLocalBR(r.ultimo_ping_em), fmtIsoLocalBR(r.logout_em),
+    r.email || '', isSessaoOnlineAgora(r) ? 'Online' : (r.status || 'inativa'),
+    calcularDuracaoSessaoMin(r), r.dispositivo || '', r.sistema || '', r.navegador || '',
+    r.resolucao || '', labelTelaSistema(r.tela_atual), r.operacao_atual || '',
+    r.ultimo_evento || '', Number(r.acoes_sessao) || 1
+  ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+  baixarCSV(`acessos_admin_${new Date().toISOString().slice(0, 10)}.csv`, [headers.join(';'), ...linhas].join('\n'));
+}
 
 inicializarTodosCombos();
 </script>
