@@ -1488,7 +1488,7 @@
       </div>
 
       <!-- SUB-ABAS DA CONFERÊNCIA -->
-      <div class="sub-tabs no-print">
+      <div class="sub-tabs no-print" style="align-items:center;">
         <button class="sub-tab-btn active" id="tabBtnPoseidon" onclick="trocarAbaConf('poseidon')">
           <span id="lblTabPoseidonText">📡 Captura Poseidon</span> (<span id="countTabPoseidon">0</span>)
         </button>
@@ -1500,6 +1500,9 @@
         </button>
         <button class="sub-tab-btn" id="tabBtnResumo" onclick="trocarAbaConf('resumo')">
           📋 Resumo Rápido do Turno
+        </button>
+        <button class="btn btn-enviar-destaque" id="btnEnviarEEncerrarPeriodo" style="margin-left:auto;" onclick="abrirModalEnviarEEncerrarPeriodo()">
+          ✉️ Enviar E-mails e Encerrar Período
         </button>
       </div>
 
@@ -2226,7 +2229,7 @@
 <div id="modalEnviarRelatorios" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>✉️ Enviar Relatórios em PDF</h3>
+      <h3 id="modalEnviarRelTitulo">✉️ Enviar Relatórios em PDF</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEnviarRelatorios')">✕</button>
     </div>
 
@@ -3571,6 +3574,8 @@ function atualizarCabecalhoPeriodoAtivo() {
 
   document.getElementById('bannerPeriodoAnterior').classList.toggle('hidden', corrente);
   document.getElementById('btnToggleStatusPeriodo').textContent = encerrado ? '🔓 Reabrir Turno' : '🔒 Encerrar Turno';
+  const btnEnvEnc = document.getElementById('btnEnviarEEncerrarPeriodo');
+  if (btnEnvEnc) btnEnvEnc.textContent = encerrado ? '✉️ Enviar E-mails (Turno Encerrado)' : '✉️ Enviar E-mails e Encerrar Período';
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
 
   const eqCount = Array.isArray(periodoAtivo.equipe) ? periodoAtivo.equipe.length : 0;
@@ -6516,29 +6521,44 @@ function buscarCadastroOperador(nomeEmpresa) {
   return lista.find(x => normalizarChave(x.nome) === chave) || null;
 }
 
+let envioContexto = { op: null, periodo: null, encerrarAposEnvio: false };
+
 function irParaCadastroOperadorAtivo() {
   fecharModal('modalEnviarRelatorios');
   abaCadAtual = 'operadores';
-  const opCad = relOpAtual ? buscarCadastroOperador(relOpAtual.empresa) : null;
+  const opRef = (envioContexto && envioContexto.op) || relOpAtual;
+  const opCad = opRef ? buscarCadastroOperador(opRef.empresa) : null;
   cadEditId = opCad ? opCad.id : null;
   navegar('cadastros');
 }
 
-function abrirModalEnviarRelatorios() {
-  if (!relOpAtual) {
+function abrirModalEnviarComContexto(op, periodoSel, encerrarAposEnvio = false) {
+  if (!op) {
     toast('Selecione uma operação (navio) antes de enviar os relatórios.', 'error');
     return;
   }
 
-  const perId = document.getElementById('selRelatorioPeriodo').value;
-  const periodoSel = statePeriodos.find(p => p.id === perId) || null;
+  const jaEncerrado = periodoSel && (periodoSel.status || 'aberto') === 'encerrado';
+  const vaiEncerrar = Boolean(encerrarAposEnvio && periodoSel && !jaEncerrado);
+  envioContexto = { op, periodo: periodoSel || null, encerrarAposEnvio: vaiEncerrar };
+
   const perTxt = periodoSel
     ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
     : 'Consolidado (todos os turnos)';
 
+  const tituloEl = document.getElementById('modalEnviarRelTitulo');
+  if (tituloEl) {
+    tituloEl.textContent = vaiEncerrar ? '✉️ Enviar E-mails e Encerrar Período' : '✉️ Enviar Relatórios em PDF';
+  }
+  const btnConf = document.getElementById('btnConfirmarEnvioRel');
+  if (btnConf) {
+    btnConf.textContent = vaiEncerrar ? '✉️ ENVIAR E ENCERRAR' : '✉️ ENVIAR';
+  }
+
   document.getElementById('envioResumoContexto').innerHTML =
-    `<strong>Navio:</strong> ${esc(relOpAtual.navio)} &nbsp;•&nbsp; <strong>Operador:</strong> ${esc(relOpAtual.empresa)}<br>` +
-    `<strong>Período de referência:</strong> ${esc(perTxt)}`;
+    `<strong>Navio:</strong> ${esc(op.navio)} &nbsp;•&nbsp; <strong>Operador:</strong> ${esc(op.empresa)}<br>` +
+    `<strong>Período de referência:</strong> ${esc(perTxt)}` +
+    (vaiEncerrar ? `<br><span style="color:#b45309;font-weight:700;">🔒 Ao concluir o envio, este período será encerrado automaticamente.</span>` : '');
 
   // Marca todos os 3 relatórios por padrão
   document.querySelectorAll('.chk-rel-envio').forEach(chk => { chk.checked = true; });
@@ -6549,15 +6569,15 @@ function abrirModalEnviarRelatorios() {
   statusEl.textContent = '';
 
   // Popula e-mails vinculados ao operador (todos marcados por regra)
-  const opCad = buscarCadastroOperador(relOpAtual.empresa);
+  const opCad = buscarCadastroOperador(op.empresa);
   const emailsOp = opCad ? extrairListaEmails(opCad.emails) : [];
   const boxEmails = document.getElementById('listaEmailsOperadorEnvio');
 
   if (emailsOp.length === 0) {
     boxEmails.innerHTML = `
       <div class="alert alert-warn" style="margin-bottom:0;font-size:12px;">
-        Nenhum e-mail vinculado ao operador <strong>${esc(relOpAtual.empresa)}</strong>.
-        Cadastre em <strong>4. ADMIN → Clientes / Operadores</strong> (botão acima) ou digite abaixo em e-mails adicionais.
+        Nenhum e-mail vinculado ao operador <strong>${esc(op.empresa)}</strong>.
+        Cadastre em <strong>4. CADASTROS → Clientes / Operadores</strong> (botão acima) ou digite abaixo em e-mails adicionais.
       </div>`;
   } else {
     boxEmails.innerHTML = `<div class="email-chk-list">` +
@@ -6569,6 +6589,24 @@ function abrirModalEnviarRelatorios() {
   }
 
   abrirModal('modalEnviarRelatorios');
+}
+
+function abrirModalEnviarRelatorios() {
+  if (!relOpAtual) {
+    toast('Selecione uma operação (navio) antes de enviar os relatórios.', 'error');
+    return;
+  }
+  const perId = document.getElementById('selRelatorioPeriodo').value;
+  const periodoSel = statePeriodos.find(p => p.id === perId) || null;
+  abrirModalEnviarComContexto(relOpAtual, periodoSel, false);
+}
+
+function abrirModalEnviarEEncerrarPeriodo() {
+  if (!operacaoAtiva || !periodoAtivo) {
+    toast('Abra uma operação e período antes de enviar e encerrar.', 'error');
+    return;
+  }
+  abrirModalEnviarComContexto(operacaoAtiva, periodoAtivo, true);
 }
 
 async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
@@ -6646,7 +6684,8 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
 
 document.getElementById('formEnviarRelatorios').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!relOpAtual) return;
+  const opAlvo = (envioContexto && envioContexto.op) || relOpAtual;
+  if (!opAlvo) return;
 
   const tiposSelecionados = [...document.querySelectorAll('.chk-rel-envio:checked')].map(c => c.value);
   if (tiposSelecionados.length === 0) {
@@ -6663,8 +6702,10 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
     return;
   }
 
-  const perId = document.getElementById('selRelatorioPeriodo').value;
-  const periodoSel = statePeriodos.find(p => p.id === perId) || null;
+  const periodoSel = (envioContexto && envioContexto.op)
+    ? envioContexto.periodo
+    : (statePeriodos.find(p => p.id === document.getElementById('selRelatorioPeriodo').value) || null);
+  const encerrarApos = Boolean(envioContexto && envioContexto.encerrarAposEnvio && periodoSel);
   const periodoLabel = periodoSel
     ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
     : 'Consolidado';
@@ -6680,7 +6721,7 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
   statusEl.textContent = 'Preparando documentos em PDF...';
 
   const nomeSlug = (s) => normalizarBusca(s || 'OPERACAO').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
-  const navioSlug = nomeSlug(relOpAtual.navio);
+  const navioSlug = nomeSlug(opAlvo.navio);
   const dataSlug = periodoSel && periodoSel.data ? periodoSel.data : new Date().toISOString().slice(0, 10);
   const nomesMap = {
     diario: `Relatorio_Diario_${navioSlug}_${dataSlug}.pdf`,
@@ -6694,7 +6735,7 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
     for (let i = 0; i < tiposSelecionados.length; i++) {
       const tipo = tiposSelecionados[i];
       statusEl.textContent = `⏳ Gerando PDF ${i + 1}/${tiposSelecionados.length}: ${titulosMap[tipo]}...`;
-      const base64Pdf = await gerarPdfBase64DoRelatorio(tipo, relOpAtual, periodoSel);
+      const base64Pdf = await gerarPdfBase64DoRelatorio(tipo, opAlvo, periodoSel);
       attachments.push({ name: nomesMap[tipo], content: base64Pdf });
     }
 
@@ -6706,9 +6747,9 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         to: destinatarios,
-        navio: relOpAtual.navio || '',
-        empresa: relOpAtual.empresa || '',
-        carga: relOpAtual.produto || '',
+        navio: opAlvo.navio || '',
+        empresa: opAlvo.empresa || '',
+        carga: opAlvo.produto || '',
         periodo: periodoLabel,
         attachments
       })
@@ -6719,7 +6760,18 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
       throw new Error(data.erro || `Erro HTTP ${resp.status}`);
     }
 
-    toast(`Relatórios enviados com sucesso para ${destinatarios.length} destinatário(s)!`, 'success');
+    if (encerrarApos) {
+      statusEl.textContent = '🔒 Encerrando período...';
+      await db.collection(COL.PERIODOS).doc(periodoSel.id).update({ status: 'encerrado' });
+      if (periodoAtivo && periodoAtivo.id === periodoSel.id) {
+        periodoAtivo.status = 'encerrado';
+        atualizarCabecalhoPeriodoAtivo();
+      }
+      registrarAtividadeSessao(`Enviou e-mails e encerrou período: ${opAlvo.navio} (${periodoSel.turno_label || periodoSel.data})`, 'conferencia');
+      toast(`E-mails enviados (${destinatarios.length}) e período encerrado com sucesso!`, 'success');
+    } else {
+      toast(`Relatórios enviados com sucesso para ${destinatarios.length} destinatário(s)!`, 'success');
+    }
     fecharModal('modalEnviarRelatorios');
   } catch (err) {
     statusEl.className = 'alert alert-err';
@@ -6728,7 +6780,7 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
   } finally {
     btnEnviar.disabled = false;
     btnCancelar.disabled = false;
-    btnEnviar.textContent = '✉️ ENVIAR';
+    btnEnviar.textContent = encerrarApos ? '✉️ ENVIAR E ENCERRAR' : '✉️ ENVIAR';
   }
 });
 
