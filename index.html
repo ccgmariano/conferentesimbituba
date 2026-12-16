@@ -5785,46 +5785,35 @@ function gerarSVGGraficoPorHora(pesPeriodo, periodoSel) {
 
   const maxTon = Math.max(4, ...dados.map(d => d.ton));
   const maxViag = Math.max(4, ...dados.map(d => d.viagens));
-  const W = 760, H = 220, padL = 55, padR = 55, padT = 22, padB = 34;
-  const chartW = W - padL - padR;
-  const chartH = H - padT - padB;
-  const slotW = chartW / dados.length;
-  const barW = Math.min(28, slotW * 0.34);
+  const maxBarH = 125;
 
-  let gridLines = '';
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + chartH - (chartH * i / 4);
-    const tVal = (maxTon * i / 4).toFixed(0);
-    const vVal = (maxViag * i / 4).toFixed(0);
-    gridLines += `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
-      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${tVal} t</text>
-      <text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10" fill="#64748b">${vVal} unid</text>`;
-  }
-
-  const bars = dados.map((d, i) => {
-    const cx = padL + slotW * i + slotW / 2;
-    const hViag = (d.viagens / maxViag) * chartH;
-    const hTon = (d.ton / maxTon) * chartH;
-    const yViag = padT + chartH - hViag;
-    const yTon = padT + chartH - hTon;
+  const colsHtml = dados.map(d => {
+    const hViag = d.viagens > 0 ? Math.max(6, Math.round((d.viagens / maxViag) * maxBarH)) : 2;
+    const hTon = d.ton > 0 ? Math.max(6, Math.round((d.ton / maxTon) * maxBarH)) : 2;
     return `
-      <rect x="${cx - barW - 2}" y="${yViag}" width="${barW}" height="${Math.max(1, hViag)}" fill="#0284c7" rx="3" />
-      <text x="${cx - barW / 2 - 2}" y="${yViag - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">${d.viagens}</text>
-      <rect x="${cx + 2}" y="${yTon}" width="${barW}" height="${Math.max(1, hTon)}" fill="#4f46e5" rx="3" />
-      <text x="${cx + barW / 2 + 2}" y="${yTon - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">${d.ton > 0 ? d.ton.toFixed(0) : '0'}</text>
-      <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#334155">${d.label}</text>`;
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
+        <div style="height:${maxBarH + 22}px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">
+          <div style="display:flex;flex-direction:column;align-items:center;width:22px;">
+            <span style="font-size:10px;font-weight:700;color:#0369a1;margin-bottom:2px;line-height:1;">${d.viagens}</span>
+            <div style="width:100%;height:${hViag}px;background:#0284c7;border-radius:3px 3px 0 0;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;width:22px;">
+            <span style="font-size:10px;font-weight:700;color:#4338ca;margin-bottom:2px;line-height:1;">${d.ton > 0 ? d.ton.toFixed(0) : '0'}</span>
+            <div style="width:100%;height:${hTon}px;background:#4f46e5;border-radius:3px 3px 0 0;"></div>
+          </div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:#334155;margin-top:5px;">${d.label}</div>
+      </div>`;
   }).join('');
 
   return `
-    <div style="text-align:center;margin-bottom:6px;font-size:11px;color:#475569;">
-      <span style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:50%;margin-right:4px;"></span>Veículos
-      <span style="display:inline-block;width:10px;height:10px;background:#4f46e5;border-radius:50%;margin:0 4px 0 14px;"></span>Toneladas
+    <div style="text-align:center;margin-bottom:8px;font-size:11px;color:#475569;">
+      <span style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>Veículos
+      <span style="display:inline-block;width:10px;height:10px;background:#4f46e5;border-radius:50%;margin:0 4px 0 14px;vertical-align:middle;"></span>Toneladas
     </div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:240px;display:block;">
-      ${gridLines}
-      ${bars}
-    </svg>`;
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;width:100%;padding:6px 4px 2px 4px;background:#ffffff;border-radius:8px;">
+      ${colsHtml}
+    </div>`;
 }
 
 function montarTabelaUnidadesPorPorao(pesPer, antPorPoraoMap, extraPoroes = []) {
