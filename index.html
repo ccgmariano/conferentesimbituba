@@ -6536,12 +6536,16 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     await garantirDadosPeriodoRelatorio(periodoSel.id);
   }
 
+  // Salva a posição atual do scroll e sobe para o topo (0, 0) antes de gerar o PDF
+  // Evita que o html2pdf capture área em branco quando a página estiver rolada para baixo
+  const prevScrollX = window.scrollX || window.pageXOffset || 0;
+  const prevScrollY = window.scrollY || window.pageYOffset || 0;
+
   // Largura exata dentro da área útil do A4 com margem de 8mm (Retrato: ~733px, Paisagem: ~1062px)
   const isLandscape = tipo === 'tally';
   const targetWidth = isLandscape ? 1020 : 710;
 
-  // Elemento destacado do DOM: o html2pdf monta no próprio container A4 em (0,0),
-  // evitando deslocamento/corte lateral no celular e em telas menores
+  // Elemento destacado do DOM: o html2pdf monta no próprio container A4 em (0,0)
   const host = document.createElement('div');
   host.className = `pdf-export-root ${isLandscape ? 'pdf-tally' : 'pdf-portrait'}`;
   host.style.width = `${targetWidth}px`;
@@ -6549,6 +6553,9 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
 
   const prevFiltroTally = filtroTallyFolha;
   try {
+    window.scrollTo(0, 0);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
     if (tipo === 'diario') {
       renderRelDiario(host, op, periodoSel);
     } else if (tipo === 'tally') {
@@ -6561,8 +6568,8 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     // Remove controles no-print (ex.: barra de filtro do Tally)
     host.querySelectorAll('.no-print').forEach(el => el.remove());
 
-    // Converte gráficos <svg> para <img> com largura/altura exatas do A4
-    // (evita o bug de zoom/corte lateral do html2canvas em SVGs sem width/height fixos)
+    // Rasteriza gráficos <svg> para PNG em alta resolução com largura/altura exatas do A4
+    // (evita tanto o zoom/corte em SVG quanto bloqueios de data:image/svg+xml em mobile)
     const maxSvgW = targetWidth - 56;
     const svgNodes = [...host.querySelectorAll('svg')];
     for (const svg of svgNodes) {
@@ -6585,21 +6592,49 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
       svgClone.style.fontFamily = 'Arial, Helvetica, sans-serif';
 
       const xml = new XMLSerializer().serializeToString(svgClone);
-      const img = document.createElement('img');
-      img.width = outW;
-      img.height = outH;
-      img.style.width = `${outW}px`;
-      img.style.height = `${outH}px`;
-      img.style.display = 'block';
-      img.style.margin = '0 auto';
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
 
-      await new Promise(resolve => {
-        img.onload = resolve;
-        img.onerror = resolve;
-        setTimeout(resolve, 250);
+      const pngDataUrl = await new Promise(resolve => {
+        const tmpImg = new Image();
+        let done = false;
+        const finish = (val) => { if (!done) { done = true; resolve(val); } };
+        tmpImg.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            const dpr = 2;
+            c.width = outW * dpr;
+            c.height = outH * dpr;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.scale(dpr, dpr);
+            ctx.drawImage(tmpImg, 0, 0, outW, outH);
+            finish(c.toDataURL('image/png'));
+          } catch (e) {
+            finish(null);
+          }
+        };
+        tmpImg.onerror = () => finish(null);
+        tmpImg.src = svgDataUrl;
+        setTimeout(() => finish(null), 500);
       });
-      svg.replaceWith(img);
+
+      if (pngDataUrl) {
+        const img = document.createElement('img');
+        img.width = outW;
+        img.height = outH;
+        img.style.width = `${outW}px`;
+        img.style.height = `${outH}px`;
+        img.style.display = 'block';
+        img.style.margin = '0 auto';
+        img.src = pngDataUrl;
+        svg.replaceWith(img);
+      } else {
+        svg.setAttribute('width', String(outW));
+        svg.setAttribute('height', String(outH));
+        svg.style.width = `${outW}px`;
+        svg.style.height = `${outH}px`;
+      }
     }
 
     const opt = {
@@ -6610,8 +6645,6 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
-        x: 0,
-        y: 0,
         scrollX: 0,
         scrollY: 0,
         width: targetWidth,
@@ -6630,6 +6663,7 @@ async function gerarPdfBase64DoRelatorio(tipo, op, periodoSel) {
     return dataUri.slice(idxB64 + 7);
   } finally {
     filtroTallyFolha = prevFiltroTally;
+    window.scrollTo(prevScrollX, prevScrollY);
   }
 }
 
