@@ -1877,6 +1877,51 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: EDITAR TERNO (CABEÇALHO FIXO) ==================== -->
+<div id="modalEditarTerno" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalEditarTernoTitulo">Editar Terno</h3>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEditarTerno')">✕</button>
+    </div>
+    <form id="formEditarTerno">
+      <input type="hidden" id="editTernoIdx" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Terno *</label>
+          <div class="combo-wrap" data-combo="editTerno"></div>
+        </div>
+        <div class="form-group">
+          <label>Porão *</label>
+          <div class="combo-wrap" data-combo="editPorao"></div>
+        </div>
+        <div class="form-group">
+          <label>Deck</label>
+          <div class="combo-wrap" data-combo="editDeck"></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Equipamento</label>
+          <div class="combo-wrap" data-combo="editEquipamento"></div>
+        </div>
+        <div class="form-group">
+          <label>Origem / Destino</label>
+          <div class="combo-wrap" data-combo="editOrigemDestino"></div>
+        </div>
+        <div class="form-group hidden" id="wrapEditPesoGrabada">
+          <label>Peso da Grabada (t)</label>
+          <input type="number" step="0.001" min="0" id="editPesoGrabada" placeholder="Ex: 12.5" />
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="fecharModal('modalEditarTerno')">Cancelar</button>
+        <button type="submit" class="btn btn-success">Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- ==================== MODAL: EDIÇÃO EM MASSA ==================== -->
 <div id="modalEdicaoMassa" class="modal-backdrop">
   <div class="modal-box">
@@ -2530,6 +2575,12 @@ function inicializarTodosCombos() {
   initCombo({ id: 'defDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio });
   initCombo({ id: 'defEquipamento', tipo: 'equipamentos', placeholder: 'Equipamento...' });
   initCombo({ id: 'defOrigemDestino', tipo: 'origem_destino', placeholder: 'Origem/Destino...' });
+
+  initCombo({ id: 'editTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
+  initCombo({ id: 'editPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
+  initCombo({ id: 'editDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio });
+  initCombo({ id: 'editEquipamento', tipo: 'equipamentos', placeholder: 'Equipamento...' });
+  initCombo({ id: 'editOrigemDestino', tipo: 'origem_destino', placeholder: 'Origem/Destino...' });
 
   initCombo({ id: 'pesTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
   initCombo({ id: 'pesPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
@@ -3297,7 +3348,10 @@ function renderTernosConfig() {
           <div><span class="terno-dot"></span><strong>Terno ${esc(t.terno)}</strong>${badgeVar} • Porão ${esc(t.porao || '—')}${t.deck ? ` (${esc(t.deck)})` : ''}</div>
           <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}${Number(t.peso_grabada_t) > 0 ? ` • <strong>Grab: ${fmtTonClean(t.peso_grabada_t)} t</strong>` : ''}</div>
         </div>
-        <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
+        <div class="flex-gap" style="gap:4px;flex-wrap:nowrap;">
+          <button type="button" class="btn btn-xs btn-outline" title="Editar terno" onclick="abrirModalEditarTerno(${idx})">✏️</button>
+          <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
+        </div>
       </div>`;
   }).join('');
 }
@@ -3370,6 +3424,104 @@ async function removerTernoConfig(idx) {
   renderDashboardIntegrado();
   toast('Terno removido.', 'info');
 }
+
+function abrirModalEditarTerno(idx) {
+  if (!periodoAtivo) return;
+  const lista = getTernosConfigAtivo();
+  const t = lista[idx];
+  if (!t) return;
+
+  document.getElementById('editTernoIdx').value = String(idx);
+  document.getElementById('modalEditarTernoTitulo').textContent = `Editar Terno ${t.terno || ''} — Porão ${t.porao || '—'}`;
+  setComboVal('editTerno', t.terno || '');
+  setComboVal('editPorao', t.porao || '');
+  setComboVal('editDeck', t.deck || '');
+  setComboVal('editEquipamento', t.equipamento || '');
+  setComboVal('editOrigemDestino', t.origem_destino || '');
+
+  const isCoque = getModalidadeOp(operacaoAtiva) === 'coque';
+  document.getElementById('wrapEditPesoGrabada').classList.toggle('hidden', !isCoque);
+  document.getElementById('editPesoGrabada').value = Number(t.peso_grabada_t) > 0 ? Number(t.peso_grabada_t) : '';
+
+  abrirModal('modalEditarTerno');
+}
+
+document.getElementById('formEditarTerno').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!periodoAtivo) return;
+  const idx = parseInt(document.getElementById('editTernoIdx').value, 10);
+  const atual = getTernosConfigAtivo().map(t => ({ ...t }));
+  if (isNaN(idx) || !atual[idx]) return;
+
+  const terno = await ensureComboSaved('editTerno');
+  const porao = await ensureComboSaved('editPorao');
+  const deck = await ensureComboSaved('editDeck');
+  const equipamento = await ensureComboSaved('editEquipamento');
+  const origem_destino = await ensureComboSaved('editOrigemDestino');
+  const isCoque = getModalidadeOp(operacaoAtiva) === 'coque';
+  const peso_grabada_t = isCoque
+    ? parseTon(document.getElementById('editPesoGrabada').value)
+    : (Number(atual[idx].peso_grabada_t) || 0);
+
+  if (!terno || !porao) {
+    toast('Informe pelo menos o Terno e o Porão.', 'error');
+    return;
+  }
+
+  const jaExisteExato = atual.some((x, i) =>
+    i !== idx &&
+    normalizarChave(x.terno) === normalizarChave(terno) &&
+    normalizarChave(x.porao) === normalizarChave(porao) &&
+    normalizarChave(x.deck || '') === normalizarChave(deck || '') &&
+    normalizarChave(x.equipamento || '') === normalizarChave(equipamento || '') &&
+    normalizarChave(x.origem_destino || '') === normalizarChave(origem_destino || '')
+  );
+
+  if (jaExisteExato) {
+    toast('Já existe outro terno com esta mesma configuração.', 'error');
+    return;
+  }
+
+  const ternoId = atual[idx].id || ('t_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+  atual[idx] = {
+    ...atual[idx],
+    id: ternoId,
+    terno, porao, deck, equipamento, origem_destino,
+    peso_grabada_t: peso_grabada_t > 0 ? peso_grabada_t : 0
+  };
+
+  atual.sort((a, b) =>
+    String(a.terno).localeCompare(String(b.terno), undefined, { numeric: true }) ||
+    String(a.porao).localeCompare(String(b.porao), undefined, { numeric: true }) ||
+    String(a.origem_destino || '').localeCompare(String(b.origem_destino || ''), undefined, { numeric: true })
+  );
+
+  const updatePayload = { ternos_config: atual };
+  // Mantém metadados de grabadas (Coque) sincronizados se já houver registros neste terno
+  const mapaGrabs = JSON.parse(JSON.stringify(getGrabadasMapaPeriodo(periodoAtivo)));
+  if (mapaGrabs[ternoId]) {
+    mapaGrabs[ternoId].terno = terno;
+    mapaGrabs[ternoId].porao = porao;
+    mapaGrabs[ternoId].deck = deck;
+    mapaGrabs[ternoId].equipamento = equipamento;
+    mapaGrabs[ternoId].origem_destino = origem_destino;
+    updatePayload.grabadas_por_terno = mapaGrabs;
+    periodoAtivo.grabadas_por_terno = mapaGrabs;
+  }
+
+  try {
+    await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update(updatePayload);
+    periodoAtivo.ternos_config = atual;
+    fecharModal('modalEditarTerno');
+    renderTernosConfig();
+    renderTabelaPoseidon();
+    renderPainelCoqueGrabadas();
+    renderDashboardIntegrado();
+    toast('Terno atualizado!', 'success');
+  } catch (err) {
+    toast('Erro ao atualizar terno: ' + err.message, 'error');
+  }
+});
 
 function abrirConferencia(operacaoId, periodoId) {
   operacaoAtiva = stateOperacoes.find(o => o.id === operacaoId);
