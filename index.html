@@ -66,11 +66,32 @@
     .login-card {
       background: var(--surface);
       width: 100%;
-      max-width: 400px;
-      padding: 30px;
+      max-width: 430px;
+      padding: 28px;
       border-radius: 16px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
     }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 18px;
+    }
+    .auth-tab-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active { background: var(--dark); color: #fff; }
     .login-brand { text-align: center; margin-bottom: 24px; }
     .brand-pill {
       display: inline-flex;
@@ -1658,7 +1679,15 @@
       <h1>Sistema de Conferência</h1>
       <p>Porto de Imbituba — Pesagens &amp; Turnos</p>
     </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab-btn active" id="tabAuthLoginBtn" onclick="trocarModoLogin('login')">Entrar</button>
+      <button type="button" class="auth-tab-btn" id="tabAuthEmpBtn" onclick="trocarModoLogin('cadastro_empresa')">🏢 Cadastro Empresa</button>
+    </div>
+
     <div id="loginError" class="alert alert-err hidden"></div>
+    <div id="loginSuccess" class="alert alert-info hidden"></div>
+
     <form id="loginForm">
       <div class="form-group">
         <label for="loginEmail">E-mail de Acesso</label>
@@ -1672,12 +1701,55 @@
         Entrar no Sistema
       </button>
     </form>
+
+    <form id="cadastroEmpresaForm" class="hidden">
+      <div class="form-group">
+        <label for="cadEmpEmpresa">Empresa / Operador Portuário *</label>
+        <input type="text" id="cadEmpEmpresa" required placeholder="Ex: GRANEIS IMBITUBA, ILP, SIMETRIA..." style="text-transform:uppercase;" />
+      </div>
+      <div class="form-group">
+        <label for="cadEmpNome">Nome Completo *</label>
+        <input type="text" id="cadEmpNome" required placeholder="Seu nome completo" />
+      </div>
+      <div class="form-group">
+        <label for="cadEmpCelular">Celular / WhatsApp *</label>
+        <input type="text" id="cadEmpCelular" required placeholder="(48) 99999-9999" />
+      </div>
+      <div class="form-group">
+        <label for="cadEmpEmail">E-mail Corporativo *</label>
+        <input type="email" id="cadEmpEmail" required placeholder="contato@empresa.com" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="cadEmpPass">Senha (mín. 6 caracteres) *</label>
+        <input type="password" id="cadEmpPass" required minlength="6" placeholder="Crie uma senha" autocomplete="new-password" />
+      </div>
+      <button type="submit" id="btnCadEmpSubmit" class="btn btn-success" style="width:100%; margin-top:6px;">
+        Solicitar Acesso Empresa
+      </button>
+      <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">
+        Após o cadastro, o administrador liberará o acesso ao relatório consolidado da sua empresa.
+      </div>
+    </form>
+
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-light);text-align:center;">
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Operador de balança de armazém externo (TERFER / SANRY)?</div>
       <a href="armazem.html" class="btn btn-outline btn-sm" style="width:100%;text-decoration:none;border-color:#0d9488;color:#0f766e;background:#f0fdfa;">
         🏭 Acesso / Cadastro Armazém →
       </a>
     </div>
+  </div>
+</div>
+
+<!-- ==================== TELA DE AGUARDANDO APROVAÇÃO (EMPRESA) ==================== -->
+<div id="empresaPendenteView" class="login-wrapper hidden">
+  <div class="login-card" style="text-align:center;">
+    <div class="login-brand" style="margin-bottom:16px;">
+      <div class="brand-pill" style="background:#b45309;">🏢 PORTAL EMPRESA</div>
+      <h1 id="empPendTitulo">Cadastro em Análise</h1>
+      <p id="empPendSub">Aguardando aprovação do administrador</p>
+    </div>
+    <div id="empPendInfo" class="alert alert-warn" style="text-align:left;margin-bottom:16px;"></div>
+    <button type="button" class="btn btn-dark" style="width:100%;" onclick="fazerLogout('manual')">Sair</button>
   </div>
 </div>
 
@@ -2117,6 +2189,33 @@
               <span>Ocultar meus acessos (Admin)</span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">🏢 Aprovação de Acessos — Empresas</span>
+            <div class="subtitle">Libere, ajuste o nome exato da operadora ou bloqueie contas cadastradas por empresas (acesso exclusivo à Aba 6).</div>
+          </div>
+          <span class="badge badge-amber" id="adminEmpPendentesBadge">0 pendente(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa / Operador (vínculo)</th>
+                <th>Usuário</th>
+                <th>Celular</th>
+                <th>Status</th>
+                <th>Cadastro</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAdminEmpresas">
+              <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando cadastros de empresas...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -2807,13 +2906,20 @@ const COL = {
   CADASTROS: 'conf_cadastros',
   ACESSOS: 'conf_acessos',
   TICKETS_EXTERNOS: 'conf_tickets_externos',
-  PLANOS_CARGA: 'conf_planos_carga'
+  PLANOS_CARGA: 'conf_planos_carga',
+  USUARIOS_EMPRESA: 'conf_usuarios_empresa'
 };
 
 // ============================================================================
 // 2. ESTADO GLOBAL EM MEMÓRIA
 // ============================================================================
 let currentUser = null;
+let perfilEmpresa = null;
+let stateEmpresasAdmin = [];
+
+function isEmpresaUser() {
+  return Boolean(perfilEmpresa && !isAdminUser(currentUser));
+}
 let stateOperacoes = [];
 let statePeriodos = [];
 let stateCadastros = {};
@@ -3091,9 +3197,17 @@ function fecharModal(id, fromPopstate = false) {
 }
 
 function navegar(tela, opts = {}) {
-  if (tela === 'admin_painel' && !isAdminUser(currentUser)) {
-    toast('Acesso restrito ao administrador.', 'error');
-    tela = 'operacoes';
+  if (isEmpresaUser()) {
+    tela = 'consolidado';
+  } else {
+    if (tela === 'admin_painel' && !isAdminUser(currentUser)) {
+      toast('Acesso restrito ao administrador.', 'error');
+      tela = 'operacoes';
+    }
+    if (tela === 'consolidado' && !isAdminUser(currentUser)) {
+      toast('Aba exclusiva para acesso de empresas e administrador.', 'error');
+      tela = 'operacoes';
+    }
   }
 
   fecharTodosCombos();
@@ -3132,8 +3246,14 @@ function navegar(tela, opts = {}) {
   if (tela === 'relatorios') {
     atualizarSelectRelatorioOp();
     const sel = document.getElementById('selRelatorioOp');
-    if (sel.value && (!relOpAtual || relOpAtual.id !== sel.value)) selecionarOperacaoRelatorio(sel.value);
-    else if (relOpAtual) renderRelatorioAtual();
+    if (!opts.skipAutoPeriodoAtivo && operacaoAtiva && periodoAtivo) {
+      if (sel) sel.value = operacaoAtiva.id;
+      selecionarOperacaoRelatorio(operacaoAtiva.id, periodoAtivo.id);
+    } else if (sel && sel.value && (!relOpAtual || relOpAtual.id !== sel.value)) {
+      selecionarOperacaoRelatorio(sel.value);
+    } else if (relOpAtual) {
+      renderRelatorioAtual();
+    }
   }
   if (tela === 'consolidado') {
     atualizarSelectConsolidadoOp();
@@ -3449,33 +3569,152 @@ function labelModalidadeOp(mod) {
 // ============================================================================
 // 5. AUTENTICAÇÃO FIREBASE
 // ============================================================================
-auth.onAuthStateChanged(user => {
-  currentUser = user;
-  const admin = isAdminUser(user);
+function trocarModoLogin(modo) {
+  const isLogin = modo === 'login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('cadastroEmpresaForm').classList.toggle('hidden', isLogin);
+  document.getElementById('tabAuthLoginBtn').classList.toggle('active', isLogin);
+  document.getElementById('tabAuthEmpBtn').classList.toggle('active', !isLogin);
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('loginSuccess').classList.add('hidden');
+}
+
+function aplicarPermissoesNavegacao() {
+  const admin = isAdminUser(currentUser);
+  const emp = isEmpresaUser();
+  const navOp = document.getElementById('navOperacoes');
+  const navConf = document.getElementById('navConferencia');
+  const navRel = document.getElementById('navRelatorios');
+  const navCad = document.getElementById('navCadastros');
   const navAdmin = document.getElementById('navAdminPainel');
+  const navCons = document.getElementById('navConsolidado');
   const btnTopArm = document.getElementById('btnTopPortalArmazem');
   const roleLbl = document.getElementById('userRoleLabel');
-  if (navAdmin) navAdmin.classList.toggle('hidden', !admin);
-  if (btnTopArm) btnTopArm.classList.toggle('hidden', !admin);
-  if (roleLbl) roleLbl.textContent = admin ? 'ADMINISTRADOR' : 'CONFERENTE';
+
+  if (emp) {
+    if (navOp) navOp.classList.add('hidden');
+    if (navConf) navConf.classList.add('hidden');
+    if (navRel) navRel.classList.add('hidden');
+    if (navCad) navCad.classList.add('hidden');
+    if (navAdmin) navAdmin.classList.add('hidden');
+    if (navCons) navCons.classList.remove('hidden');
+    if (btnTopArm) btnTopArm.classList.add('hidden');
+    if (roleLbl) roleLbl.textContent = `EMPRESA • ${perfilEmpresa.empresa || ''}`;
+  } else {
+    if (navOp) navOp.classList.remove('hidden');
+    if (navRel) navRel.classList.remove('hidden');
+    if (navCad) navCad.classList.remove('hidden');
+    if (navAdmin) navAdmin.classList.toggle('hidden', !admin);
+    if (navCons) navCons.classList.toggle('hidden', !admin);
+    if (btnTopArm) btnTopArm.classList.toggle('hidden', !admin);
+    if (roleLbl) roleLbl.textContent = admin ? 'ADMINISTRADOR' : 'CONFERENTE';
+  }
+}
+
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+  perfilEmpresa = null;
+  const pendView = document.getElementById('empresaPendenteView');
+  if (pendView) pendView.classList.add('hidden');
 
   if (user) {
+    const admin = isAdminUser(user);
+    if (!admin) {
+      try {
+        const empSnap = await db.collection(COL.USUARIOS_EMPRESA).doc(user.uid).get();
+        if (empSnap.exists) {
+          perfilEmpresa = { id: empSnap.id, ...empSnap.data() };
+          if (perfilEmpresa.status !== 'aprovado') {
+            pararMonitorInatividade();
+            encerrarListenersBase();
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('appView').classList.add('hidden');
+            if (pendView) {
+              const bloq = perfilEmpresa.status === 'bloqueado';
+              document.getElementById('empPendTitulo').textContent = bloq ? 'Acesso Bloqueado' : 'Cadastro em Análise';
+              document.getElementById('empPendSub').textContent = bloq
+                ? 'Entre em contato com o administrador.'
+                : 'Aguardando aprovação do administrador para liberar o relatório.';
+              document.getElementById('empPendInfo').innerHTML =
+                `<strong>Empresa:</strong> ${esc(perfilEmpresa.empresa || '—')}<br>` +
+                `<strong>Nome:</strong> ${esc(perfilEmpresa.nome || '—')}<br>` +
+                `<strong>E-mail:</strong> ${esc(user.email || '—')}<br>` +
+                `<strong>Status:</strong> ${bloq ? 'BLOQUEADO' : 'PENDENTE DE APROVAÇÃO'}`;
+              pendView.classList.remove('hidden');
+            }
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Verificação perfil empresa:', err.message || err);
+      }
+    }
+
+    aplicarPermissoesNavegacao();
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('userEmailLabel').textContent = user.email;
-    registrarHistorico({ tela: 'operacoes', sub: '' }, true);
+
+    const telaInicial = isEmpresaUser() ? 'consolidado' : 'operacoes';
+    registrarHistorico({ tela: telaInicial, sub: '' }, true);
     iniciarListenersBase();
     iniciarRegistroAcessoUsuario(user);
     iniciarMonitorInatividade();
+    navegar(telaInicial, { fromPopstate: true });
   } else {
     pararMonitorInatividade();
     encerrarListenersBase();
     if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
     if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
     stateAcessosAdmin = [];
+    stateEmpresasAdmin = [];
     acessosAdminCarregados = false;
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
+  }
+});
+
+document.getElementById('cadastroEmpresaForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('loginError');
+  const okBox = document.getElementById('loginSuccess');
+  const btn = document.getElementById('btnCadEmpSubmit');
+  errBox.classList.add('hidden');
+  okBox.classList.add('hidden');
+
+  const empresa = normalizarChave(document.getElementById('cadEmpEmpresa').value);
+  const nome = normalizarChave(document.getElementById('cadEmpNome').value);
+  const celular = document.getElementById('cadEmpCelular').value.trim();
+  const email = document.getElementById('cadEmpEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('cadEmpPass').value;
+
+  if (!empresa || !nome || !celular || !email || pass.length < 6) {
+    errBox.textContent = 'Preencha todos os campos obrigatórios (senha mín. 6 caracteres).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando solicitação...';
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await db.collection(COL.USUARIOS_EMPRESA).doc(cred.user.uid).set({
+      uid: cred.user.uid,
+      empresa,
+      nome,
+      celular,
+      email,
+      status: 'pendente',
+      criado_em: new Date().toISOString()
+    });
+    document.getElementById('cadastroEmpresaForm').reset();
+    toast('Cadastro enviado! Aguarde a aprovação do administrador.', 'success');
+  } catch (err) {
+    errBox.textContent = 'Não foi possível cadastrar: ' + err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Solicitar Acesso Empresa';
   }
 });
 
@@ -3547,6 +3786,10 @@ function iniciarListenersBase() {
     if (relOpAtual) {
       const attRel = stateOperacoes.find(o => o.id === relOpAtual.id);
       if (attRel) { relOpAtual = attRel; if (telaAtual === 'relatorios') renderRelatorioAtual(); }
+    }
+    if (telaAtual === 'consolidado') {
+      atualizarSelectConsolidadoOp();
+      renderConsolidadoEmpresa();
     }
   });
 
@@ -3772,8 +4015,11 @@ document.getElementById('formOperacao').addEventListener('submit', async (e) => 
 });
 
 async function alternarStatusOperacao(opId) {
-  const op = stateOperacoes.find(o => o.id === opId);
-  if (!op) return;
+  const op = getOperacoesConsolidadoPermitidas().find(o => o.id === opId);
+  if (!op) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Nenhuma operação disponível para visualização.</div>`;
+    return;
+  }
   const encerrando = (op.status || 'ativa') === 'ativa';
   if (encerrando && !confirm(`Encerrar a operação "${op.navio}"? Ela sairá da tela inicial (Ativas), mas todos os dados e relatórios continuam salvos e acessíveis em Encerradas / Relatórios.`)) {
     return;
@@ -6254,7 +6500,7 @@ function abrirRelatoriosPorId(opId, perId = null, aba = 'saldos') {
   document.getElementById('selRelatorioOp').value = opId;
   abaRelAtual = aba;
   trocarAbaRelatorio(aba, { fromPopstate: true });
-  navegar('relatorios');
+  navegar('relatorios', { skipAutoPeriodoAtivo: true });
   selecionarOperacaoRelatorio(opId, perId);
 }
 
@@ -7770,6 +8016,7 @@ async function carregarAcessosAdmin(mostrarToast = false) {
       .get();
     stateAcessosAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     acessosAdminCarregados = true;
+    await carregarEmpresasAdmin();
     renderPainelAdmin();
     if (mostrarToast) toast('Acessos atualizados!', 'success');
   } catch (err) {
@@ -8334,15 +8581,43 @@ async function removerPlanoCargaArquivo() {
 // ============================================================================
 // 17. ABA 6: RELATÓRIO CONSOLIDADO (EMPRESA)
 // ============================================================================
+function getOperacoesConsolidadoPermitidas() {
+  let lista = [...stateOperacoes];
+  if (isEmpresaUser()) {
+    const empChave = normalizarChave(perfilEmpresa.empresa || '');
+    lista = lista.filter(op => normalizarChave(op.empresa || '') === empChave);
+  }
+  return lista.sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+}
+
 function atualizarSelectConsolidadoOp() {
   const sel = document.getElementById('selConsolidadoOp');
   if (!sel) return;
   const cur = sel.value;
-  sel.innerHTML = `<option value="">Selecione uma operação...</option>` +
-    stateOperacoes.map(op => `<option value="${op.id}">${esc(op.navio)} — ${esc(op.produto)} (${esc(op.empresa)})</option>`).join('');
-  if (cur && stateOperacoes.some(o => o.id === cur)) sel.value = cur;
-  else if (operacaoAtiva) sel.value = operacaoAtiva.id;
-  else if (stateOperacoes.length > 0) sel.value = stateOperacoes[0].id;
+  const permitidas = getOperacoesConsolidadoPermitidas();
+
+  const tituloCons = document.querySelector('#secConsolidado h2');
+  if (tituloCons) {
+    tituloCons.textContent = isEmpresaUser()
+      ? `🏢 Relatório Consolidado — ${perfilEmpresa.empresa}`
+      : '🏢 Relatório Consolidado — Empresa';
+  }
+
+  if (permitidas.length === 0) {
+    sel.innerHTML = `<option value="">Nenhuma operação encontrada${isEmpresaUser() ? ' para ' + esc(perfilEmpresa.empresa) : ''}</option>`;
+    return;
+  }
+
+  sel.innerHTML = permitidas.map(op => {
+    const dtCriacao = op.criado_em ? fmtDataBR(op.criado_em) : '—';
+    const st = (op.status || 'ativa') === 'ativa' ? 'ATIVA' : 'HISTÓRICO';
+    const empTag = isEmpresaUser() ? '' : ` • ${op.empresa}`;
+    return `<option value="${op.id}">🚢 ${esc(op.navio)} — ${esc(op.produto)} (${dtCriacao} • ${st})${esc(empTag)}</option>`;
+  }).join('');
+
+  if (cur && permitidas.some(o => o.id === cur)) sel.value = cur;
+  else if (!isEmpresaUser() && operacaoAtiva && permitidas.some(o => o.id === operacaoAtiva.id)) sel.value = operacaoAtiva.id;
+  else sel.value = permitidas[0].id;
 }
 
 function fmtDuracaoHMS(totalMin) {
@@ -8489,9 +8764,10 @@ async function renderConsolidadoEmpresa() {
         <td>
           <div class="flex-gap" style="gap:4px;flex-wrap:nowrap;">
             <span class="cons-badge-ton">${fmtTon(info.kg)}</span>
+            ${isEmpresaUser() ? '' : `
             <button type="button" class="cons-rep-ico no-print" title="Relatório Diário" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','diario')">📄</button>
             <button type="button" class="cons-rep-ico no-print" title="Tally Sheet" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','tally')">📋</button>
-            <button type="button" class="cons-rep-ico no-print" title="Depot" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','depot')">🏭</button>
+            <button type="button" class="cons-rep-ico no-print" title="Depot" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','depot')">🏭</button>`}
           </div>
         </td>`;
     };
@@ -8698,6 +8974,110 @@ async function renderConsolidadoEmpresa() {
       </div>`;
   } catch (err) {
     box.innerHTML = `<div class="alert alert-err">Erro ao gerar relatório consolidado: ${esc(err.message)}</div>`;
+  }
+}
+
+
+// ============================================================================
+// 18. APROVAÇÃO DE USUÁRIOS DE EMPRESAS (PAINEL ADMIN)
+// ============================================================================
+async function carregarEmpresasAdmin() {
+  if (!isAdminUser(currentUser)) return;
+  try {
+    const snap = await db.collection(COL.USUARIOS_EMPRESA).get();
+    stateEmpresasAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const pa = a.status === 'pendente' ? 0 : (a.status === 'aprovado' ? 1 : 2);
+        const pb = b.status === 'pendente' ? 0 : (b.status === 'aprovado' ? 1 : 2);
+        return (pa - pb) || String(b.criado_em || '').localeCompare(String(a.criado_em || ''));
+      });
+    renderTabelaEmpresasAdmin();
+  } catch (err) {
+    console.warn('Erro ao carregar empresas admin:', err.message || err);
+  }
+}
+
+function renderTabelaEmpresasAdmin() {
+  const tbody = document.getElementById('tbodyAdminEmpresas');
+  const badge = document.getElementById('adminEmpPendentesBadge');
+  if (!tbody) return;
+  const qtdPend = stateEmpresasAdmin.filter(e => e.status === 'pendente').length;
+  if (badge) {
+    badge.textContent = `${qtdPend} pendente(s)`;
+    badge.className = qtdPend > 0 ? 'badge badge-amber' : 'badge badge-green';
+  }
+  if (stateEmpresasAdmin.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhuma empresa cadastrada ainda.</td></tr>';
+    return;
+  }
+
+  const operadoresList = (stateCadastros.operadores || []).map(x => x.nome).filter(Boolean);
+  const dataListId = 'dlOperadoresAdminEmp';
+  let dlEl = document.getElementById(dataListId);
+  if (!dlEl) {
+    dlEl = document.createElement('datalist');
+    dlEl.id = dataListId;
+    document.body.appendChild(dlEl);
+  }
+  dlEl.innerHTML = operadoresList.map(n => `<option value="${esc(n)}"></option>`).join('');
+
+  tbody.innerHTML = stateEmpresasAdmin.map(e => {
+    const st = e.status || 'pendente';
+    const stBadge = st === 'aprovado'
+      ? '<span class="badge badge-green">APROVADO</span>'
+      : (st === 'bloqueado' ? '<span class="badge badge-red">BLOQUEADO</span>' : '<span class="badge badge-amber">PENDENTE</span>');
+    return `
+      <tr>
+        <td>
+          <input type="text" id="admEmpInput_${esc(e.id)}" list="${dataListId}"
+                 value="${esc(e.empresa || '')}"
+                 style="min-width:190px;padding:5px 8px;font-size:12px;font-weight:700;text-transform:uppercase;" />
+        </td>
+        <td><strong>${esc(e.nome || '—')}</strong><div class="subtitle">${esc(e.email || '')}</div></td>
+        <td>${esc(e.celular || '—')}</td>
+        <td>${stBadge}</td>
+        <td>${fmtIsoLocalBR(e.criado_em)}</td>
+        <td>
+          <div class="flex-gap" style="gap:5px;flex-wrap:nowrap;">
+            ${st !== 'aprovado'
+              ? `<button type="button" class="btn btn-xs btn-success" onclick="atualizarStatusEmpresaAdmin('${esc(e.id)}', 'aprovado')">✅ Aprovar</button>`
+              : `<button type="button" class="btn btn-xs btn-outline" onclick="atualizarStatusEmpresaAdmin('${esc(e.id)}', 'aprovado')">💾 Salvar Vínculo</button>`}
+            ${st !== 'bloqueado'
+              ? `<button type="button" class="btn btn-xs btn-warning" onclick="atualizarStatusEmpresaAdmin('${esc(e.id)}', 'bloqueado')">🚫 Bloquear</button>`
+              : ''}
+            <button type="button" class="btn btn-xs btn-soft-danger" onclick="excluirEmpresaAdmin('${esc(e.id)}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function atualizarStatusEmpresaAdmin(docId, novoStatus) {
+  if (!isAdminUser(currentUser)) return;
+  const inp = document.getElementById(`admEmpInput_${docId}`);
+  const empresaNorm = inp ? normalizarChave(inp.value) : '';
+  if (!empresaNorm) { toast('Informe o nome da empresa/operadora antes de salvar.', 'error'); return; }
+  try {
+    await db.collection(COL.USUARIOS_EMPRESA).doc(docId).update({
+      empresa: empresaNorm,
+      status: novoStatus,
+      atualizado_em: new Date().toISOString()
+    });
+    toast(novoStatus === 'aprovado' ? `Acesso liberado para ${empresaNorm}!` : 'Acesso bloqueado.', 'success');
+    await carregarEmpresasAdmin();
+  } catch (err) {
+    toast('Erro ao atualizar empresa: ' + err.message, 'error');
+  }
+}
+
+async function excluirEmpresaAdmin(docId) {
+  if (!isAdminUser(currentUser) || !confirm('Excluir este cadastro de empresa?')) return;
+  try {
+    await db.collection(COL.USUARIOS_EMPRESA).doc(docId).delete();
+    toast('Cadastro removido.', 'info');
+    await carregarEmpresasAdmin();
+  } catch (err) {
+    toast('Erro ao excluir: ' + err.message, 'error');
   }
 }
 
