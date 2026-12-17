@@ -404,6 +404,52 @@
       margin-right: 5px;
       vertical-align: middle;
     }
+    .terno-modal-banner {
+      height: 6px;
+      margin: -20px -20px 16px -20px;
+      border-radius: 14px 14px 0 0;
+      background: var(--t-main, #0284c7);
+      transition: background 0.2s ease;
+    }
+    .terno-modal-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .terno-modal-sec-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .terno-preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #ffffff;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 4px;
+    }
+    .badge-armazem-ext {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #5eead4;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
     /* Botões coloridos por Terno (Opção 1: Sólido vs Contorno + Opção 3: Pílula de destaque) */
     .btn-terno {
       display: inline-flex;
@@ -1348,6 +1394,12 @@
         Entrar no Sistema
       </button>
     </form>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-light);text-align:center;">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Operador de balança de armazém externo (TERFER / SANRY)?</div>
+      <a href="armazem.html" class="btn btn-outline btn-sm" style="width:100%;text-decoration:none;border-color:#0d9488;color:#0f766e;background:#f0fdfa;">
+        🏭 Acesso / Cadastro Armazém →
+      </a>
+    </div>
   </div>
 </div>
 
@@ -1362,6 +1414,7 @@
       </div>
     </div>
     <div class="topbar-right">
+      <a href="armazem.html" id="btnTopPortalArmazem" class="btn-sair hidden" style="text-decoration:none;background:rgba(13,148,136,0.28);border-color:rgba(94,234,212,0.45);" title="Abrir Portal do Armazém (Modo Admin)">🏭 Armazém</a>
       <div class="user-info">
         <span class="u-email" id="userEmailLabel">—</span>
         <span class="u-role" id="userRoleLabel">CONFERENTE</span>
@@ -1449,48 +1502,22 @@
         <div id="dashNavioIntegrado"></div>
       </div>
 
-      <!-- CABEÇALHO FIXO — CONFIGURAÇÃO DE MÚLTIPLOS TERNOS -->
-      <div class="card no-print" style="padding:14px 16px;">
-        <div class="subcard-title" style="margin-bottom:10px;">
-          <span>⚡ Cabeçalho Fixo — Ternos de Lançamento Rápido (crie 1 ou mais ternos com suas características)</span>
-          <span class="subtitle" id="lblQtdTernosCfg">0 terno(s) ativo(s)</span>
+      <!-- TERNOS ATIVOS + BOTÃO CRIAR TERNOS (MODAL) -->
+      <div class="card no-print" style="padding:12px 16px;">
+        <div class="flex-between">
+          <div>
+            <span style="font-size:13px;font-weight:800;color:var(--dark);">⚡ Ternos de Lançamento Rápido</span>
+            <span class="subtitle" id="lblQtdTernosCfg" style="margin-left:8px;">0 terno(s) ativo(s)</span>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="abrirModalCriarTerno()">+ Criar Ternos</button>
         </div>
-        <div class="form-grid" style="align-items:end;">
-          <div>
-            <label>Terno *</label>
-            <div class="combo-wrap" data-combo="defTerno"></div>
-          </div>
-          <div>
-            <label>Porão *</label>
-            <div class="combo-wrap" data-combo="defPorao"></div>
-          </div>
-          <div>
-            <label>Deck</label>
-            <div class="combo-wrap" data-combo="defDeck"></div>
-          </div>
-          <div>
-            <label>Equipamento</label>
-            <div class="combo-wrap" data-combo="defEquipamento"></div>
-          </div>
-          <div>
-            <label>Origem / Destino</label>
-            <div class="combo-wrap" data-combo="defOrigemDestino"></div>
-          </div>
-          <div id="wrapDefPesoGrabada" class="hidden">
-            <label>Peso da Grabada (t)</label>
-            <input type="number" step="0.001" min="0" id="defPesoGrabada" placeholder="Ex: 12.5" />
-          </div>
-          <div>
-            <button type="button" class="btn btn-dark" style="width:100%;" onclick="criarTernoConfig()">+ Criar Terno</button>
-          </div>
-        </div>
-        <div id="listaTernosConfig" class="ternos-config-list hidden"></div>
+        <div id="listaTernosConfig" class="ternos-config-list hidden" style="margin-top:10px;padding-top:10px;"></div>
       </div>
 
       <!-- SUB-ABAS DA CONFERÊNCIA -->
       <div class="sub-tabs no-print" style="align-items:center;">
         <button class="sub-tab-btn active" id="tabBtnPoseidon" onclick="trocarAbaConf('poseidon')">
-          <span id="lblTabPoseidonText">📡 Captura Poseidon</span> (<span id="countTabPoseidon">0</span>)
+          <span id="lblTabPoseidonText">📡 Captura de Pesagens</span> (<span id="countTabPoseidon">0</span>)
         </button>
         <button class="sub-tab-btn" id="tabBtnConferidas" onclick="trocarAbaConf('conferidas')">
           ✅ Pesagens Conferidas (<span id="countTabConferidas">0</span>)
@@ -1524,7 +1551,7 @@
           <div class="card-header">
             <div class="flex-gap">
               <button class="btn btn-accent" id="btnSyncPoseidon" onclick="capturarPoseidon()">
-                🔄 Sincronizar Poseidon
+                🔄 Sincronizar Pesagens
               </button>
               <div id="loteBotoesPoseidon" class="flex-gap hidden"></div>
             </div>
@@ -1539,7 +1566,7 @@
           </div>
 
           <div id="poseidonStatusBox" class="alert alert-info">
-            Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.
+            Clique em <strong>Sincronizar Pesagens</strong> para buscar as pesagens do navio neste intervalo de horário (tickets de TERFER/SANRY chegam automaticamente em tempo real).
           </div>
 
           <div class="table-wrap">
@@ -2139,6 +2166,74 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: CRIAR TERNOS ==================== -->
+<div id="modalCriarTerno" class="modal-backdrop">
+  <div class="modal-box" style="max-width:580px;">
+    <div class="terno-modal-banner" id="criarTernoBanner"></div>
+    <div class="modal-header" style="margin-bottom:12px;">
+      <div>
+        <h3>⚡ Criar Terno de Lançamento Rápido</h3>
+        <div class="subtitle">Configure posição e operação. Origens <strong>TERFER</strong> ou <strong>SANRY</strong> ativam a recepção automática de tickets externos.</div>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalCriarTerno')">✕</button>
+    </div>
+
+    <form id="formCriarTerno">
+      <div class="terno-modal-section">
+        <div class="terno-modal-sec-lbl">1. Posição no Navio</div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Terno *</label>
+            <div class="combo-wrap" data-combo="defTerno"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Porão *</label>
+            <div class="combo-wrap" data-combo="defPorao"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Deck</label>
+            <div class="combo-wrap" data-combo="defDeck"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="terno-modal-section">
+        <div class="terno-modal-sec-lbl">2. Equipamento &amp; Origem / Destino</div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Equipamento</label>
+            <div class="combo-wrap" data-combo="defEquipamento"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Origem / Destino</label>
+            <div class="combo-wrap" data-combo="defOrigemDestino"></div>
+          </div>
+          <div class="form-group hidden" id="wrapDefPesoGrabada" style="margin-bottom:0;">
+            <label>Peso da Grabada (t)</label>
+            <input type="number" step="0.001" min="0" id="defPesoGrabada" placeholder="Ex: 12.5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="terno-preview-box">
+        <div>
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Prévia do Botão de Lançamento</div>
+          <div id="criarTernoFonteHint" style="font-size:11px;color:var(--text-muted);margin-top:2px;">Fonte: Pesagens do Porto (Poseidon)</div>
+        </div>
+        <div id="criarTernoPreviewBtn"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="fecharModal('modalCriarTerno')">Cancelar</button>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-accent" onclick="salvarCriarTerno(false)">+ Salvar e Criar Outro</button>
+          <button type="submit" class="btn btn-success">Salvar e Fechar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- ==================== MODAL: EDITAR TERNO (CABEÇALHO FIXO) ==================== -->
 <div id="modalEditarTerno" class="modal-backdrop">
   <div class="modal-box">
@@ -2339,7 +2434,8 @@ const COL = {
   PESAGENS: 'conf_pesagens',
   PARALISACOES: 'conf_paralisacoes',
   CADASTROS: 'conf_cadastros',
-  ACESSOS: 'conf_acessos'
+  ACESSOS: 'conf_acessos',
+  TICKETS_EXTERNOS: 'conf_tickets_externos'
 };
 
 // ============================================================================
@@ -2361,6 +2457,9 @@ let statePesagensPeriodo = [];
 let statePesagensOpAtiva = [];
 let stateParalisacoesPeriodo = [];
 let statePoseidonRegistros = [];
+let stateTicketsExternos = [];
+let unsubTicketsExternos = null;
+const ARMAZENS_EXTERNOS = ['TERFER', 'SANRY'];
 
 // Rascunho de equipe no modal de Período
 let equipePeriodoDraft = [];
@@ -2716,13 +2815,25 @@ function initCombo(cfg) {
 
   input.addEventListener('focus', () => {
     fecharTodosCombos(cfg.id);
-    renderComboMenu(cfg.id);
+    // Mostra todas as opções ao abrir, sem precisar apagar o valor já selecionado
+    renderComboMenu(cfg.id, true);
     menu.classList.add('open');
+    if (input.value) {
+      setTimeout(() => { try { input.select(); } catch (e) {} }, 0);
+    }
+  });
+
+  input.addEventListener('click', () => {
+    if (!menu.classList.contains('open')) {
+      fecharTodosCombos(cfg.id);
+      renderComboMenu(cfg.id, true);
+      menu.classList.add('open');
+    }
   });
 
   input.addEventListener('input', () => {
     COMBOS_REGISTRY[cfg.id].highlightIdx = -1;
-    renderComboMenu(cfg.id);
+    renderComboMenu(cfg.id, false);
     menu.classList.add('open');
     if (typeof COMBOS_REGISTRY[cfg.id].onInput === 'function') COMBOS_REGISTRY[cfg.id].onInput(input.value);
   });
@@ -2778,7 +2889,7 @@ document.addEventListener('mousedown', (e) => {
   if (!e.target.closest('.combo-wrap')) fecharTodosCombos();
 });
 
-function renderComboMenu(id) {
+function renderComboMenu(id, mostrarTodas = false) {
   const reg = COMBOS_REGISTRY[id];
   if (!reg) return;
   const input = document.getElementById(id);
@@ -2786,8 +2897,8 @@ function renderComboMenu(id) {
   if (!input || !menu) return;
 
   const rawVal = input.value;
-  const termoBusca = normalizarBusca(rawVal);
-  const chaveExata = normalizarChave(rawVal);
+  const termoBusca = mostrarTodas ? '' : normalizarBusca(rawVal);
+  const chaveExata = mostrarTodas ? '' : normalizarChave(rawVal);
   const todosDoTipo = stateCadastros[reg.tipo] || [];
   const ativosMap = new Map();
 
@@ -2900,11 +3011,11 @@ function inicializarTodosCombos() {
   initCombo({ id: 'opEmpresa', tipo: 'operadores', placeholder: 'Selecione ou digite o operador' });
   initCombo({ id: 'opProduto', tipo: 'cargas', placeholder: 'Selecione ou digite o produto principal' });
 
-  initCombo({ id: 'defTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
-  initCombo({ id: 'defPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
-  initCombo({ id: 'defDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio });
-  initCombo({ id: 'defEquipamento', tipo: 'equipamentos', placeholder: 'Equipamento...' });
-  initCombo({ id: 'defOrigemDestino', tipo: 'origem_destino', placeholder: 'Origem/Destino...' });
+  initCombo({ id: 'defTerno', tipo: 'ternos', placeholder: 'Ex: 1', onChange: atualizarPreviaCriarTerno, onInput: atualizarPreviaCriarTerno });
+  initCombo({ id: 'defPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio, onChange: atualizarPreviaCriarTerno, onInput: atualizarPreviaCriarTerno });
+  initCombo({ id: 'defDeck', tipo: 'decks', placeholder: 'Ex: LH, A...', getExtraOptions: getDecksNavio, onChange: atualizarPreviaCriarTerno, onInput: atualizarPreviaCriarTerno });
+  initCombo({ id: 'defEquipamento', tipo: 'equipamentos', placeholder: 'Equipamento...', onChange: atualizarPreviaCriarTerno, onInput: atualizarPreviaCriarTerno });
+  initCombo({ id: 'defOrigemDestino', tipo: 'origem_destino', placeholder: 'Origem/Destino...', onChange: atualizarPreviaCriarTerno, onInput: atualizarPreviaCriarTerno });
 
   initCombo({ id: 'editTerno', tipo: 'ternos', placeholder: 'Ex: 1' });
   initCombo({ id: 'editPorao', tipo: 'poroes', placeholder: 'Ex: 1, 2...', getExtraOptions: getPoroesNavio });
@@ -2960,8 +3071,10 @@ auth.onAuthStateChanged(user => {
   currentUser = user;
   const admin = isAdminUser(user);
   const navAdmin = document.getElementById('navAdminPainel');
+  const btnTopArm = document.getElementById('btnTopPortalArmazem');
   const roleLbl = document.getElementById('userRoleLabel');
   if (navAdmin) navAdmin.classList.toggle('hidden', !admin);
+  if (btnTopArm) btnTopArm.classList.toggle('hidden', !admin);
   if (roleLbl) roleLbl.textContent = admin ? 'ADMINISTRADOR' : 'CONFERENTE';
 
   if (user) {
@@ -3011,6 +3124,7 @@ async function fazerLogout(motivo = 'manual') {
   if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
   if (unsubPesagensOp) { unsubPesagensOp(); unsubPesagensOp = null; operacaoAtivaPesagensId = null; }
   if (unsubParalisacoes) { unsubParalisacoes(); unsubParalisacoes = null; }
+  if (unsubTicketsExternos) { unsubTicketsExternos(); unsubTicketsExternos = null; }
   if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
   if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
   await auth.signOut();
@@ -3565,7 +3679,7 @@ function atualizarCabecalhoPeriodoAtivo() {
   const lblTabPos = document.getElementById('lblTabPoseidonText');
   if (boxCoque) boxCoque.classList.toggle('hidden', !isCoque);
   if (boxPos) boxPos.classList.toggle('hidden', isCoque);
-  if (lblTabPos) lblTabPos.textContent = isCoque ? '🪣 Grabadas & Lançamento' : '📡 Captura Poseidon';
+  if (lblTabPos) lblTabPos.textContent = isCoque ? '🪣 Grabadas & Lançamento' : '📡 Captura de Pesagens';
 
   const badgeSt = document.getElementById('confBadgePeriodoStatus');
   if (corrente) { badgeSt.className = 'badge badge-green'; badgeSt.textContent = 'PERÍODO CORRENTE'; }
@@ -3714,8 +3828,66 @@ function renderTernosConfig() {
   }).join('');
 }
 
-async function criarTernoConfig() {
+function isOrigemArmazemExterno(orig) {
+  const k = normalizarChave(orig || '');
+  return ARMAZENS_EXTERNOS.some(a => k === a || k.includes(a));
+}
+
+function getArmazensExternosDosTernos() {
+  const lista = getTernosConfigAtivo();
+  const set = new Set();
+  lista.forEach(t => {
+    const k = normalizarChave(t.origem_destino || '');
+    ARMAZENS_EXTERNOS.forEach(a => { if (k === a || k.includes(a)) set.add(a); });
+  });
+  return [...set];
+}
+
+function limparCamposCriarTerno() {
+  ['defTerno', 'defPorao', 'defDeck', 'defEquipamento', 'defOrigemDestino'].forEach(k => setComboVal(k, ''));
+  const pg = document.getElementById('defPesoGrabada');
+  if (pg) pg.value = '';
+  atualizarPreviaCriarTerno();
+}
+
+function abrirModalCriarTerno() {
   if (!periodoAtivo) return;
+  limparCamposCriarTerno();
+  const isCoque = getModalidadeOp(operacaoAtiva) === 'coque';
+  const wrapPG = document.getElementById('wrapDefPesoGrabada');
+  if (wrapPG) wrapPG.classList.toggle('hidden', !isCoque);
+  atualizarPreviaCriarTerno();
+  abrirModal('modalCriarTerno');
+}
+
+function atualizarPreviaCriarTerno() {
+  const terno = getComboVal('defTerno') || '1';
+  const porao = getComboVal('defPorao');
+  const orig = getComboVal('defOrigemDestino');
+  const pal = getPaletaTerno(terno);
+
+  const banner = document.getElementById('criarTernoBanner');
+  if (banner) banner.style.background = pal.main;
+
+  const prevBox = document.getElementById('criarTernoPreviewBtn');
+  if (prevBox) {
+    const vars = getCssVarsTerno(terno);
+    const pill = orig ? `<span class="btn-terno-pill">${esc(normalizarChave(orig))}</span>` : (porao ? `<span class="btn-terno-pill">P${esc(normalizarChave(porao))}</span>` : '');
+    prevBox.innerHTML = `<span class="btn btn-sm btn-terno t-solid" style="${vars};pointer-events:none;"><span>Lançar Terno ${esc(normalizarChave(terno))}</span>${pill}</span>`;
+  }
+
+  const hint = document.getElementById('criarTernoFonteHint');
+  if (hint) {
+    if (isOrigemArmazemExterno(orig)) {
+      hint.innerHTML = `<span class="badge-armazem-ext">🏭 Armazém Externo (${esc(normalizarChave(orig))}) — Recepção em tempo real</span>`;
+    } else {
+      hint.textContent = 'Fonte: Pesagens do Porto (Poseidon)';
+    }
+  }
+}
+
+async function criarTernoConfig() {
+  if (!periodoAtivo) return false;
   const terno = await ensureComboSaved('defTerno');
   const porao = await ensureComboSaved('defPorao');
   const deck = await ensureComboSaved('defDeck');
@@ -3725,7 +3897,7 @@ async function criarTernoConfig() {
 
   if (!terno || !porao) {
     toast('Informe pelo menos o Terno e o Porão para criar.', 'error');
-    return;
+    return false;
   }
 
   const atual = getTernosConfigAtivo().map(t => ({ ...t }));
@@ -3746,7 +3918,7 @@ async function criarTernoConfig() {
 
   if (jaExisteExato) {
     toast('Esta configuração exata de terno já está cadastrada.', 'info');
-    return;
+    return false;
   }
 
   atual.push(novo);
@@ -3761,10 +3933,29 @@ async function criarTernoConfig() {
   periodoAtivo.ternos_config = atual;
 
   renderTernosConfig();
+  atualizarStatusBoxPesagens();
   renderTabelaPoseidon();
   renderPainelCoqueGrabadas();
   renderDashboardIntegrado();
+  return true;
 }
+
+async function salvarCriarTerno(fecharApos = true) {
+  const ok = await criarTernoConfig();
+  if (!ok) return;
+  if (fecharApos) {
+    fecharModal('modalCriarTerno');
+  } else {
+    limparCamposCriarTerno();
+    const inpT = document.getElementById('defTerno');
+    if (inpT) inpT.focus();
+  }
+}
+
+document.getElementById('formCriarTerno').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await salvarCriarTerno(true);
+});
 
 async function removerTernoConfig(idx) {
   if (!periodoAtivo) return;
@@ -3996,12 +4187,29 @@ function abrirConferencia(operacaoId, periodoId) {
   renderPainelCoqueGrabadas();
 
   statePoseidonRegistros = [];
+  stateTicketsExternos = [];
   document.getElementById('countTabPoseidon').textContent = '0';
-  const elPendPos0 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos0) elPendPos0.textContent = 'Poseidon: aguardando sync';
-  document.getElementById('poseidonStatusBox').className = 'alert alert-info';
-  document.getElementById('poseidonStatusBox').innerHTML =
-    'Clique em <strong>Sincronizar Poseidon</strong> para buscar as pesagens do navio neste intervalo de horário.';
+  const elPendPos0 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos0) elPendPos0.textContent = 'Pesagens: aguardando sync';
+  atualizarStatusBoxPesagens();
   renderTabelaPoseidon();
+
+  if (unsubTicketsExternos) { unsubTicketsExternos(); unsubTicketsExternos = null; }
+  unsubTicketsExternos = db.collection(COL.TICKETS_EXTERNOS)
+    .where('operacao_id', '==', operacaoId)
+    .onSnapshot(snap => {
+      if (!operacaoAtiva || operacaoAtiva.id !== operacaoId) return;
+      stateTicketsExternos = snap.docs.map(d => {
+        const x = d.data() || {};
+        return {
+          ...x,
+          _ext_id: d.id,
+          _fonte: normalizarChave(x.armazem || 'ARMAZÉM'),
+          _is_externo: true
+        };
+      });
+      atualizarStatusBoxPesagens();
+      renderTabelaPoseidon();
+    });
 
   if (unsubPesagensOp) { unsubPesagensOp(); unsubPesagensOp = null; operacaoAtivaPesagensId = null; }
   if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
@@ -4551,6 +4759,45 @@ function renderDashboardIntegrado() {
 // ============================================================================
 // 9. CAPTURA POSEIDON (FILTRADA + BOTÕES POR TERNO) & CONFERÊNCIA
 // ============================================================================
+function getRegistrosCapturaCombinados() {
+  const mapa = new Map();
+  // Tickets de armazéns externos (TERFER/SANRY) em tempo real
+  stateTicketsExternos.forEach(r => {
+    const tk = String(r.ticket_id || '').trim();
+    if (!tk) return;
+    mapa.set('EXT_' + tk, r);
+  });
+  // Tickets do Poseidon (não sobrescrevem se já houver ticket externo com mesmo número)
+  statePoseidonRegistros.forEach(r => {
+    const tk = String(r.ticket_id || '').trim();
+    if (!tk) return;
+    if (!mapa.has('EXT_' + tk)) {
+      mapa.set('POS_' + tk, { ...r, _fonte: 'POSEIDON', _is_externo: false });
+    }
+  });
+  return Array.from(mapa.values());
+}
+
+function atualizarStatusBoxPesagens() {
+  const statusBox = document.getElementById('poseidonStatusBox');
+  if (!statusBox) return;
+  const armExternos = getArmazensExternosDosTernos();
+  const qtdExt = stateTicketsExternos.length;
+  const qtdPos = statePoseidonRegistros.length;
+
+  statusBox.className = 'alert alert-info';
+  if (armExternos.length > 0) {
+    const listaArm = armExternos.join(' / ');
+    statusBox.innerHTML = `🏭 <strong>Recepção em tempo real ativa (${esc(listaArm)}):</strong> <strong>${qtdExt}</strong> ticket(s) recebido(s) do Portal Armazém` +
+      (qtdPos > 0 ? ` • <strong>${qtdPos}</strong> ticket(s) sincronizado(s) do Poseidon.` : `. Se também operar pelo Porto, clique em <strong>Sincronizar Pesagens</strong>.`);
+  } else if (qtdPos > 0 || qtdExt > 0) {
+    statusBox.innerHTML = `Sincronizado: <strong>${qtdPos}</strong> ticket(s) do Poseidon` +
+      (qtdExt > 0 ? ` + <strong>${qtdExt}</strong> ticket(s) de Armazém Externo.` : '.');
+  } else {
+    statusBox.innerHTML = 'Clique em <strong>Sincronizar Pesagens</strong> para buscar as pesagens do navio neste intervalo de horário (tickets de TERFER/SANRY chegam automaticamente em tempo real).';
+  }
+}
+
 async function capturarPoseidon() {
   if (!periodoAtivo || !operacaoAtiva) return;
   const statusBox = document.getElementById('poseidonStatusBox');
@@ -4560,9 +4807,9 @@ async function capturarPoseidon() {
   const navio = (operacaoAtiva.navio || '').trim();
 
   btn.disabled = true;
-  btn.textContent = '⏳ Consultando Poseidon...';
+  btn.textContent = '⏳ Sincronizando...';
   statusBox.className = 'alert alert-info';
-  statusBox.textContent = `Consultando Poseidon para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
+  statusBox.textContent = `Consultando pesagens para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
 
   try {
     const resp = await fetch(POSEIDON_WORKER_URL, {
@@ -4576,15 +4823,14 @@ async function capturarPoseidon() {
 
     // Aplica filtro para remover linhas de rodapé ("total normal", "total carrosel", sem ticket/placa)
     statePoseidonRegistros = data.registros.filter(isRegistroPoseidonValido);
-    statusBox.className = 'alert alert-info';
-    statusBox.innerHTML = `Sincronizado com sucesso: <strong>${statePoseidonRegistros.length}</strong> ticket(s) válido(s) encontrado(s) no Poseidon.`;
+    atualizarStatusBoxPesagens();
     renderTabelaPoseidon();
   } catch (err) {
     statusBox.className = 'alert alert-err';
-    statusBox.innerHTML = `Erro ao consultar Poseidon: <strong>${esc(err.message)}</strong>.`;
+    statusBox.innerHTML = `Erro ao sincronizar pesagens: <strong>${esc(err.message)}</strong>.`;
   } finally {
     btn.disabled = false;
-    btn.textContent = '🔄 Sincronizar Poseidon';
+    btn.textContent = '🔄 Sincronizar Pesagens';
   }
 }
 
@@ -4603,13 +4849,14 @@ function renderTabelaPoseidon() {
   const busca = normalizarBusca(document.getElementById('filtroPoseidonBusca').value);
   const ternosCfg = getTernosConfigAtivo();
 
-  const pendentesTotal = statePoseidonRegistros.filter(r => !conferidosSet.has(String(r.ticket_id).trim())).length;
+  const todosRegistros = getRegistrosCapturaCombinados();
+  const pendentesTotal = todosRegistros.filter(r => !conferidosSet.has(String(r.ticket_id).trim())).length;
   document.getElementById('countTabPoseidon').textContent = pendentesTotal;
-  if (statePoseidonRegistros.length > 0) {
-    const elPendPos1 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos1) elPendPos1.textContent = `Poseidon: ${pendentesTotal} pendente(s) de ${statePoseidonRegistros.length}`;
+  if (todosRegistros.length > 0) {
+    const elPendPos1 = document.getElementById('kpiPendentesPoseidon'); if (elPendPos1) elPendPos1.textContent = `Pesagens: ${pendentesTotal} pendente(s) de ${todosRegistros.length}`;
   }
 
-  const filtrados = statePoseidonRegistros.filter(r => {
+  const filtrados = todosRegistros.filter(r => {
     const tk = String(r.ticket_id || '').trim();
     const jaFoi = conferidosSet.has(tk);
     if (filtroStatus === 'pendentes' && jaFoi) return false;
@@ -4652,7 +4899,7 @@ function renderTabelaPoseidon() {
       <tr class="${jaFoi ? 'row-conferida' : ''}">
         <td>${jaFoi ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotoesLotePoseidon()" />`}</td>
         <td>${acaoHtml}</td>
-        <td>${jaFoi ? '<span class="badge badge-green">Conferido</span>' : '<span class="badge badge-amber">Pendente</span>'}</td>
+        <td>${jaFoi ? '<span class="badge badge-green">Conferido</span>' : '<span class="badge badge-amber">Pendente</span>'}${r._is_externo ? ` <span class="badge-armazem-ext">🏭 ${esc(r._fonte)}</span>` : ''}</td>
         <td><strong>${esc(tk)}</strong></td>
         <td><strong>${esc(r.placa)}</strong></td>
         <td>${esc(r.entrada || '—')}</td>
@@ -4726,7 +4973,8 @@ function aplicarModoModalPesagem() {
   const isCoque = mod === 'coque';
   const isCG = mod === 'carga_geral';
 
-  const isManual = document.getElementById('pesOrigemRegistro').value !== 'poseidon';
+  const origVal = document.getElementById('pesOrigemRegistro').value;
+  const isManual = origVal !== 'poseidon' && !origVal.startsWith('armazem');
   document.getElementById('wrapPesTicket').classList.toggle('hidden', isCoque);
   document.getElementById('pesTicket').required = !isCoque && !isManual;
 
@@ -4919,7 +5167,7 @@ function abrirModalLancarTicketCoque(ternoIdx = -1) {
 }
 
 function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
-  const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === String(ticketId).trim());
+  const reg = getRegistrosCapturaCombinados().find(r => String(r.ticket_id).trim() === String(ticketId).trim());
   if (!reg) return;
   const pesos = extrairPesosPoseidon(reg);
   const ternosCfg = getTernosConfigAtivo();
@@ -4929,7 +5177,7 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
     ? `Lançar Ticket #${reg.ticket_id} — ${formatarLabelTerno(tCfg, ternosCfg, false)}`
     : `Conferir Ticket #${reg.ticket_id}`;
   document.getElementById('pesEditId').value = '';
-  document.getElementById('pesOrigemRegistro').value = 'poseidon';
+  document.getElementById('pesOrigemRegistro').value = reg._is_externo ? ('armazem_' + (reg._fonte || 'externo').toLowerCase()) : 'poseidon';
   document.getElementById('pesTicket').value = reg.ticket_id || '';
   document.getElementById('pesTicket').disabled = true;
   document.getElementById('pesPlaca').value = reg.placa || '';
@@ -5117,7 +5365,7 @@ async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
 
   selecionados.forEach(tk => {
     if (conferidosSet.has(tk)) return;
-    const reg = statePoseidonRegistros.find(r => String(r.ticket_id).trim() === tk);
+    const reg = getRegistrosCapturaCombinados().find(r => String(r.ticket_id).trim() === tk);
     if (!reg) return;
     const pesos = extrairPesosPoseidon(reg);
     batch.set(db.collection(COL.PESAGENS).doc(), {
@@ -5138,7 +5386,7 @@ async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
       equipamento: tCfg.equipamento || '',
       origem_destino: tCfg.origem_destino || '',
       observacao: '',
-      origem_registro: 'poseidon',
+      origem_registro: reg._is_externo ? ('armazem_' + (reg._fonte || 'externo').toLowerCase()) : 'poseidon',
       conferido_por: currentUser ? currentUser.email : '',
       criado_em: new Date().toISOString()
     });
