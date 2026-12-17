@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -258,7 +258,7 @@
   <div class="login-card">
     <div class="login-brand">
       <div class="brand-pill">🏭 PORTAL ARMAZÉM • IMB</div>
-      <h1>Envio Eletrônico de Tickets</h1>
+      <h1>Envio Eletrónico de Tickets</h1>
       <p>Leitura local de prints (zero envio de imagem)</p>
     </div>
 
@@ -304,7 +304,7 @@
           <input type="text" id="cadCpf" required placeholder="000.000.000-00" />
         </div>
         <div class="form-group">
-          <label for="cadCelular">Celular / WhatsApp *</label>
+          <label for="cadCelular">Telemóvel / WhatsApp *</label>
           <input type="text" id="cadCelular" required placeholder="(48) 99999-9999" />
         </div>
       </div>
@@ -316,7 +316,7 @@
         <label for="cadPass">Senha (mín. 6 caracteres) *</label>
         <input type="password" id="cadPass" required minlength="6" placeholder="Crie uma senha" />
       </div>
-      <button type="submit" id="btnCadastrar" class="btn btn-success" style="width:100%;margin-top:6px;">Criar Conta e Acessar</button>
+      <button type="submit" id="btnCadastrar" class="btn btn-success" style="width:100%;margin-top:6px;">Criar Conta e Aceder</button>
     </form>
 
     <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-light);">
@@ -356,7 +356,7 @@
       <div class="card-header">
         <div>
           <span class="card-title">📸 Leitura Local de Ticket (Print ou Foto)</span>
-          <div class="subtitle">Cole um print (<strong>Ctrl+V</strong>) ou selecione uma imagem. O navegador lê os dados localmente e envia apenas o texto (&lt; 1 KB).</div>
+          <div class="subtitle">Cole um print (<strong>Ctrl+V</strong>) ou seleccione uma imagem. O navegador lê os dados localmente e envia apenas o texto (&lt; 1 KB).</div>
         </div>
         <span class="badge badge-teal">OCR Local Pronto</span>
       </div>
@@ -366,19 +366,19 @@
           <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
             <div class="dropzone-icon">📋</div>
             <div class="dropzone-title">Clique para escolher imagem ou pressione Ctrl+V</div>
-            <div class="dropzone-sub">Suporta prints de tela e fotos dos tickets TERFER e SANRY</div>
+            <div class="dropzone-sub">Suporta prints de ecrã e fotos dos tickets TERFER e SANRY</div>
             <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="processarArquivoImagem(this.files[0])" />
-            <img id="previewImg" class="preview-img hidden" alt="Prévia local do ticket" />
+            <img id="previewImg" class="preview-img hidden" alt="Pré-visualização local do ticket" />
           </div>
 
           <div id="ocrProgressBox" class="hidden">
             <div class="ocr-progress-wrap"><div class="ocr-progress-bar" id="ocrProgressBar"></div></div>
-            <div class="ocr-status-txt" id="ocrStatusTxt">Lendo imagem localmente...</div>
+            <div class="ocr-status-txt" id="ocrStatusTxt">A ler imagem localmente...</div>
           </div>
 
           <details style="margin-top:10px;font-size:11px;color:var(--text-muted);">
             <summary style="cursor:pointer;font-weight:700;">Ver texto bruto lido pelo OCR (diagnóstico)</summary>
-            <pre id="ocrRawText" style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;white-space:pre-wrap;max-height:140px;overflow:auto;font-size:11px;">(aguardando leitura)</pre>
+            <pre id="ocrRawText" style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;white-space:pre-wrap;max-height:140px;overflow:auto;font-size:11px;">(a aguardar leitura)</pre>
           </details>
         </div>
 
@@ -387,13 +387,13 @@
             <div class="form-group">
               <label for="selOperacaoAtiva">Navio / Operação (com terno no Terminal) *</label>
               <select id="selOperacaoAtiva" required onchange="renderSelectPeriodos()">
-                <option value="">Carregando operações...</option>
+                <option value="">A carregar operações...</option>
               </select>
             </div>
             <div class="form-group">
               <label for="selPeriodoAtivo">Período de Destino *</label>
               <select id="selPeriodoAtivo" required>
-                <option value="">Selecione um navio primeiro</option>
+                <option value="">Seleccione um navio primeiro</option>
               </select>
             </div>
           </div>
@@ -404,7 +404,7 @@
               <input type="text" id="tkNumero" required placeholder="Ex: 393028" />
             </div>
             <div class="form-group">
-              <label for="tkPlaca">Placa *</label>
+              <label for="tkPlaca">Matrícula / Placa *</label>
               <input type="text" id="tkPlaca" required placeholder="Ex: LXG1159" style="text-transform:uppercase;" />
             </div>
           </div>
@@ -530,7 +530,7 @@ function toast(msg, type = 'info') {
   box.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
-function fmtKg(n) { return Math.round(Number(n) || 0).toLocaleString('pt-BR'); }
+function fmtKg(n) { return Math.round(Number(n) || 0).toLocaleString('pt-PT'); }
 
 function trocarModoAuth(modo) {
   const isLogin = modo === 'login';
@@ -606,7 +606,7 @@ document.getElementById('formLogin').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnLogin');
   errBox.classList.add('hidden');
   btn.disabled = true;
-  btn.textContent = 'Entrando...';
+  btn.textContent = 'A entrar...';
   try {
     await auth.signInWithEmailAndPassword(
       document.getElementById('loginEmail').value.trim(),
@@ -642,26 +642,25 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
   }
 
   btn.disabled = true;
-  btn.textContent = 'Cadastrando...';
+  btn.textContent = 'A registar...';
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, pass);
     await db.collection(COL.USUARIOS_ARMAZEM).doc(cred.user.uid).set({
       uid: cred.user.uid, armazem, nome, cpf, celular, email, ativo: true,
       criado_em: new Date().toISOString()
     });
-    toast(`Conta criada e liberada para ${armazem}!`, 'success');
+    toast(`Conta criada e libertada para ${armazem}!`, 'success');
   } catch (err) {
-    errBox.textContent = 'Não foi possível cadastrar: ' + err.message;
+    errBox.textContent = 'Não foi possível registar: ' + err.message;
     errBox.classList.remove('hidden');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Criar Conta e Acessar';
+    btn.textContent = 'Criar Conta e Aceder';
   }
 });
 
 async function fazerLogout() { await auth.signOut(); }
 
-// Verifica se um terno (seja objeto, array ou string) cita o armazém ativo (ex: TERFER)
 function ternoContemArmazem(t, alvo) {
   const termo = String(alvo || '').trim().toUpperCase();
   if (!termo || !t) return false;
@@ -676,12 +675,16 @@ function ternoContemArmazem(t, alvo) {
 
 function periodoTemTernoDoArmazem(p, alvo) {
   if (!p) return false;
-  const colecoesTernos = [p.ternos, p.lista_ternos, p.ternos_lancamento, p.equipe?.ternos];
-  return colecoesTernos.some(lista => Array.isArray(lista) && lista.some(t => ternoContemArmazem(t, alvo)));
+  const listas = [p.ternos_config, p.ternos, p.lista_ternos, p.ternos_lancamento, p.equipe?.ternos];
+  return listas.some(lista => Array.isArray(lista) && lista.some(t => ternoContemArmazem(t, alvo)));
 }
 
 function formatarLabelPeriodo(p) {
   if (!p) return '—';
+  if (p.turno_label) {
+    const fechado = String(p.status || '').toLowerCase() === 'encerrado' ? ' (Encerrado)' : '';
+    return String(p.turno_label) + fechado;
+  }
   const data = p.data || p.data_turno || p.data_inicio || '';
   const turno = p.turno || p.periodo || p.horario || p.faixa || p.nome || '';
   const status = String(p.status || '').toLowerCase() === 'encerrado' ? ' (Encerrado)' : '';
@@ -702,6 +705,7 @@ function renderSelectOperacoes() {
 
   stateOperacoesFiltradas = stateOperacoesAtivas.filter(op => {
     if (opsComTerno.has(op.id)) return true;
+    if (Array.isArray(op.ternos_config) && op.ternos_config.some(t => ternoContemArmazem(t, armazemAtivo))) return true;
     if (Array.isArray(op.ternos) && op.ternos.some(t => ternoContemArmazem(t, armazemAtivo))) return true;
     return false;
   });
@@ -724,16 +728,16 @@ function renderSelectPeriodos() {
   const curPer = selPer.value;
 
   if (!opId) {
-    selPer.innerHTML = `<option value="">Selecione um navio primeiro</option>`;
+    selPer.innerHTML = `<option value="">Seleccione um navio primeiro</option>`;
     return;
   }
 
   const periodosOp = statePeriodos
     .filter(p => p.operacao_id === opId)
-    .sort((a, b) => String(b.criado_em || b.data || '').localeCompare(String(a.criado_em || a.data || '')));
+    .sort((a, b) => String(b.criado_em || b.inicio || b.data || '').localeCompare(String(a.criado_em || a.inicio || a.data || '')));
 
   if (periodosOp.length === 0) {
-    selPer.innerHTML = `<option value="">Nenhum período cadastrado nesta operação</option>`;
+    selPer.innerHTML = `<option value="">Nenhum período registado nesta operação</option>`;
     return;
   }
 
@@ -872,17 +876,17 @@ async function processarArquivoImagem(file) {
   const statusTxt = document.getElementById('ocrStatusTxt');
   progBox.classList.remove('hidden');
   progBar.style.width = '10%';
-  statusTxt.textContent = 'Preparando imagem localmente...';
+  statusTxt.textContent = 'A preparar imagem localmente...';
 
   try {
     const processedDataUrl = await preProcessarImagemCanvas(file);
     if (!tesseractWorker) {
-      statusTxt.textContent = 'Carregando motor OCR local (apenas 1ª vez)...';
+      statusTxt.textContent = 'A carregar motor OCR local (apenas 1.ª vez)...';
       tesseractWorker = await Tesseract.createWorker('por', 1, {
         logger: m => {
           if (m.status === 'recognizing text' && typeof m.progress === 'number') {
             progBar.style.width = `${Math.round(20 + m.progress * 80)}%`;
-            statusTxt.textContent = `Lendo ticket localmente: ${Math.round(m.progress * 100)}%`;
+            statusTxt.textContent = `A ler ticket localmente: ${Math.round(m.progress * 100)}%`;
           }
         }
       });
@@ -989,22 +993,22 @@ function limparFormularioTicket() {
   document.getElementById('fileInput').value = '';
   document.getElementById('previewImg').classList.add('hidden');
   document.getElementById('ocrProgressBox').classList.add('hidden');
-  document.getElementById('ocrRawText').textContent = '(aguardando leitura)';
+  document.getElementById('ocrRawText').textContent = '(a aguardar leitura)';
 }
 
 document.getElementById('formTicketExterno').addEventListener('submit', async (e) => {
   e.preventDefault();
   const opId = document.getElementById('selOperacaoAtiva').value;
   const op = stateOperacoesFiltradas.find(o => o.id === opId);
-  if (!op) { toast('Selecione uma operação ativa.', 'error'); return; }
+  if (!op) { toast('Seleccione uma operação ativa.', 'error'); return; }
 
   const perId = document.getElementById('selPeriodoAtivo').value;
   const per = statePeriodos.find(p => p.id === perId);
-  if (!per) { toast('Selecione o período de destino.', 'error'); return; }
+  if (!per) { toast('Seleccione o período de destino.', 'error'); return; }
 
   const btn = document.getElementById('btnEnviarTicket');
   btn.disabled = true;
-  btn.textContent = 'Enviando...';
+  btn.textContent = 'A enviar...';
 
   try {
     const payload = {
