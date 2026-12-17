@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,6 +31,9 @@
       --success-hover: #15803d;
       --success-soft: #f0fdf4;
       --success-border: #bbf7d0;
+      --warning: #b45309;
+      --warning-soft: #fefce8;
+      --warning-border: #fde047;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
       --danger-border: #fecaca;
@@ -233,6 +236,8 @@
 
     .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-teal { background: #ccfbf1; color: #0f766e; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
 
     .alert { padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
     .alert-err { background: var(--danger-soft); color: #991b1b; border: 1px solid var(--danger-border); }
@@ -258,7 +263,7 @@
   <div class="login-card">
     <div class="login-brand">
       <div class="brand-pill">🏭 PORTAL ARMAZÉM • IMB</div>
-      <h1>Envio Eletrónico de Tickets</h1>
+      <h1>Envio Eletrônico de Tickets</h1>
       <p>Leitura local de prints (zero envio de imagem)</p>
     </div>
 
@@ -304,7 +309,7 @@
           <input type="text" id="cadCpf" required placeholder="000.000.000-00" />
         </div>
         <div class="form-group">
-          <label for="cadCelular">Telemóvel / WhatsApp *</label>
+          <label for="cadCelular">Celular / WhatsApp *</label>
           <input type="text" id="cadCelular" required placeholder="(48) 99999-9999" />
         </div>
       </div>
@@ -316,7 +321,7 @@
         <label for="cadPass">Senha (mín. 6 caracteres) *</label>
         <input type="password" id="cadPass" required minlength="6" placeholder="Crie uma senha" />
       </div>
-      <button type="submit" id="btnCadastrar" class="btn btn-success" style="width:100%;margin-top:6px;">Criar Conta e Aceder</button>
+      <button type="submit" id="btnCadastrar" class="btn btn-success" style="width:100%;margin-top:6px;">Criar Conta e Acessar</button>
     </form>
 
     <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-light);">
@@ -331,7 +336,7 @@
       <div class="imb-badge" id="badgeArmazemTop">🏭 ARMAZÉM</div>
       <div class="topbar-titles">
         <h1>Portal do Armazém — Envio de Pesagens</h1>
-        <p>Leitura 100% local • Envio instantâneo para Conferentes</p>
+        <p>Leitura 100% local • Fila única em tempo real para Conferentes</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -356,7 +361,7 @@
       <div class="card-header">
         <div>
           <span class="card-title">📸 Leitura Local de Ticket (Print ou Foto)</span>
-          <div class="subtitle">Cole um print (<strong>Ctrl+V</strong>) ou seleccione uma imagem. O navegador lê os dados localmente e envia apenas o texto (&lt; 1 KB).</div>
+          <div class="subtitle">Cole um print (<strong>Ctrl+V</strong>) ou selecione uma imagem. O navegador lê os dados localmente e envia apenas o texto (&lt; 1 KB).</div>
         </div>
         <span class="badge badge-teal">OCR Local Pronto</span>
       </div>
@@ -366,36 +371,28 @@
           <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
             <div class="dropzone-icon">📋</div>
             <div class="dropzone-title">Clique para escolher imagem ou pressione Ctrl+V</div>
-            <div class="dropzone-sub">Suporta prints de ecrã e fotos dos tickets TERFER e SANRY</div>
+            <div class="dropzone-sub">Suporta prints de tela e fotos dos tickets TERFER e SANRY</div>
             <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="processarArquivoImagem(this.files[0])" />
-            <img id="previewImg" class="preview-img hidden" alt="Pré-visualização local do ticket" />
+            <img id="previewImg" class="preview-img hidden" alt="Prévia local do ticket" />
           </div>
 
           <div id="ocrProgressBox" class="hidden">
             <div class="ocr-progress-wrap"><div class="ocr-progress-bar" id="ocrProgressBar"></div></div>
-            <div class="ocr-status-txt" id="ocrStatusTxt">A ler imagem localmente...</div>
+            <div class="ocr-status-txt" id="ocrStatusTxt">Lendo imagem localmente...</div>
           </div>
 
           <details style="margin-top:10px;font-size:11px;color:var(--text-muted);">
             <summary style="cursor:pointer;font-weight:700;">Ver texto bruto lido pelo OCR (diagnóstico)</summary>
-            <pre id="ocrRawText" style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;white-space:pre-wrap;max-height:140px;overflow:auto;font-size:11px;">(a aguardar leitura)</pre>
+            <pre id="ocrRawText" style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;white-space:pre-wrap;max-height:140px;overflow:auto;font-size:11px;">(aguardando leitura)</pre>
           </details>
         </div>
 
         <form id="formTicketExterno">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="selOperacaoAtiva">Navio / Operação (com terno no Terminal) *</label>
-              <select id="selOperacaoAtiva" required onchange="renderSelectPeriodos()">
-                <option value="">A carregar operações...</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="selPeriodoAtivo">Período de Destino *</label>
-              <select id="selPeriodoAtivo" required>
-                <option value="">Seleccione um navio primeiro</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label for="selOperacaoAtiva">Navio / Operação (com terno no Terminal) *</label>
+            <select id="selOperacaoAtiva" required>
+              <option value="">Carregando operações...</option>
+            </select>
           </div>
 
           <div class="form-grid">
@@ -404,7 +401,7 @@
               <input type="text" id="tkNumero" required placeholder="Ex: 393028" />
             </div>
             <div class="form-group">
-              <label for="tkPlaca">Matrícula / Placa *</label>
+              <label for="tkPlaca">Placa *</label>
               <input type="text" id="tkPlaca" required placeholder="Ex: LXG1159" style="text-transform:uppercase;" />
             </div>
           </div>
@@ -455,7 +452,7 @@
           <thead>
             <tr>
               <th>Navio</th>
-              <th>Período</th>
+              <th>Status</th>
               <th>Ticket</th>
               <th>Placa</th>
               <th>Entrada</th>
@@ -530,7 +527,7 @@ function toast(msg, type = 'info') {
   box.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
-function fmtKg(n) { return Math.round(Number(n) || 0).toLocaleString('pt-PT'); }
+function fmtKg(n) { return Math.round(Number(n) || 0).toLocaleString('pt-BR'); }
 
 function trocarModoAuth(modo) {
   const isLogin = modo === 'login';
@@ -606,7 +603,7 @@ document.getElementById('formLogin').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnLogin');
   errBox.classList.add('hidden');
   btn.disabled = true;
-  btn.textContent = 'A entrar...';
+  btn.textContent = 'Entrando...';
   try {
     await auth.signInWithEmailAndPassword(
       document.getElementById('loginEmail').value.trim(),
@@ -642,20 +639,20 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
   }
 
   btn.disabled = true;
-  btn.textContent = 'A registar...';
+  btn.textContent = 'Cadastrando...';
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, pass);
     await db.collection(COL.USUARIOS_ARMAZEM).doc(cred.user.uid).set({
       uid: cred.user.uid, armazem, nome, cpf, celular, email, ativo: true,
       criado_em: new Date().toISOString()
     });
-    toast(`Conta criada e libertada para ${armazem}!`, 'success');
+    toast(`Conta criada e liberada para ${armazem}!`, 'success');
   } catch (err) {
-    errBox.textContent = 'Não foi possível registar: ' + err.message;
+    errBox.textContent = 'Não foi possível cadastrar: ' + err.message;
     errBox.classList.remove('hidden');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Criar Conta e Aceder';
+    btn.textContent = 'Criar Conta e Acessar';
   }
 });
 
@@ -677,19 +674,6 @@ function periodoTemTernoDoArmazem(p, alvo) {
   if (!p) return false;
   const listas = [p.ternos_config, p.ternos, p.lista_ternos, p.ternos_lancamento, p.equipe?.ternos];
   return listas.some(lista => Array.isArray(lista) && lista.some(t => ternoContemArmazem(t, alvo)));
-}
-
-function formatarLabelPeriodo(p) {
-  if (!p) return '—';
-  if (p.turno_label) {
-    const fechado = String(p.status || '').toLowerCase() === 'encerrado' ? ' (Encerrado)' : '';
-    return String(p.turno_label) + fechado;
-  }
-  const data = p.data || p.data_turno || p.data_inicio || '';
-  const turno = p.turno || p.periodo || p.horario || p.faixa || p.nome || '';
-  const status = String(p.status || '').toLowerCase() === 'encerrado' ? ' (Encerrado)' : '';
-  const texto = [data, turno].filter(Boolean).join(' • ');
-  return (texto || p.id) + status;
 }
 
 function renderSelectOperacoes() {
@@ -718,39 +702,6 @@ function renderSelectOperacoes() {
     ).join('');
     if (cur && stateOperacoesFiltradas.some(o => o.id === cur)) sel.value = cur;
   }
-
-  renderSelectPeriodos();
-}
-
-function renderSelectPeriodos() {
-  const opId = document.getElementById('selOperacaoAtiva').value;
-  const selPer = document.getElementById('selPeriodoAtivo');
-  const curPer = selPer.value;
-
-  if (!opId) {
-    selPer.innerHTML = `<option value="">Seleccione um navio primeiro</option>`;
-    return;
-  }
-
-  const periodosOp = statePeriodos
-    .filter(p => p.operacao_id === opId)
-    .sort((a, b) => String(b.criado_em || b.inicio || b.data || '').localeCompare(String(a.criado_em || a.inicio || a.data || '')));
-
-  if (periodosOp.length === 0) {
-    selPer.innerHTML = `<option value="">Nenhum período registado nesta operação</option>`;
-    return;
-  }
-
-  selPer.innerHTML = periodosOp.map(p =>
-    `<option value="${p.id}">${esc(formatarLabelPeriodo(p))}</option>`
-  ).join('');
-
-  if (curPer && periodosOp.some(p => p.id === curPer)) {
-    selPer.value = curPer;
-  } else {
-    const aberto = periodosOp.find(p => String(p.status || '').toLowerCase() !== 'encerrado');
-    if (aberto) selPer.value = aberto.id;
-  }
 }
 
 function iniciarListenersPortal() {
@@ -778,10 +729,18 @@ function renderListaEnviados(lista) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">Nenhum ticket enviado por ${esc(armazemAtivo)} ainda.</td></tr>`;
     return;
   }
-  tbody.innerHTML = lista.map(t => `
+  tbody.innerHTML = lista.map(t => {
+    const conferido = String(t.status || 'pendente').toLowerCase() === 'conferido';
+    const statusHtml = conferido
+      ? `<span class="badge badge-green" title="${esc(t.conferido_periodo_label || '')}">Conferido</span>`
+      : `<span class="badge badge-amber">Pendente</span>`;
+    const acaoHtml = conferido
+      ? `<span style="font-size:11px;color:#64748b;">Lançado</span>`
+      : `<button type="button" class="btn btn-sm btn-soft-danger" onclick="excluirTicketExterno('${t.id}')">🗑️</button>`;
+    return `
     <tr>
       <td><strong>${esc(t.navio || '—')}</strong></td>
-      <td>${esc(t.periodo_label || '—')}</td>
+      <td>${statusHtml}</td>
       <td><strong>${esc(t.ticket_id)}</strong></td>
       <td><strong>${esc(t.placa)}</strong></td>
       <td>${esc(t.entrada || '—')}</td>
@@ -789,8 +748,9 @@ function renderListaEnviados(lista) {
       <td class="num">${t.peso_entrada ? fmtKg(t.peso_entrada) : '—'}</td>
       <td class="num">${t.peso_saida ? fmtKg(t.peso_saida) : '—'}</td>
       <td class="num"><strong>${fmtKg(t.peso_liquido)}</strong></td>
-      <td><button type="button" class="btn btn-sm btn-soft-danger" onclick="excluirTicketExterno('${t.id}')">🗑️</button></td>
-    </tr>`).join('');
+      <td>${acaoHtml}</td>
+    </tr>`;
+  }).join('');
 }
 
 function escutarTicketsEnviados() {
@@ -876,17 +836,17 @@ async function processarArquivoImagem(file) {
   const statusTxt = document.getElementById('ocrStatusTxt');
   progBox.classList.remove('hidden');
   progBar.style.width = '10%';
-  statusTxt.textContent = 'A preparar imagem localmente...';
+  statusTxt.textContent = 'Preparando imagem localmente...';
 
   try {
     const processedDataUrl = await preProcessarImagemCanvas(file);
     if (!tesseractWorker) {
-      statusTxt.textContent = 'A carregar motor OCR local (apenas 1.ª vez)...';
+      statusTxt.textContent = 'Carregando motor OCR local (apenas 1ª vez)...';
       tesseractWorker = await Tesseract.createWorker('por', 1, {
         logger: m => {
           if (m.status === 'recognizing text' && typeof m.progress === 'number') {
             progBar.style.width = `${Math.round(20 + m.progress * 80)}%`;
-            statusTxt.textContent = `A ler ticket localmente: ${Math.round(m.progress * 100)}%`;
+            statusTxt.textContent = `Lendo ticket localmente: ${Math.round(m.progress * 100)}%`;
           }
         }
       });
@@ -993,30 +953,27 @@ function limparFormularioTicket() {
   document.getElementById('fileInput').value = '';
   document.getElementById('previewImg').classList.add('hidden');
   document.getElementById('ocrProgressBox').classList.add('hidden');
-  document.getElementById('ocrRawText').textContent = '(a aguardar leitura)';
+  document.getElementById('ocrRawText').textContent = '(aguardando leitura)';
 }
 
 document.getElementById('formTicketExterno').addEventListener('submit', async (e) => {
   e.preventDefault();
   const opId = document.getElementById('selOperacaoAtiva').value;
   const op = stateOperacoesFiltradas.find(o => o.id === opId);
-  if (!op) { toast('Seleccione uma operação ativa.', 'error'); return; }
-
-  const perId = document.getElementById('selPeriodoAtivo').value;
-  const per = statePeriodos.find(p => p.id === perId);
-  if (!per) { toast('Seleccione o período de destino.', 'error'); return; }
+  if (!op) { toast('Selecione uma operação ativa.', 'error'); return; }
 
   const btn = document.getElementById('btnEnviarTicket');
   btn.disabled = true;
-  btn.textContent = 'A enviar...';
+  btn.textContent = 'Enviando...';
 
   try {
     const payload = {
       operacao_id: op.id,
       navio: op.navio || '',
-      periodo_id: per.id,
-      periodo_label: formatarLabelPeriodo(per),
       armazem: armazemAtivo,
+      status: 'pendente',
+      conferido_periodo_id: '',
+      conferido_periodo_label: '',
       ticket_id: document.getElementById('tkNumero').value.trim(),
       placa: document.getElementById('tkPlaca').value.trim().toUpperCase(),
       entrada: document.getElementById('tkEntrada').value.trim(),
@@ -1030,7 +987,7 @@ document.getElementById('formTicketExterno').addEventListener('submit', async (e
     };
 
     await db.collection(COL.TICKETS_EXTERNOS).add(payload);
-    toast(`Ticket #${payload.ticket_id} (${payload.placa}) enviado para os Conferentes!`, 'success');
+    toast(`Ticket #${payload.ticket_id} (${payload.placa}) enviado para a fila do navio!`, 'success');
     limparFormularioTicket();
   } catch (err) {
     toast('Erro ao enviar ticket: ' + err.message, 'error');
