@@ -971,19 +971,84 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .op-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
-    .op-ship { font-size: 17px; font-weight: 800; color: var(--dark); }
-    .op-meta {
-      font-size: 12px;
-      color: var(--text-muted);
+    .op-card-top {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px 16px;
+      flex-direction: column;
+      gap: 4px;
       margin-bottom: 10px;
-      padding: 8px 10px;
+    }
+    .op-ship {
+      font-size: clamp(24px, 6.2vw, 32px);
+      font-weight: 900;
+      color: var(--dark);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+    .op-operator {
+      font-size: clamp(18px, 4.6vw, 22px);
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .op-tags-cargo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+    .op-tags-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .op-cargo-right {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--dark);
+      text-align: right;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .op-plan-progress {
+      margin-bottom: 12px;
+      padding: 10px 12px;
       background: var(--surface-2);
       border: 1px solid var(--border-light);
-      border-radius: 9px;
+      border-radius: 10px;
+    }
+    .op-plan-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .op-plan-head strong { color: var(--dark); }
+    .op-plan-pct {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .op-plan-pct.done { color: var(--success-hover); }
+    .op-plan-pct.over { color: var(--warning); }
+    .op-plan-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
     }
     .plano-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
     .plano-chip {
@@ -1008,6 +1073,61 @@
       background: #fff;
     }
     .periodo-item.periodo-corrente { border-color: var(--accent-border); background: var(--accent-soft); }
+    .op-turno-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .op-turno-item.periodo-corrente {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.14);
+    }
+    .op-turno-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .op-turno-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .op-turno-label {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--dark);
+    }
+    .op-turno-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .op-turno-btn-main {
+      flex: 1 1 auto;
+      justify-content: center;
+      height: 33px;
+    }
+    .op-turno-btn-icon {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 33px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
 
     /* ================= RELATÓRIOS OFICIAIS ================= */
     .report-sheet {
@@ -2013,10 +2133,10 @@
         <div class="form-group">
           <label>Turno Padrão *</label>
           <select id="perTurnoPreset" onchange="atualizarHorariosTurno()">
-            <option value="07:00|12:59">Período 1 — 07:00 às 12:59</option>
-            <option value="13:00|18:59">Período 2 — 13:00 às 18:59</option>
-            <option value="19:00|00:59">Período 3 — 19:00 às 00:59 (+1d)</option>
-            <option value="01:00|06:59">Período 4 — 01:00 às 06:59</option>
+            <option value="07:00|12:59">07 às 13 — 07:00 às 12:59</option>
+            <option value="13:00|18:59">13 às 19 — 13:00 às 18:59</option>
+            <option value="19:00|00:59">19 à 01 — 19:00 às 00:59 (+1d)</option>
+            <option value="01:00|06:59">01 às 07 — 01:00 às 06:59</option>
             <option value="custom">Personalizado</option>
           </select>
         </div>
@@ -3401,12 +3521,48 @@ async function alternarStatusOperacao(opId) {
   toast(encerrando ? `Operação "${op.navio}" encerrada e arquivada!` : `Operação "${op.navio}" reaberta!`, 'success');
 }
 
+function formatarFaixaTurnoPorHorario(inicio, fim) {
+  const hIni = String(inicio || '').slice(11, 16);
+  const hFim = String(fim || '').slice(11, 16);
+  if (hIni === '07:00' && (hFim === '12:59' || hFim === '13:00')) return '07 às 13';
+  if (hIni === '13:00' && (hFim === '18:59' || hFim === '19:00')) return '13 às 19';
+  if (hIni === '19:00' && (hFim === '00:59' || hFim === '01:00')) return '19 à 01';
+  if (hIni === '01:00' && (hFim === '06:59' || hFim === '07:00')) return '01 às 07';
+  if (hIni && hFim) return `${hIni} às ${hFim}`;
+  return '';
+}
+
+function formatarTurnoLabelExibicao(p) {
+  if (!p) return '';
+  const dataBR = p.data ? fmtDataBR(p.data) : '';
+  const faixa = formatarFaixaTurnoPorHorario(p.inicio, p.fim);
+  if (dataBR && faixa) {
+    return `${dataBR} (${faixa})`;
+  }
+  return String(p.turno_label || dataBR || '')
+    .replace(/Per[ií]odo\s*1/gi, '07 às 13')
+    .replace(/Per[ií]odo\s*2/gi, '13 às 19')
+    .replace(/Per[ií]odo\s*3/gi, '19 à 01')
+    .replace(/Per[ií]odo\s*4/gi, '01 às 07');
+}
+
 function isPeriodoCorrente(periodo) {
   if (!periodo || (periodo.status || 'aberto') === 'encerrado') return false;
-  const periodosDaOp = statePeriodos
-    .filter(p => p.operacao_id === periodo.operacao_id && (p.status || 'aberto') !== 'encerrado')
-    .sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')));
-  return periodosDaOp.length > 0 && periodosDaOp[0].id === periodo.id;
+  if (!periodo.inicio || !periodo.fim) return false;
+  const dIni = new Date(periodo.inicio);
+  const dFim = new Date(periodo.fim);
+  if (isNaN(dIni.getTime()) || isNaN(dFim.getTime())) return false;
+  dFim.setSeconds(59, 999);
+  const agora = new Date();
+  return agora >= dIni && agora <= dFim;
+}
+
+function isPeriodoFuturo(periodo) {
+  if (!periodo || (periodo.status || 'aberto') === 'encerrado') return false;
+  if (!periodo.inicio) return false;
+  const dIni = new Date(periodo.inicio);
+  if (isNaN(dIni.getTime())) return false;
+  return new Date() < dIni;
 }
 
 function renderOperacoes() {
@@ -3441,6 +3597,18 @@ function renderOperacoes() {
     const plano = Array.isArray(op.plano_poroes) ? op.plano_poroes : [];
     const totalPlanoT = plano.reduce((acc, x) => acc + (Number(x.quantidade_planejada_t) || 0), 0);
 
+    const totalRealKgOp = periodosOp.reduce((acc, p) => {
+      const prodMem = stateProducaoPorPeriodo[p.id];
+      const kg = (p.total_kg !== undefined)
+        ? (Number(p.total_kg) || 0)
+        : (p.resumo ? (Number(p.resumo.total_kg) || 0) : (prodMem ? (Number(prodMem.kg) || 0) : 0));
+      return acc + kg;
+    }, 0);
+    const totalRealTOp = totalRealKgOp / 1000;
+    const pctRaw = totalPlanoT > 0 ? (totalRealTOp / totalPlanoT) * 100 : 0;
+    const pctBar = Math.min(100, Math.max(0, pctRaw));
+    const barClass = totalPlanoT > 0 && pctRaw >= 100 ? (totalRealTOp > totalPlanoT ? 'over' : 'done') : '';
+
     const chipsHtml = plano.map(x =>
       `<span class="plano-chip">Porão ${esc(x.porao)} (${esc(x.deck || 'LH')}) • ${esc(x.produto)} • <strong>${fmtTonClean(x.quantidade_planejada_t)} t</strong></span>`
     ).join('');
@@ -3450,27 +3618,32 @@ function renderOperacoes() {
       : periodosOp.map(p => {
           const corrente = isPeriodoCorrente(p);
           const encerrado = (p.status || 'aberto') === 'encerrado';
+          const futuro = !corrente && !encerrado && isPeriodoFuturo(p);
           const prodMem = stateProducaoPorPeriodo[p.id];
           const prod = (p.total_kg !== undefined || p.total_viagens !== undefined)
             ? { kg: Number(p.total_kg) || 0, viagens: Number(p.total_viagens) || 0 }
             : (prodMem || { kg: 0, viagens: 0 });
-          const prodTxt = `${fmtTon(prod.kg)} t`;
+          const prodTxt = `${fmtTon(prod.kg)} t${prod.viagens > 0 ? ` • ${prod.viagens} vg` : ''}`;
+          const statusBadge = corrente
+            ? '<span class="badge badge-blue">CORRENTE</span>'
+            : (encerrado
+                ? '<span class="badge badge-gray">ENCERRADO</span>'
+                : (futuro ? '<span class="badge badge-green">PRÓXIMO</span>' : '<span class="badge badge-amber">ANTERIOR</span>'));
           return `
-            <div class="periodo-item ${corrente ? 'periodo-corrente' : ''}">
-              <div>
-                <div class="flex-gap" style="gap:6px;">
-                  <span style="font-weight:700;font-size:13px;">${esc(p.turno_label || p.data)}</span>
-                  <span class="badge-prod" title="${prod.viagens} viagem(ns) conferida(s)">${prodTxt}</span>
-                  ${corrente ? '<span class="badge badge-blue">CORRENTE</span>' : (encerrado ? '<span class="badge badge-gray">ENCERRADO</span>' : '<span class="badge badge-amber">ANTERIOR</span>')}
+            <div class="op-turno-item ${corrente ? 'periodo-corrente' : ''}">
+              <div class="op-turno-top">
+                <div class="op-turno-title-wrap">
+                  <span class="op-turno-label">${esc(formatarTurnoLabelExibicao(p))}</span>
+                  ${statusBadge}
                 </div>
-                <div style="font-size:11px;color:#64748b;margin-top:2px;">${fmtDataHoraBR(p.inicio)} → ${fmtDataHoraBR(p.fim)}${prod.viagens > 0 ? ` • ${prod.viagens} vg` : ''}</div>
+                <span class="badge-prod" title="${prod.viagens} viagem(ns) conferida(s)">${prodTxt}</span>
               </div>
-              <div class="flex-gap">
-                <button class="btn btn-sm ${corrente ? 'btn-accent' : 'btn-outline'}" onclick="abrirConferencia('${op.id}', '${p.id}')">
+              <div class="op-turno-actions">
+                <button class="btn btn-sm op-turno-btn-main ${corrente ? 'btn-accent' : 'btn-outline'}" onclick="abrirConferencia('${op.id}', '${p.id}')">
                   ${corrente ? 'Abrir' : 'Abrir / Corrigir'}
                 </button>
-                <button class="btn btn-sm btn-outline" title="Editar horário e equipe" onclick="abrirModalEditarPeriodoPorId('${p.id}')">🕒</button>
-                <button class="btn btn-sm btn-outline" title="Excluir período" onclick="excluirPeriodo('${p.id}')">🗑️</button>
+                <button class="btn btn-sm btn-outline op-turno-btn-icon" title="Editar horário e equipe" onclick="abrirModalEditarPeriodoPorId('${p.id}')">🕒</button>
+                <button class="btn btn-sm btn-soft-danger op-turno-btn-icon" title="Excluir período" onclick="excluirPeriodo('${p.id}')">🗑️</button>
               </div>
             </div>`;
         }).join('');
@@ -3479,20 +3652,32 @@ function renderOperacoes() {
       <div class="op-card">
         <div>
           <div class="op-card-top">
-            <div>
-              <div class="op-ship">🚢 ${esc(op.navio)}</div>
-              <div style="font-size:12px;color:#475569;font-weight:600;">${esc(op.empresa)}</div>
-            </div>
-            <div class="flex-gap">
-              <span class="badge badge-dark">${labelModalidadeOp(getModalidadeOp(op))}</span>
-              <span class="badge ${op.tipo_operacao === 'carga' ? 'badge-blue' : 'badge-amber'}">${esc((op.tipo_operacao || '').toUpperCase())}</span>
-              <span class="badge ${isAtiva ? 'badge-green' : 'badge-gray'}">${isAtiva ? 'ATIVA' : 'ENCERRADA'}</span>
+            <div class="op-ship">🚢 ${esc(op.navio)}</div>
+            <div class="op-operator">${esc(op.empresa)}</div>
+            <div class="op-tags-cargo-row">
+              <div class="op-tags-group">
+                <span class="badge badge-dark">${labelModalidadeOp(getModalidadeOp(op))}</span>
+                <span class="badge ${op.tipo_operacao === 'carga' ? 'badge-blue' : 'badge-amber'}">${esc((op.tipo_operacao || '').toUpperCase())}</span>
+                <span class="badge ${isAtiva ? 'badge-green' : 'badge-gray'}">${isAtiva ? 'ATIVA' : 'ENCERRADA'}</span>
+              </div>
+              <div class="op-cargo-right">${esc(op.produto)}</div>
             </div>
           </div>
-          <div class="op-meta">
-            <div><strong>Produto:</strong> ${esc(op.produto)}</div>
-            ${totalPlanoT > 0 ? `<div><strong>Planejado:</strong> ${fmtTonClean(totalPlanoT)} t (${plano.length} porões)</div>` : ''}
+
+          <div class="op-plan-progress">
+            <div class="op-plan-head">
+              <div>${totalPlanoT > 0 ? `Planejado: <strong>${fmtTonClean(totalPlanoT)} t</strong> (${plano.length} ${plano.length === 1 ? 'porão' : 'porões'})` : `Realizado: <strong>${fmtTonDireto(totalRealTOp)} t</strong>`}</div>
+              <div>
+                ${totalPlanoT > 0
+                  ? `<span>${fmtTonDireto(totalRealTOp)} t</span> • <span class="op-plan-pct ${barClass}">${pctRaw.toFixed(1).replace('.', ',')}%</span>`
+                  : `<span class="op-plan-pct">—</span>`}
+              </div>
+            </div>
+            <div class="op-plan-track">
+              <div class="prog-fill ${barClass}" style="width:${pctBar.toFixed(1)}%;"></div>
+            </div>
           </div>
+
           ${chipsHtml ? `<div class="plano-chips">${chipsHtml}</div>` : ''}
           <div class="periodo-list">
             <div class="flex-between" style="margin-bottom:8px;">
@@ -3694,7 +3879,7 @@ function atualizarCabecalhoPeriodoAtivo() {
 
   const eqCount = Array.isArray(periodoAtivo.equipe) ? periodoAtivo.equipe.length : 0;
   document.getElementById('confSubtituloPeriodo').textContent =
-    `${operacaoAtiva.empresa} • ${periodoAtivo.turno_label || periodoAtivo.data} (${fmtDataHoraBR(periodoAtivo.inicio)} → ${fmtDataHoraBR(periodoAtivo.fim)}) • Equipe: ${eqCount}`;
+    `${operacaoAtiva.empresa} • ${formatarTurnoLabelExibicao(periodoAtivo)} • Equipe: ${eqCount}`;
 }
 
 // --- MÚLTIPLOS TERNOS CONFIGURADOS NO PERÍODO ---
@@ -5670,7 +5855,7 @@ function atualizarSelectRelatorioPeriodos(opId, preferPerId = null) {
     .sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')));
   sel.innerHTML = pers.length === 0
     ? `<option value="">Nenhum período registrado</option>`
-    : pers.map(p => `<option value="${p.id}">${esc(p.turno_label || p.data)} (${fmtHora(p.inicio)} x ${fmtHora(p.fim)})</option>`).join('');
+    : pers.map(p => `<option value="${p.id}">${esc(formatarTurnoLabelExibicao(p))}</option>`).join('');
   if (cur && pers.some(p => p.id === cur)) sel.value = cur;
   else if (pers.length > 0) sel.value = pers[0].id;
 }
