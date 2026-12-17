@@ -755,7 +755,150 @@
       z-index: 0;
       opacity: 0.45;
     }
-    .hold-cell-content { position: relative; z-index: 1; }
+    .hold-cell-content { position: relative; z-index: 1; padding-right: 26px; }
+    .hold-vprog-wrap {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      width: 18px;
+      background: #ffffff;
+      border: 2px solid var(--h-main, #0284c7);
+      border-radius: 5px;
+      overflow: hidden;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .hold-vprog-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--h-main, #0284c7) 0%, #0369a1 100%);
+      transition: height 0.35s ease;
+    }
+    .hold-vprog-fill.done {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    }
+    .hold-vprog-fill.over {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    }
+    /* ================= CONSOLIDADO EMPRESA (ABA 6) ================= */
+    .cons-header-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .cons-hdr-item .ch-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cons-hdr-item .ch-val { font-size: 14px; font-weight: 800; color: var(--dark); margin-top: 2px; }
+    .cons-andamento-bar {
+      width: 100%;
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 4px;
+      position: relative;
+    }
+    .cons-andamento-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 32px;
+    }
+    .cons-sec-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .cons-sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cons-badge-terno {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cons-badge-ton {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #0ea5e9;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .cons-badge-dia {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .cons-rep-ico {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .cons-rep-ico:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .cons-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .cons-two-col { grid-template-columns: 1fr; } }
+    .cons-perf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 12px;
+      align-content: center;
+      padding: 12px 6px;
+    }
+    .cons-perf-box { text-align: center; }
+    .cons-perf-box .cp-top { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .cons-perf-box .cp-val { font-size: 26px; font-weight: 900; color: var(--dark); margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .cons-perf-box .cp-bot { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .hold-head {
       display: flex;
       align-items: center;
@@ -970,7 +1113,22 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      height: 540px;
     }
+    .op-card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .periodo-list-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      max-height: 255px;
+      padding-right: 4px;
+    }
+    .periodo-list-scroll::-webkit-scrollbar { width: 6px; }
+    .periodo-list-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .op-card-top {
       display: flex;
       flex-direction: column;
@@ -1565,6 +1723,10 @@
         <span class="step-num">5. PAINEL ADMIN</span>
         <span class="step-label">🛡️ Acessos &amp; Auditoria</span>
       </button>
+      <button class="step-tab" id="navConsolidado" onclick="navegar('consolidado')">
+        <span class="step-num">6. CONSOLIDADO</span>
+        <span class="step-label">🏢 Relatório Empresa</span>
+      </button>
     </div>
   </div>
 
@@ -1607,10 +1769,10 @@
             <div class="subtitle" id="confSubtituloPeriodo">Empresa • Produto • Período</div>
           </div>
           <div class="flex-gap no-print">
-            <button class="btn btn-sm btn-outline" onclick="abrirRelatoriosDaOperacaoAtiva()">📊 Relatórios &amp; Saldos</button>
-            <button class="btn btn-sm btn-outline" onclick="abrirModalEditarPeriodoAtivo()">🕒 Período / Equipe</button>
-            <button class="btn btn-sm btn-outline" id="btnToggleStatusPeriodo" onclick="alternarStatusPeriodoAtivo()">🔒 Encerrar Turno</button>
-            <button class="btn btn-sm btn-success" onclick="abrirModalManual()">+ Manual</button>
+            <button class="btn btn-sm btn-outline" title="Relatório Diário deste período" onclick="abrirRelatoriosDaOperacaoAtiva('diario')">📄 Diário</button>
+            <button class="btn btn-sm btn-outline" title="Tally Sheet deste período" onclick="abrirRelatoriosDaOperacaoAtiva('tally')">📋 Tally</button>
+            <button class="btn btn-sm btn-outline" title="Depot deste período" onclick="abrirRelatoriosDaOperacaoAtiva('depot')">🏭 Depot</button>
+            <button class="btn btn-sm btn-accent" id="btnPlanoCargaArquivo" onclick="abrirModalPlanoCargaArquivo()">📎 Carregar Plano de Carga/Descarga</button>
           </div>
         </div>
 
@@ -1648,9 +1810,12 @@
         <button class="sub-tab-btn" id="tabBtnResumo" onclick="trocarAbaConf('resumo')">
           📋 Resumo Rápido do Turno
         </button>
-        <button class="btn btn-enviar-destaque" id="btnEnviarEEncerrarPeriodo" style="margin-left:auto;" onclick="abrirModalEnviarEEncerrarPeriodo()">
-          ✉️ Enviar E-mails e Encerrar Período
-        </button>
+        <div class="flex-gap" style="margin-left:auto;">
+          <button class="btn btn-success" onclick="abrirModalManual()">+ Manual</button>
+          <button class="btn btn-enviar-destaque" id="btnEnviarEEncerrarPeriodo" onclick="abrirModalEnviarEEncerrarPeriodo()">
+            ✉️ Enviar E-mails e Encerrar Período
+          </button>
+        </div>
       </div>
 
       <!-- ABA 1: CAPTURA POSEIDON / GRABADAS (COQUE) -->
@@ -2020,6 +2185,30 @@
             </thead>
             <tbody id="tbodyAdminSessoes"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: RELATÓRIO CONSOLIDADO (EMPRESA) ==================== -->
+    <section id="secConsolidado" class="hidden">
+      <div class="card no-print">
+        <div class="flex-between">
+          <div>
+            <h2>🏢 Relatório Consolidado — Empresa</h2>
+            <div class="subtitle">Visão executiva completa da operação do navio (porões, turnos, paralisações e performance horária).</div>
+          </div>
+          <div class="flex-gap">
+            <select id="selConsolidadoOp" style="min-width:260px;" onchange="renderConsolidadoEmpresa()">
+              <option value="">Selecione uma operação...</option>
+            </select>
+            <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="conteudoConsolidado">
+        <div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">
+          Selecione uma operação acima para visualizar o relatório consolidado.
         </div>
       </div>
     </section>
@@ -2410,6 +2599,10 @@
     <form id="formEdicaoMassa">
       <div class="form-grid">
         <div class="form-group">
+          <label>Nova Placa</label>
+          <input type="text" id="massaPlaca" placeholder="(manter atual)" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-group">
           <label>Novo Terno</label>
           <div class="combo-wrap" data-combo="massaTerno"></div>
         </div>
@@ -2430,6 +2623,30 @@
         <div class="form-group">
           <label>Nova Origem / Destino</label>
           <div class="combo-wrap" data-combo="massaOrigemDestino"></div>
+        </div>
+      </div>
+      <div class="form-grid hidden" id="wrapMassaCargaGeral">
+        <div class="form-group">
+          <label>Nova Nota</label>
+          <div class="combo-wrap" data-combo="massaNota"></div>
+        </div>
+        <div class="form-group">
+          <label>Novo Lote</label>
+          <div class="combo-wrap" data-combo="massaLote"></div>
+        </div>
+        <div class="form-group">
+          <label>Nova Qtde (Unidades)</label>
+          <input type="number" step="1" min="0" id="massaQtde" placeholder="(manter atual)" />
+        </div>
+      </div>
+      <div class="form-grid hidden" id="wrapMassaCoque">
+        <div class="form-group">
+          <label>Novas Grabadas</label>
+          <input type="number" step="1" min="0" id="massaGrabadas" placeholder="(manter atual)" />
+        </div>
+        <div class="form-group">
+          <label>Novo Peso Grabada (t)</label>
+          <input type="number" step="0.001" min="0" id="massaPesoGrabada" placeholder="(manter atual)" />
         </div>
       </div>
       <div class="modal-footer" style="justify-content:flex-end;">
@@ -2513,6 +2730,39 @@
   </div>
 </div>
 
+
+<!-- ==================== MODAL: PLANO DE CARGA / DESCARGA (PDF OU IMAGEM) ==================== -->
+<div id="modalPlanoCarga" class="modal-backdrop">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header">
+      <h3 id="modalPlanoCargaTitulo">📎 Plano de Carga / Descarga</h3>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalPlanoCarga')">✕</button>
+    </div>
+
+    <div id="planoCargaViewerBox" class="hidden" style="margin-bottom:14px;">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span class="subtitle" id="planoCargaNomeArq">Arquivo carregado</span>
+        <div class="flex-gap">
+          <a id="planoCargaDownloadLink" href="#" download class="btn btn-xs btn-outline" style="text-decoration:none;">📥 Baixar</a>
+          <button type="button" class="btn btn-xs btn-soft-danger" onclick="removerPlanoCargaArquivo()">🗑️ Remover</button>
+        </div>
+      </div>
+      <div id="planoCargaPreviewContainer" style="border:1px solid var(--border-light);border-radius:10px;overflow:hidden;background:#f8fafc;text-align:center;"></div>
+    </div>
+
+    <div id="planoCargaUploadBox" class="subcard" style="margin-bottom:0;">
+      <div class="subcard-title"><span>Carregar ou Substituir Arquivo (PDF ou Imagem)</span></div>
+      <p class="subtitle" style="margin-bottom:10px;">Selecione um arquivo PDF ou foto do Plano de Carga/Descarga. Ele ficará disponível para consulta em todos os períodos desta operação.</p>
+      <input type="file" id="inputPlanoCargaArquivo" accept="application/pdf,image/*" />
+      <div id="planoCargaUploadStatus" class="subtitle" style="margin-top:8px;"></div>
+      <div class="modal-footer" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="fecharModal('modalPlanoCarga')">Fechar</button>
+        <button type="button" id="btnSalvarPlanoCargaArq" class="btn btn-success" onclick="salvarPlanoCargaArquivo()">💾 Salvar Plano</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toastContainer"></div>
 
 <script>
@@ -2555,7 +2805,8 @@ const COL = {
   PARALISACOES: 'conf_paralisacoes',
   CADASTROS: 'conf_cadastros',
   ACESSOS: 'conf_acessos',
-  TICKETS_EXTERNOS: 'conf_tickets_externos'
+  TICKETS_EXTERNOS: 'conf_tickets_externos',
+  PLANOS_CARGA: 'conf_planos_carga'
 };
 
 // ============================================================================
@@ -2853,6 +3104,8 @@ function navegar(tela, opts = {}) {
   document.getElementById('secCadastros').classList.toggle('hidden', tela !== 'cadastros');
   const secAdmin = document.getElementById('secAdminPainel');
   if (secAdmin) secAdmin.classList.toggle('hidden', tela !== 'admin_painel');
+  const secCons = document.getElementById('secConsolidado');
+  if (secCons) secCons.classList.toggle('hidden', tela !== 'consolidado');
 
   document.getElementById('navOperacoes').classList.toggle('active', tela === 'operacoes');
   document.getElementById('navConferencia').classList.toggle('active', tela === 'conferencia');
@@ -2860,6 +3113,8 @@ function navegar(tela, opts = {}) {
   document.getElementById('navCadastros').classList.toggle('active', tela === 'cadastros');
   const navAdmin = document.getElementById('navAdminPainel');
   if (navAdmin) navAdmin.classList.toggle('active', tela === 'admin_painel');
+  const navCons = document.getElementById('navConsolidado');
+  if (navCons) navCons.classList.toggle('active', tela === 'consolidado');
 
   if (!opts.fromPopstate) {
     const sub = tela === 'conferencia' ? abaConfAtual : (tela === 'relatorios' ? abaRelAtual : '');
@@ -2878,6 +3133,10 @@ function navegar(tela, opts = {}) {
     const sel = document.getElementById('selRelatorioOp');
     if (sel.value && (!relOpAtual || relOpAtual.id !== sel.value)) selecionarOperacaoRelatorio(sel.value);
     else if (relOpAtual) renderRelatorioAtual();
+  }
+  if (tela === 'consolidado') {
+    atualizarSelectConsolidadoOp();
+    renderConsolidadoEmpresa();
   }
 }
 
@@ -3164,6 +3423,8 @@ function inicializarTodosCombos() {
 
   initCombo({ id: 'pesNota', tipo: 'notas', placeholder: 'Selecione ou digite a nota' });
   initCombo({ id: 'pesLote', tipo: 'lotes', placeholder: 'Selecione ou digite o lote' });
+  initCombo({ id: 'massaNota', tipo: 'notas', placeholder: '(manter atual)' });
+  initCombo({ id: 'massaLote', tipo: 'lotes', placeholder: '(manter atual)' });
 }
 
 function getModalidadeOp(op) {
@@ -3650,7 +3911,7 @@ function renderOperacoes() {
 
     return `
       <div class="op-card">
-        <div>
+        <div class="op-card-body">
           <div class="op-card-top">
             <div class="op-ship">🚢 ${esc(op.navio)}</div>
             <div class="op-operator">${esc(op.empresa)}</div>
@@ -3678,13 +3939,14 @@ function renderOperacoes() {
             </div>
           </div>
 
-          ${chipsHtml ? `<div class="plano-chips">${chipsHtml}</div>` : ''}
-          <div class="periodo-list">
+          <div class="periodo-list" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;">
             <div class="flex-between" style="margin-bottom:8px;">
               <strong style="font-size:12px;color:var(--dark);">Períodos / Turnos (${periodosOp.length})</strong>
               <button class="btn btn-sm btn-dark" onclick="abrirModalPeriodo('${op.id}')">+ Novo Período</button>
             </div>
-            ${periodosHtml}
+            <div class="periodo-list-scroll">
+              ${periodosHtml}
+            </div>
           </div>
         </div>
         <div class="flex-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-light);">
@@ -3872,7 +4134,14 @@ function atualizarCabecalhoPeriodoAtivo() {
   else { badgeSt.className = 'badge badge-amber'; badgeSt.textContent = 'PERÍODO ANTERIOR (EDITÁVEL)'; }
 
   document.getElementById('bannerPeriodoAnterior').classList.toggle('hidden', corrente);
-  document.getElementById('btnToggleStatusPeriodo').textContent = encerrado ? '🔓 Reabrir Turno' : '🔒 Encerrar Turno';
+  const btnToggleSt = document.getElementById('btnToggleStatusPeriodo');
+  if (btnToggleSt) btnToggleSt.textContent = encerrado ? '🔓 Reabrir Turno' : '🔒 Encerrar Turno';
+  const btnPlanoArq = document.getElementById('btnPlanoCargaArquivo');
+  if (btnPlanoArq) {
+    const temArq = Boolean(operacaoAtiva && operacaoAtiva.tem_plano_arquivo);
+    btnPlanoArq.textContent = temArq ? '👁️ Visualizar Plano de Carga/Descarga' : '📎 Carregar Plano de Carga/Descarga';
+    btnPlanoArq.className = temArq ? 'btn btn-sm btn-success' : 'btn btn-sm btn-accent';
+  }
   const btnEnvEnc = document.getElementById('btnEnviarEEncerrarPeriodo');
   if (btnEnvEnc) btnEnvEnc.textContent = encerrado ? '✉️ Enviar E-mails (Turno Encerrado)' : '✉️ Enviar E-mails e Encerrar Período';
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
@@ -4796,8 +5065,9 @@ function renderDashboardIntegrado() {
         </div>
         <div class="hold-hull-box">
           <div class="hold-cell ${operando ? 'operating' : ''}" style="--h-main:${pal.main};--h-fill:${operando ? pal.main + '18' : 'rgba(148,163,184,0.14)'};">
-            <div class="hold-fill-bg" style="height:${fillH.toFixed(1)}%;"></div>
-            ${fillH > 2 ? `<svg class="hold-mound-svg" viewBox="0 0 160 36" preserveAspectRatio="none"><path d="M 0 36 Q 45 ${Math.max(4, 34 - fillH * 0.3)} 80 ${Math.max(6, 32 - fillH * 0.28)} T 160 36 Z" fill="${operando ? pal.main : '#64748b'}" /></svg>` : ''}
+            <div class="hold-vprog-wrap" title="Progresso do Porão ${esc(h.porao)}: ${pct.toFixed(1)}%">
+              <div class="hold-vprog-fill ${pct >= 100 && h.previstoT > 0 ? (saldoT < 0 ? 'over' : 'done') : ''}" style="height:${fillH.toFixed(1)}%;"></div>
+            </div>
             <div class="hold-cell-content">
               <div class="hold-head">
                 <span class="hold-name">PORÃO ${esc(h.porao)}</span>
@@ -5153,18 +5423,24 @@ function recalcularPesoCoqueModal() {
   document.getElementById('pesLiquido').value = Math.round(totalT * 1000);
 }
 
-function aplicarModoModalPesagem() {
-  const mod = getModalidadeOp(operacaoAtiva);
+let modalPesagemModoAtual = 'granel';
+
+function aplicarModoModalPesagem(modOverride = null) {
+  const mod = modOverride || getModalidadePeriodo(operacaoAtiva, periodoAtivo, statePesagensPeriodo);
+  modalPesagemModoAtual = mod;
   const isCoque = mod === 'coque';
   const isCG = mod === 'carga_geral';
+  const isEdit = Boolean(document.getElementById('pesEditId').value);
 
   const origVal = document.getElementById('pesOrigemRegistro').value;
   const isManual = origVal !== 'poseidon' && !origVal.startsWith('armazem');
   document.getElementById('wrapPesTicket').classList.toggle('hidden', isCoque);
   document.getElementById('pesTicket').required = !isCoque && !isManual;
 
-  document.getElementById('wrapPesPlaca').classList.toggle('hidden', isCoque);
+  // Placa sempre visível e editável (exceto novo lançamento de esteira Coque; na edição fica liberada)
+  document.getElementById('wrapPesPlaca').classList.toggle('hidden', isCoque && !isEdit);
   document.getElementById('pesPlaca').required = !isCoque;
+  document.getElementById('pesPlaca').disabled = false;
 
   document.getElementById('wrapPesosPadrao').classList.toggle('hidden', isCoque);
   document.getElementById('pesLiquido').required = !isCoque;
@@ -5423,12 +5699,17 @@ function abrirModalManual() {
 function abrirModalEditarConferida(pesId) {
   const p = statePesagensPeriodo.find(x => x.id === pesId);
   if (!p) return;
-  document.getElementById('modalPesagemTitulo').textContent = `Editar Pesagem #${p.ticket}`;
+  let modEdit = getModalidadePeriodo(operacaoAtiva, periodoAtivo, [p]);
+  if ((Number(p.grabadas) || 0) > 0 || (Number(p.peso_grabada_t) || 0) > 0 || p.origem_registro === 'coque') modEdit = 'coque';
+  else if (p.nota || p.lote || (Number(p.qtde) || 0) > 0) modEdit = 'carga_geral';
+
+  document.getElementById('modalPesagemTitulo').textContent = `Editar Pesagem ${p.ticket ? '#' + p.ticket : ''}`;
   document.getElementById('pesEditId').value = p.id;
   document.getElementById('pesOrigemRegistro').value = p.origem_registro || 'poseidon';
   document.getElementById('pesTicket').value = p.ticket || '';
   document.getElementById('pesTicket').disabled = false;
   document.getElementById('pesPlaca').value = p.placa || '';
+  document.getElementById('pesPlaca').disabled = false;
   document.getElementById('pesDataHora').value = p.data_hora || '';
   document.getElementById('pesEntrada').value = p.peso_entrada ? Math.round(parsePesoKg(p.peso_entrada)) : '';
   document.getElementById('pesSaida').value = p.peso_saida ? Math.round(parsePesoKg(p.peso_saida)) : '';
@@ -5443,9 +5724,9 @@ function abrirModalEditarConferida(pesId) {
   document.getElementById('pesQtde').value = p.qtde ? Number(p.qtde) : '';
   document.getElementById('pesGrabadas').value = p.grabadas ? Number(p.grabadas) : '';
   document.getElementById('pesPesoGrabada').value = p.peso_grabada_t ? Number(p.peso_grabada_t) : '';
-  if (getModalidadeOp(operacaoAtiva) === 'coque') recalcularPesoCoqueModal();
   document.getElementById('pesObs').value = p.observacao || '';
-  aplicarModoModalPesagem();
+  aplicarModoModalPesagem(modEdit);
+  if (modEdit === 'coque') recalcularPesoCoqueModal();
   abrirModal('modalPesagem');
 }
 
@@ -5467,7 +5748,7 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   const origem_destino = await ensureComboSaved('pesOrigemDestino');
   if (!terno || !porao) { toast('Informe Terno e Porão.', 'error'); return; }
 
-  const mod = getModalidadeOp(operacaoAtiva);
+  const mod = modalPesagemModoAtual || getModalidadePeriodo(operacaoAtiva, periodoAtivo, statePesagensPeriodo);
   const isCoque = mod === 'coque';
   const isCG = mod === 'carga_geral';
 
@@ -5499,7 +5780,7 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
     periodo_id: periodoAtivo.id,
     operacao_id: operacaoAtiva.id,
     ticket,
-    placa: isCoque ? 'ESTEIRA' : document.getElementById('pesPlaca').value.trim().toUpperCase(),
+    placa: (document.getElementById('pesPlaca').value.trim().toUpperCase() || (isCoque ? 'ESTEIRA' : '')),
     empresa: operacaoAtiva.empresa || '',
     carga: obterProdutoPorPorao(porao),
     operacao_tipo: operacaoAtiva.tipo_operacao || '',
@@ -5653,7 +5934,14 @@ async function excluirSelecionadosConf() {
 function abrirModalEdicaoMassa() {
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0) return;
-  ['massaTerno', 'massaPorao', 'massaDeck', 'massaEquipamento', 'massaOrigemDestino'].forEach(k => setComboVal(k, ''));
+  ['massaTerno', 'massaPorao', 'massaDeck', 'massaEquipamento', 'massaOrigemDestino', 'massaNota', 'massaLote'].forEach(k => setComboVal(k, ''));
+  document.getElementById('massaPlaca').value = '';
+  document.getElementById('massaQtde').value = '';
+  document.getElementById('massaGrabadas').value = '';
+  document.getElementById('massaPesoGrabada').value = '';
+  const mod = getModalidadePeriodo(operacaoAtiva, periodoAtivo, statePesagensPeriodo);
+  document.getElementById('wrapMassaCargaGeral').classList.toggle('hidden', mod !== 'carga_geral');
+  document.getElementById('wrapMassaCoque').classList.toggle('hidden', mod !== 'coque');
   document.getElementById('massaCountTitle').textContent = ids.length;
   abrirModal('modalEdicaoMassa');
 }
@@ -5663,19 +5951,42 @@ document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) 
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0) return;
   const updates = {};
+  const placa = document.getElementById('massaPlaca').value.trim().toUpperCase();
   const terno = await ensureComboSaved('massaTerno');
   const porao = await ensureComboSaved('massaPorao');
   const deck = await ensureComboSaved('massaDeck');
   const equip = await ensureComboSaved('massaEquipamento');
   const orig = await ensureComboSaved('massaOrigemDestino');
+  const nota = await ensureComboSaved('massaNota');
+  const lote = await ensureComboSaved('massaLote');
+  const qtdeRaw = document.getElementById('massaQtde').value.trim();
+  const grabsRaw = document.getElementById('massaGrabadas').value.trim();
+  const pesoGrRaw = document.getElementById('massaPesoGrabada').value.trim();
+
+  if (placa) updates.placa = placa;
   if (terno) updates.terno = terno;
   if (porao) { updates.porao = porao; updates.carga = obterProdutoPorPorao(porao); }
   if (deck) updates.deck = deck;
   if (equip) updates.equipamento = equip;
   if (orig) updates.origem_destino = orig;
+  if (nota) updates.nota = nota;
+  if (lote) updates.lote = lote;
+  if (qtdeRaw !== '') updates.qtde = Math.max(0, parseInt(qtdeRaw, 10) || 0);
+  if (grabsRaw !== '') updates.grabadas = Math.max(0, parseInt(grabsRaw, 10) || 0);
+  if (pesoGrRaw !== '') updates.peso_grabada_t = parseTon(pesoGrRaw);
+
   if (Object.keys(updates).length > 0) {
     const batch = db.batch();
-    ids.forEach(id => batch.update(db.collection(COL.PESAGENS).doc(id), updates));
+    ids.forEach(id => {
+      const u = { ...updates };
+      if (u.grabadas !== undefined || u.peso_grabada_t !== undefined) {
+        const cur = statePesagensPeriodo.find(x => x.id === id) || {};
+        const g = u.grabadas !== undefined ? u.grabadas : (Number(cur.grabadas) || 0);
+        const pg = u.peso_grabada_t !== undefined ? u.peso_grabada_t : (Number(cur.peso_grabada_t) || 0);
+        if (g > 0 && pg > 0) u.peso_liquido = Math.round(g * pg * 1000);
+      }
+      batch.update(db.collection(COL.PESAGENS).doc(id), u);
+    });
     await batch.commit();
     toast(`${ids.length} registro(s) atualizado(s)!`, 'success');
   }
@@ -7812,6 +8123,509 @@ function exportarCSVAcessosAdmin() {
     r.ultimo_evento || '', Number(r.acoes_sessao) || 1
   ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
   baixarCSV(`acessos_admin_${new Date().toISOString().slice(0, 10)}.csv`, [headers.join(';'), ...linhas].join('\n'));
+}
+
+
+// ============================================================================
+// 16. PLANO DE CARGA / DESCARGA (PDF OU IMAGEM POR OPERAÇÃO)
+// ============================================================================
+async function abrirModalPlanoCargaArquivo() {
+  if (!operacaoAtiva) return;
+  document.getElementById('modalPlanoCargaTitulo').textContent = `📎 Plano de Carga/Descarga — ${operacaoAtiva.navio}`;
+  document.getElementById('inputPlanoCargaArquivo').value = '';
+  document.getElementById('planoCargaUploadStatus').textContent = '';
+
+  const viewerBox = document.getElementById('planoCargaViewerBox');
+  const previewCont = document.getElementById('planoCargaPreviewContainer');
+  viewerBox.classList.add('hidden');
+  previewCont.innerHTML = '';
+
+  abrirModal('modalPlanoCarga');
+
+  if (operacaoAtiva.tem_plano_arquivo) {
+    previewCont.innerHTML = '<div style="padding:20px;color:#64748b;">Carregando arquivo salvo...</div>';
+    viewerBox.classList.remove('hidden');
+    try {
+      const snap = await db.collection(COL.PLANOS_CARGA).doc(operacaoAtiva.id).get();
+      if (snap.exists && snap.data().data_url) {
+        const d = snap.data();
+        document.getElementById('planoCargaNomeArq').textContent = `${d.nome || 'Plano'} (${d.tipo || ''})`;
+        const dl = document.getElementById('planoCargaDownloadLink');
+        dl.href = d.data_url;
+        dl.download = d.nome || 'plano_carga';
+        if (String(d.tipo || '').includes('pdf') || String(d.data_url).startsWith('data:application/pdf')) {
+          previewCont.innerHTML = `<iframe src="${d.data_url}" style="width:100%;height:480px;border:none;"></iframe>`;
+        } else {
+          previewCont.innerHTML = `<img src="${d.data_url}" alt="Plano de Carga" style="max-width:100%;max-height:520px;object-fit:contain;display:block;margin:0 auto;" />`;
+        }
+      } else {
+        viewerBox.classList.add('hidden');
+      }
+    } catch (err) {
+      previewCont.innerHTML = `<div class="alert alert-err">Erro ao abrir arquivo: ${esc(err.message)}</div>`;
+    }
+  }
+}
+
+function comprimirImagemSeNecessario(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ dataUrl: reader.result, tipo: file.type || 'application/pdf' });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxDim = 1600;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const r = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * r);
+        h = Math.round(h * r);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), tipo: 'image/jpeg' });
+    };
+    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
+async function salvarPlanoCargaArquivo() {
+  if (!operacaoAtiva) return;
+  const inp = document.getElementById('inputPlanoCargaArquivo');
+  const file = inp.files && inp.files[0];
+  if (!file) { toast('Selecione um arquivo PDF ou imagem.', 'error'); return; }
+
+  const btn = document.getElementById('btnSalvarPlanoCargaArq');
+  const statusEl = document.getElementById('planoCargaUploadStatus');
+  btn.disabled = true;
+  btn.textContent = '⏳ Salvando...';
+  statusEl.textContent = 'Processando arquivo...';
+
+  try {
+    const { dataUrl, tipo } = await comprimirImagemSeNecessario(file);
+    if (dataUrl.length > 950000) {
+      throw new Error('Arquivo muito grande para salvar diretamente (limite ~700 KB em PDF). Tente uma imagem/print ou PDF menor.');
+    }
+    await db.collection(COL.PLANOS_CARGA).doc(operacaoAtiva.id).set({
+      operacao_id: operacaoAtiva.id,
+      nome: file.name,
+      tipo,
+      data_url: dataUrl,
+      atualizado_em: new Date().toISOString(),
+      atualizado_por: currentUser ? currentUser.email : ''
+    });
+    await db.collection(COL.OPERACOES).doc(operacaoAtiva.id).update({
+      tem_plano_arquivo: true,
+      plano_arquivo_nome: file.name
+    });
+    operacaoAtiva.tem_plano_arquivo = true;
+    operacaoAtiva.plano_arquivo_nome = file.name;
+    atualizarCabecalhoPeriodoAtivo();
+    toast('Plano de Carga/Descarga salvo com sucesso!', 'success');
+    await abrirModalPlanoCargaArquivo();
+  } catch (err) {
+    statusEl.textContent = 'Erro: ' + err.message;
+    toast('Erro ao salvar plano: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Salvar Plano';
+  }
+}
+
+async function removerPlanoCargaArquivo() {
+  if (!operacaoAtiva || !confirm('Remover o arquivo do Plano de Carga/Descarga desta operação?')) return;
+  try {
+    await db.collection(COL.PLANOS_CARGA).doc(operacaoAtiva.id).delete();
+    await db.collection(COL.OPERACOES).doc(operacaoAtiva.id).update({
+      tem_plano_arquivo: false,
+      plano_arquivo_nome: ''
+    });
+    operacaoAtiva.tem_plano_arquivo = false;
+    operacaoAtiva.plano_arquivo_nome = '';
+    atualizarCabecalhoPeriodoAtivo();
+    document.getElementById('planoCargaViewerBox').classList.add('hidden');
+    toast('Arquivo removido.', 'info');
+  } catch (err) {
+    toast('Erro ao remover: ' + err.message, 'error');
+  }
+}
+
+// ============================================================================
+// 17. ABA 6: RELATÓRIO CONSOLIDADO (EMPRESA)
+// ============================================================================
+function atualizarSelectConsolidadoOp() {
+  const sel = document.getElementById('selConsolidadoOp');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">Selecione uma operação...</option>` +
+    stateOperacoes.map(op => `<option value="${op.id}">${esc(op.navio)} — ${esc(op.produto)} (${esc(op.empresa)})</option>`).join('');
+  if (cur && stateOperacoes.some(o => o.id === cur)) sel.value = cur;
+  else if (operacaoAtiva) sel.value = operacaoAtiva.id;
+  else if (stateOperacoes.length > 0) sel.value = stateOperacoes[0].id;
+}
+
+function fmtDuracaoHMS(totalMin) {
+  const mins = Math.max(0, Math.round(totalMin || 0));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
+}
+
+function fmtDuracaoHM(totalMin) {
+  const mins = Math.max(0, Math.round(totalMin || 0));
+  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+}
+
+function classificarFaixaPeriodoConsolidado(p) {
+  const hIni = String(p.inicio || '').slice(11, 16);
+  if (hIni === '01:00') return '01_07';
+  if (hIni === '07:00') return '07_13';
+  if (hIni === '13:00') return '13_19';
+  if (hIni === '19:00') return '19_01';
+  const lbl = normalizarBusca(p.turno_label || '');
+  if (lbl.includes('01') && lbl.includes('07')) return '01_07';
+  if (lbl.includes('07') && lbl.includes('13')) return '07_13';
+  if (lbl.includes('13') && lbl.includes('19')) return '13_19';
+  if (lbl.includes('19') && lbl.includes('01')) return '19_01';
+  return '07_13';
+}
+
+async function renderConsolidadoEmpresa() {
+  const box = document.getElementById('conteudoConsolidado');
+  const opId = document.getElementById('selConsolidadoOp')?.value;
+  if (!box) return;
+  if (!opId) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Selecione uma operação acima para visualizar o relatório consolidado.</div>`;
+    return;
+  }
+  const op = stateOperacoes.find(o => o.id === opId);
+  if (!op) return;
+
+  box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:28px;">⏳ Carregando dados consolidados de <strong>${esc(op.navio)}</strong>...</div>`;
+
+  try {
+    const [snapPes, snapPar] = await Promise.all([
+      db.collection(COL.PESAGENS).where('operacao_id', '==', op.id).get(),
+      db.collection(COL.PARALISACOES).where('operacao_id', '==', op.id).get()
+    ]);
+    const pesagens = snapPes.docs.map(d => ({ id: d.id, ...d.data() }));
+    const paralisacoes = snapPar.docs.map(d => ({ id: d.id, ...d.data() }));
+    const periodosOp = statePeriodos
+      .filter(p => p.operacao_id === op.id)
+      .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
+
+    const plano = Array.isArray(op.plano_poroes) ? op.plano_poroes : [];
+    const totalPrevT = plano.reduce((s, x) => s + (Number(x.quantidade_planejada_t) || 0), 0);
+    const totalRealKg = pesagens.reduce((s, p) => s + parsePesoKg(p.peso_liquido), 0);
+    const totalRealT = totalRealKg / 1000;
+    const pctAndamento = totalPrevT > 0 ? Math.min(100, Math.round((totalRealT / totalPrevT) * 100)) : (totalRealT > 0 ? 100 : 0);
+
+    // Datas de início e última pesagem
+    const pesOrdenadas = [...pesagens].sort((a, b) => String(a.criado_em || a.data_hora || '').localeCompare(String(b.criado_em || b.data_hora || '')));
+    const primeiraPes = pesOrdenadas[0];
+    const ultimaPes = pesOrdenadas[pesOrdenadas.length - 1];
+    const inicioTxt = primeiraPes ? (primeiraPes.data_hora || fmtIsoLocalBR(primeiraPes.criado_em)) : (periodosOp[0] ? fmtDataHoraBR(periodosOp[0].inicio) : '—');
+    const ultPesTxt = ultimaPes ? (ultimaPes.data_hora || fmtIsoLocalBR(ultimaPes.criado_em)) : '—';
+    const isAtiva = (op.status || 'ativa') === 'ativa';
+    const terminoTxt = isAtiva ? 'EM OPERAÇÃO' : (periodosOp.length > 0 ? fmtDataHoraBR(periodosOp[periodosOp.length - 1].fim) : 'ENCERRADA');
+
+    // Mapa por porão
+    const holdsMap = new Map();
+    plano.forEach(item => {
+      const k = normalizarChave(item.porao || '1');
+      if (!holdsMap.has(k)) holdsMap.set(k, { porao: k, estimadoT: 0, acumKg: 0, carga: item.produto || op.produto });
+      holdsMap.get(k).estimadoT += Number(item.quantidade_planejada_t) || 0;
+    });
+    pesagens.forEach(p => {
+      const k = normalizarChave(p.porao || '1');
+      if (!holdsMap.has(k)) holdsMap.set(k, { porao: k, estimadoT: 0, acumKg: 0, carga: p.carga || op.produto });
+      holdsMap.get(k).acumKg += parsePesoKg(p.peso_liquido);
+    });
+    const holds = Array.from(holdsMap.values()).sort((a, b) => a.porao.localeCompare(b.porao, undefined, { numeric: true }));
+
+    // 1) Gráfico da Operação (barras empilhadas por porão)
+    const maxHoldT = Math.max(10, ...holds.map(h => Math.max(h.estimadoT, h.acumKg / 1000)));
+    const barChartHtml = holds.length === 0 ? '<div class="subtitle">Sem porões configurados.</div>' : `
+      <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:12px;height:210px;padding:18px 8px 6px 8px;border-bottom:1px solid var(--border-light);">
+        ${holds.map(h => {
+          const realT = h.acumKg / 1000;
+          const restT = Math.max(0, h.estimadoT - realT);
+          const hReal = Math.round((realT / maxHoldT) * 165);
+          const hRest = Math.round((restT / maxHoldT) * 165);
+          return `
+            <div style="flex:1;max-width:74px;display:flex;flex-direction:column;align-items:center;">
+              <div style="width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:170px;">
+                ${restT > 0 ? `<div style="height:${Math.max(18, hRest)}px;background:#cbd5e1;color:#334155;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px 4px 0 0;">${fmtTonDireto(restT)}</div>` : ''}
+                ${realT > 0 ? `<div style="height:${Math.max(18, hReal)}px;background:#16a34a;color:#fff;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:${restT > 0 ? '0' : '4px 4px 0 0'};">${fmtTonDireto(realT)}</div>` : ''}
+                ${realT === 0 && restT === 0 ? `<div style="text-align:center;font-size:10px;color:#64748b;margin-bottom:4px;">0,000</div>` : ''}
+              </div>
+              <div style="font-size:10.5px;font-weight:800;color:var(--text-muted);margin-top:6px;">PORÃO ${esc(h.porao)}</div>
+            </div>`;
+        }).join('')}
+      </div>
+      <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--text-muted);">
+        <span style="display:inline-block;width:10px;height:10px;background:#cbd5e1;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>A Realizar
+        <span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:50%;margin:0 4px 0 14px;vertical-align:middle;"></span>Realizado
+      </div>`;
+
+    // 2) Visão Geral de Conferência
+    const opTipoLbl = (op.tipo_operacao || '').toUpperCase() === 'CARGA' ? 'CARREGAMENTO' : 'DESCARGA';
+    const visaoRows = holds.map(h => {
+      const realT = h.acumKg / 1000;
+      const saldoT = h.estimadoT - realT;
+      return `
+        <tr>
+          <td><strong>${esc(h.porao)}</strong></td>
+          <td class="num">${fmtTonDireto(h.estimadoT)}</td>
+          <td>${opTipoLbl}</td>
+          <td class="num"><strong>${fmtTonDireto(realT)}</strong></td>
+          <td class="num">${fmtTonDireto(saldoT)}</td>
+          <td>${esc(h.carga || op.produto)}</td>
+        </tr>`;
+    }).join('');
+
+    // 3) Resumo dos Períodos (Data x 4 turnos)
+    const porData = {};
+    periodosOp.forEach(p => {
+      const dt = p.data || String(p.inicio || '').slice(0, 10) || '—';
+      if (!porData[dt]) porData[dt] = { data: dt, slots: { '01_07': null, '07_13': null, '13_19': null, '19_01': null } };
+      const fk = classificarFaixaPeriodoConsolidado(p);
+      porData[dt].slots[fk] = p;
+    });
+    const pesPorPer = {};
+    pesagens.forEach(x => {
+      if (!pesPorPer[x.periodo_id]) pesPorPer[x.periodo_id] = { kg: 0, ternos: new Set() };
+      pesPorPer[x.periodo_id].kg += parsePesoKg(x.peso_liquido);
+      if (x.terno) pesPorPer[x.periodo_id].ternos.add(normalizarChave(x.terno));
+    });
+
+    const renderSlotCell = (p) => {
+      if (!p) return `<td colspan="2" style="text-align:center;color:#94a3b8;font-size:11px;">SEM OPERAÇÃO</td>`;
+      const info = pesPorPer[p.id] || { kg: Number(p.total_kg) || 0, ternos: new Set() };
+      const qtdTernos = info.ternos.size || (Array.isArray(p.ternos_config) ? p.ternos_config.length : 0);
+      return `
+        <td style="text-align:center;"><span class="cons-badge-terno">${qtdTernos}</span></td>
+        <td>
+          <div class="flex-gap" style="gap:4px;flex-wrap:nowrap;">
+            <span class="cons-badge-ton">${fmtTon(info.kg)}</span>
+            <button type="button" class="cons-rep-ico no-print" title="Relatório Diário" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','diario')">📄</button>
+            <button type="button" class="cons-rep-ico no-print" title="Tally Sheet" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','tally')">📋</button>
+            <button type="button" class="cons-rep-ico no-print" title="Depot" onclick="abrirRelatoriosPorId('${op.id}','${p.id}','depot')">🏭</button>
+          </div>
+        </td>`;
+    };
+
+    const resumoPerRows = Object.values(porData).sort((a, b) => a.data.localeCompare(b.data)).map(row => {
+      const totDiaKg = ['01_07', '07_13', '13_19', '19_01'].reduce((s, fk) => {
+        const p = row.slots[fk];
+        if (!p) return s;
+        return s + (pesPorPer[p.id] ? pesPorPer[p.id].kg : (Number(p.total_kg) || 0));
+      }, 0);
+      return `
+        <tr>
+          <td><strong>${fmtDataBR(row.data)}</strong></td>
+          ${renderSlotCell(row.slots['01_07'])}
+          ${renderSlotCell(row.slots['07_13'])}
+          ${renderSlotCell(row.slots['13_19'])}
+          ${renderSlotCell(row.slots['19_01'])}
+          <td class="num"><span class="cons-badge-dia">${fmtTon(totDiaKg)}</span></td>
+        </tr>`;
+    }).join('');
+
+    // 4) Tempo de Operação & Paralisações
+    let totalMinOp = 0;
+    periodosOp.forEach(p => {
+      if (p.inicio && p.fim) {
+        const d = Math.round((new Date(p.fim) - new Date(p.inicio)) / 60000);
+        if (d > 0) totalMinOp += d;
+      } else {
+        totalMinOp += 360;
+      }
+    });
+    const totalMinPar = paralisacoes.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
+    const emOpMin = Math.max(0, totalMinOp - totalMinPar);
+    const maxMinBar = Math.max(60, totalMinOp);
+
+    const parPorMotivo = {};
+    paralisacoes.forEach(x => {
+      const m = normalizarChave(x.motivo || 'OUTROS');
+      parPorMotivo[m] = (parPorMotivo[m] || 0) + (Number(x.duracao_min) || 0);
+    });
+    const parMotivosOrd = Object.entries(parPorMotivo).sort((a, b) => b[1] - a[1]);
+
+    // 5) Performance Geral + Tabela 00h..23h
+    const placasUnicas = new Set(pesagens.map(p => normalizarChave(p.placa)).filter(Boolean)).size;
+    const mediaTonVeic = pesagens.length > 0 ? totalRealT / pesagens.length : 0;
+    const horasEfetivas = Math.max(1, emOpMin / 60);
+    const mediaTonHora = totalRealT / horasEfetivas;
+    const mediaVeicHora = pesagens.length / horasEfetivas;
+
+    const horas24 = Array.from({ length: 24 }, (_, h) => ({ h, label: `${String(h).padStart(2, '0')}h00m`, veic: 0, kg: 0 }));
+    pesagens.forEach(p => {
+      const m = String(p.data_hora || '').match(/(\d{2}):\d{2}/);
+      if (m) {
+        const hh = parseInt(m[1], 10);
+        if (hh >= 0 && hh < 24) {
+          horas24[hh].veic += 1;
+          horas24[hh].kg += parsePesoKg(p.peso_liquido);
+        }
+      }
+    });
+
+    const renderTabela12h = (slice) => `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>HORÁRIOS</th><th class="num">VEÍCULOS</th><th class="num">TONELADAS</th></tr></thead>
+          <tbody>
+            ${slice.map(x => `
+              <tr>
+                <td>${x.label}</td>
+                <td class="num">${x.veic}</td>
+                <td class="num">${fmtTon(x.kg)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    box.innerHTML = `
+      <div class="cons-header-bar">
+        <div class="cons-hdr-item"><div class="ch-lbl">PORTO DE IMBITUBA</div><div class="ch-val">MV ${esc(op.navio)}</div></div>
+        <div class="cons-hdr-item"><div class="ch-lbl">INÍCIO</div><div class="ch-val">${esc(inicioTxt)}</div></div>
+        <div class="cons-hdr-item"><div class="ch-lbl">TÉRMINO</div><div class="ch-val">${esc(terminoTxt)}</div></div>
+        <div class="cons-hdr-item"><div class="ch-lbl">ÚLTIMA PESAGEM</div><div class="ch-val">${esc(ultPesTxt)}</div></div>
+        <div class="cons-hdr-item">
+          <div class="ch-lbl">ANDAMENTO</div>
+          <div class="cons-andamento-bar">
+            <div class="cons-andamento-fill" style="width:${pctAndamento}%;">${pctAndamento}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cons-sec-card">
+        <div class="cons-sec-title">▾ GRÁFICO DA OPERAÇÃO</div>
+        ${barChartHtml}
+      </div>
+
+      <div class="cons-sec-card">
+        <div class="cons-sec-title">▾ VISÃO GERAL DE CONFERÊNCIA</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PORÃO</th><th class="num">ESTIMADO</th><th>OPERAÇÃO</th><th class="num">ACUMULADO</th><th class="num">SALDO</th><th>CARGA</th></tr></thead>
+            <tbody>
+              ${visaoRows}
+              <tr class="row-total">
+                <td>TOTAL</td>
+                <td class="num">${fmtTonDireto(totalPrevT)}</td>
+                <td></td>
+                <td class="num">${fmtTonDireto(totalRealT)}</td>
+                <td class="num">${fmtTonDireto(totalPrevT - totalRealT)}</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cons-sec-card">
+        <div class="cons-sec-title">▾ RESUMO DOS PERÍODOS</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DATA</th>
+                <th style="text-align:center;">TERNOS</th><th>01:00 - 07:00</th>
+                <th style="text-align:center;">TERNOS</th><th>07:00 - 13:00</th>
+                <th style="text-align:center;">TERNOS</th><th>13:00 - 19:00</th>
+                <th style="text-align:center;">TERNOS</th><th>19:00 - 01:00</th>
+                <th class="num">TOTAL DIA</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${resumoPerRows || '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:16px;">Nenhum período registrado.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cons-two-col">
+        <div class="cons-sec-card" style="margin-bottom:0;">
+          <div class="cons-sec-title">▾ TEMPO DE OPERAÇÃO</div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:16px;height:190px;padding:16px 10px 6px 10px;border-bottom:1px solid var(--border-light);">
+            <div style="display:flex;flex-direction:column;align-items:center;width:72px;">
+              <span style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px;">${fmtDuracaoHM(totalMinOp)}</span>
+              <div style="width:46px;height:${Math.max(12, Math.round((totalMinOp / maxMinBar) * 145))}px;background:#3b38e6;border-radius:4px 4px 0 0;"></div>
+              <span style="font-size:10px;font-weight:700;color:var(--text-muted);margin-top:6px;">TOTAL</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;width:72px;">
+              <span style="font-size:11px;font-weight:800;color:#15803d;margin-bottom:4px;">${fmtDuracaoHM(emOpMin)}</span>
+              <div style="width:46px;height:${Math.max(12, Math.round((emOpMin / maxMinBar) * 145))}px;background:#16a34a;border-radius:4px 4px 0 0;"></div>
+              <span style="font-size:10px;font-weight:700;color:var(--text-muted);margin-top:6px;">EM OPERAÇÃO</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;width:72px;">
+              <span style="font-size:11px;font-weight:800;color:#64748b;margin-bottom:4px;">${fmtDuracaoHM(totalMinPar)}</span>
+              <div style="width:46px;height:${Math.max(8, Math.round((totalMinPar / maxMinBar) * 145))}px;background:#cbd5e1;border-radius:4px 4px 0 0;"></div>
+              <span style="font-size:10px;font-weight:700;color:var(--text-muted);margin-top:6px;">PARALISAÇÕES</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cons-sec-card" style="margin-bottom:0;">
+          <div class="cons-sec-title">▾ PARALISAÇÕES</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>MOTIVO</th><th class="num">DURAÇÃO</th></tr></thead>
+              <tbody>
+                ${parMotivosOrd.length === 0
+                  ? '<tr><td colspan="2" style="text-align:center;color:#64748b;padding:18px;">Nenhuma paralisação registrada.</td></tr>'
+                  : parMotivosOrd.map(([mot, mins]) => `<tr><td><strong>${esc(mot)}</strong></td><td class="num">${fmtDuracaoHMS(mins)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="cons-sec-card">
+        <div class="cons-sec-title">▾ PERFORMANCE GERAL</div>
+        <div class="cons-two-col" style="margin-bottom:0;">
+          <div class="cons-perf-grid">
+            <div class="cons-perf-box">
+              <div class="cp-top">TOTAL</div>
+              <div class="cp-val">${placasUnicas}</div>
+              <div class="cp-bot">VEÍCULOS ÚNICOS</div>
+            </div>
+            <div class="cons-perf-box">
+              <div class="cp-top">MÉDIA</div>
+              <div class="cp-val">${mediaTonVeic.toFixed(1).replace('.', ',')}</div>
+              <div class="cp-bot">TONELADAS POR VEÍCULO</div>
+            </div>
+            <div class="cons-perf-box">
+              <div class="cp-top">MÉDIA</div>
+              <div class="cp-val">${mediaTonHora.toFixed(1).replace('.', ',')}</div>
+              <div class="cp-bot">TONELADAS POR HORA</div>
+            </div>
+            <div class="cons-perf-box">
+              <div class="cp-top">MÉDIA</div>
+              <div class="cp-val">${mediaVeicHora.toFixed(1).replace('.', ',')}</div>
+              <div class="cp-bot">VEÍCULOS POR HORA</div>
+            </div>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0;">
+            ${renderTabela12h(horas24.slice(0, 12))}
+            ${renderTabela12h(horas24.slice(12, 24))}
+          </div>
+        </div>
+      </div>`;
+  } catch (err) {
+    box.innerHTML = `<div class="alert alert-err">Erro ao gerar relatório consolidado: ${esc(err.message)}</div>`;
+  }
 }
 
 inicializarTodosCombos();
