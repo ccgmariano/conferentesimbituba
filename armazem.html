@@ -496,9 +496,12 @@ const ADMIN_EMAILS = ['cristiano14053@gmail.com'];
 const COL = {
   OPERACOES: 'conf_operacoes',
   PERIODOS: 'conf_periodos',
-  TERNOS: 'conf_ternos',
-  USUARIOS_ARMAZEM: 'conf_usuarios_armazem',
-  TICKETS_EXTERNOS: 'conf_tickets_externos'
+  PESAGENS: 'conf_pesagens',
+  PARALISACOES: 'conf_paralisacoes',
+  CADASTROS: 'conf_cadastros',
+  ACESSOS: 'conf_acessos',
+  TICKETS_EXTERNOS: 'conf_tickets_externos',
+  USUARIOS_ARMAZEM: 'conf_usuarios_armazem'
 };
 
 let currentUser = null;
@@ -506,10 +509,8 @@ let perfilArmazem = null;
 let armazemAtivo = 'TERFER';
 let stateOperacoesAtivas = [];
 let stateOperacoesFiltradas = [];
-let stateTernos = [];
 let statePeriodos = [];
 let unsubOps = null;
-let unsubTernos = null;
 let unsubPeriodos = null;
 let unsubEnviados = null;
 let tesseractWorker = null;
@@ -550,7 +551,6 @@ auth.onAuthStateChanged(async (user) => {
   currentUser = user;
   if (!user) {
     if (unsubOps) { unsubOps(); unsubOps = null; }
-    if (unsubTernos) { unsubTernos(); unsubTernos = null; }
     if (unsubPeriodos) { unsubPeriodos(); unsubPeriodos = null; }
     if (unsubEnviados) { unsubEnviados(); unsubEnviados = null; }
     document.getElementById('portalView').classList.add('hidden');
@@ -661,12 +661,23 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
 
 async function fazerLogout() { await auth.signOut(); }
 
-// Verifica se um terno tem origem/destino correspondente ao armazém ativo (ex: TERFER)
-function ternoPertenceAoArmazem(t, alvo) {
+// Verifica se um terno (seja objeto, array ou string) cita o armazém ativo (ex: TERFER)
+function ternoContemArmazem(t, alvo) {
   const termo = String(alvo || '').trim().toUpperCase();
   if (!termo || !t) return false;
-  const campos = [t.origem, t.destino, t.origem_destino, t.armazem, t.local, t.recinto, t.terminal];
+  if (typeof t === 'string') return t.toUpperCase().includes(termo);
+  if (Array.isArray(t)) return t.some(item => ternoContemArmazem(item, termo));
+  const campos = [
+    t.origem, t.destino, t.origem_destino, t.origemDestino,
+    t.armazem, t.local, t.recinto, t.terminal, t.descricao, t.nome
+  ];
   return campos.some(v => String(v || '').toUpperCase().includes(termo));
+}
+
+function periodoTemTernoDoArmazem(p, alvo) {
+  if (!p) return false;
+  const colecoesTernos = [p.ternos, p.lista_ternos, p.ternos_lancamento, p.equipe?.ternos];
+  return colecoesTernos.some(lista => Array.isArray(lista) && lista.some(t => ternoContemArmazem(t, alvo)));
 }
 
 function formatarLabelPeriodo(p) {
@@ -682,17 +693,16 @@ function renderSelectOperacoes() {
   const sel = document.getElementById('selOperacaoAtiva');
   const cur = sel.value;
 
-  // IDs de operações que possuem ao menos um terno com origem/destino = armazemAtivo
   const opsComTerno = new Set();
-  stateTernos.forEach(t => {
-    if (ternoPertenceAoArmazem(t, armazemAtivo) && t.operacao_id) {
-      opsComTerno.add(t.operacao_id);
+  statePeriodos.forEach(p => {
+    if (periodoTemTernoDoArmazem(p, armazemAtivo) && p.operacao_id) {
+      opsComTerno.add(p.operacao_id);
     }
   });
 
   stateOperacoesFiltradas = stateOperacoesAtivas.filter(op => {
     if (opsComTerno.has(op.id)) return true;
-    if (Array.isArray(op.ternos) && op.ternos.some(t => ternoPertenceAoArmazem(t, armazemAtivo))) return true;
+    if (Array.isArray(op.ternos) && op.ternos.some(t => ternoContemArmazem(t, armazemAtivo))) return true;
     return false;
   });
 
@@ -734,7 +744,6 @@ function renderSelectPeriodos() {
   if (curPer && periodosOp.some(p => p.id === curPer)) {
     selPer.value = curPer;
   } else {
-    // Sugere automaticamente o período aberto/ativo mais recente
     const aberto = periodosOp.find(p => String(p.status || '').toLowerCase() !== 'encerrado');
     if (aberto) selPer.value = aberto.id;
   }
@@ -742,7 +751,6 @@ function renderSelectPeriodos() {
 
 function iniciarListenersPortal() {
   if (unsubOps) unsubOps();
-  if (unsubTernos) unsubTernos();
   if (unsubPeriodos) unsubPeriodos();
 
   unsubOps = db.collection(COL.OPERACOES).where('status', '==', 'ativa').onSnapshot(snap => {
@@ -751,14 +759,9 @@ function iniciarListenersPortal() {
     renderSelectOperacoes();
   });
 
-  unsubTernos = db.collection(COL.TERNOS).onSnapshot(snap => {
-    stateTernos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderSelectOperacoes();
-  });
-
   unsubPeriodos = db.collection(COL.PERIODOS).onSnapshot(snap => {
     statePeriodos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderSelectPeriodos();
+    renderSelectOperacoes();
   });
 
   escutarTicketsEnviados();
