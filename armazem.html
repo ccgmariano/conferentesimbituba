@@ -383,11 +383,19 @@
         </div>
 
         <form id="formTicketExterno">
-          <div class="form-group">
-            <label for="selOperacaoAtiva">Navio / Operação Ativa *</label>
-            <select id="selOperacaoAtiva" required>
-              <option value="">Carregando operações ativas...</option>
-            </select>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="selOperacaoAtiva">Navio / Operação (com terno no Terminal) *</label>
+              <select id="selOperacaoAtiva" required onchange="renderSelectPeriodos()">
+                <option value="">Carregando operações...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selPeriodoAtivo">Período de Destino *</label>
+              <select id="selPeriodoAtivo" required>
+                <option value="">Selecione um navio primeiro</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-grid">
@@ -447,6 +455,7 @@
           <thead>
             <tr>
               <th>Navio</th>
+              <th>Período</th>
               <th>Ticket</th>
               <th>Placa</th>
               <th>Entrada</th>
@@ -458,7 +467,7 @@
             </tr>
           </thead>
           <tbody id="tbodyEnviados">
-            <tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Nenhum ticket enviado ainda.</td></tr>
+            <tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">Nenhum ticket enviado ainda.</td></tr>
           </tbody>
         </table>
       </div>
@@ -486,6 +495,8 @@ const db = firebase.firestore();
 const ADMIN_EMAILS = ['cristiano14053@gmail.com'];
 const COL = {
   OPERACOES: 'conf_operacoes',
+  PERIODOS: 'conf_periodos',
+  TERNOS: 'conf_ternos',
   USUARIOS_ARMAZEM: 'conf_usuarios_armazem',
   TICKETS_EXTERNOS: 'conf_tickets_externos'
 };
@@ -494,7 +505,12 @@ let currentUser = null;
 let perfilArmazem = null;
 let armazemAtivo = 'TERFER';
 let stateOperacoesAtivas = [];
+let stateOperacoesFiltradas = [];
+let stateTernos = [];
+let statePeriodos = [];
 let unsubOps = null;
+let unsubTernos = null;
+let unsubPeriodos = null;
 let unsubEnviados = null;
 let tesseractWorker = null;
 
@@ -534,6 +550,8 @@ auth.onAuthStateChanged(async (user) => {
   currentUser = user;
   if (!user) {
     if (unsubOps) { unsubOps(); unsubOps = null; }
+    if (unsubTernos) { unsubTernos(); unsubTernos = null; }
+    if (unsubPeriodos) { unsubPeriodos(); unsubPeriodos = null; }
     if (unsubEnviados) { unsubEnviados(); unsubEnviados = null; }
     document.getElementById('portalView').classList.add('hidden');
     document.getElementById('authView').classList.remove('hidden');
@@ -577,6 +595,7 @@ function atualizarUIarmazem() {
 function trocarArmazemAdmin(novo) {
   armazemAtivo = novo;
   atualizarUIarmazem();
+  renderSelectOperacoes();
   escutarTicketsEnviados();
   toast(`Modo teste alterado para ${armazemAtivo}`, 'info');
 }
@@ -642,22 +661,106 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
 
 async function fazerLogout() { await auth.signOut(); }
 
+// Verifica se um terno tem origem/destino correspondente ao armazém ativo (ex: TERFER)
+function ternoPertenceAoArmazem(t, alvo) {
+  const termo = String(alvo || '').trim().toUpperCase();
+  if (!termo || !t) return false;
+  const campos = [t.origem, t.destino, t.origem_destino, t.armazem, t.local, t.recinto, t.terminal];
+  return campos.some(v => String(v || '').toUpperCase().includes(termo));
+}
+
+function formatarLabelPeriodo(p) {
+  if (!p) return '—';
+  const data = p.data || p.data_turno || p.data_inicio || '';
+  const turno = p.turno || p.periodo || p.horario || p.faixa || p.nome || '';
+  const status = String(p.status || '').toLowerCase() === 'encerrado' ? ' (Encerrado)' : '';
+  const texto = [data, turno].filter(Boolean).join(' • ');
+  return (texto || p.id) + status;
+}
+
+function renderSelectOperacoes() {
+  const sel = document.getElementById('selOperacaoAtiva');
+  const cur = sel.value;
+
+  // IDs de operações que possuem ao menos um terno com origem/destino = armazemAtivo
+  const opsComTerno = new Set();
+  stateTernos.forEach(t => {
+    if (ternoPertenceAoArmazem(t, armazemAtivo) && t.operacao_id) {
+      opsComTerno.add(t.operacao_id);
+    }
+  });
+
+  stateOperacoesFiltradas = stateOperacoesAtivas.filter(op => {
+    if (opsComTerno.has(op.id)) return true;
+    if (Array.isArray(op.ternos) && op.ternos.some(t => ternoPertenceAoArmazem(t, armazemAtivo))) return true;
+    return false;
+  });
+
+  if (stateOperacoesFiltradas.length === 0) {
+    sel.innerHTML = `<option value="">Nenhum navio com terno ${esc(armazemAtivo)} ativo</option>`;
+  } else {
+    sel.innerHTML = stateOperacoesFiltradas.map(op =>
+      `<option value="${op.id}">🚢 ${esc(op.navio)} — ${esc(op.produto)} (${esc(op.empresa)})</option>`
+    ).join('');
+    if (cur && stateOperacoesFiltradas.some(o => o.id === cur)) sel.value = cur;
+  }
+
+  renderSelectPeriodos();
+}
+
+function renderSelectPeriodos() {
+  const opId = document.getElementById('selOperacaoAtiva').value;
+  const selPer = document.getElementById('selPeriodoAtivo');
+  const curPer = selPer.value;
+
+  if (!opId) {
+    selPer.innerHTML = `<option value="">Selecione um navio primeiro</option>`;
+    return;
+  }
+
+  const periodosOp = statePeriodos
+    .filter(p => p.operacao_id === opId)
+    .sort((a, b) => String(b.criado_em || b.data || '').localeCompare(String(a.criado_em || a.data || '')));
+
+  if (periodosOp.length === 0) {
+    selPer.innerHTML = `<option value="">Nenhum período cadastrado nesta operação</option>`;
+    return;
+  }
+
+  selPer.innerHTML = periodosOp.map(p =>
+    `<option value="${p.id}">${esc(formatarLabelPeriodo(p))}</option>`
+  ).join('');
+
+  if (curPer && periodosOp.some(p => p.id === curPer)) {
+    selPer.value = curPer;
+  } else {
+    // Sugere automaticamente o período aberto/ativo mais recente
+    const aberto = periodosOp.find(p => String(p.status || '').toLowerCase() !== 'encerrado');
+    if (aberto) selPer.value = aberto.id;
+  }
+}
+
 function iniciarListenersPortal() {
   if (unsubOps) unsubOps();
+  if (unsubTernos) unsubTernos();
+  if (unsubPeriodos) unsubPeriodos();
+
   unsubOps = db.collection(COL.OPERACOES).where('status', '==', 'ativa').onSnapshot(snap => {
     stateOperacoesAtivas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
-    const sel = document.getElementById('selOperacaoAtiva');
-    const cur = sel.value;
-    if (stateOperacoesAtivas.length === 0) {
-      sel.innerHTML = `<option value="">Nenhuma operação ativa no momento</option>`;
-    } else {
-      sel.innerHTML = stateOperacoesAtivas.map(op =>
-        `<option value="${op.id}">🚢 ${esc(op.navio)} — ${esc(op.produto)} (${esc(op.empresa)})</option>`
-      ).join('');
-      if (cur && stateOperacoesAtivas.some(o => o.id === cur)) sel.value = cur;
-    }
+    renderSelectOperacoes();
   });
+
+  unsubTernos = db.collection(COL.TERNOS).onSnapshot(snap => {
+    stateTernos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderSelectOperacoes();
+  });
+
+  unsubPeriodos = db.collection(COL.PERIODOS).onSnapshot(snap => {
+    statePeriodos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderSelectPeriodos();
+  });
+
   escutarTicketsEnviados();
 }
 
@@ -665,12 +768,13 @@ function renderListaEnviados(lista) {
   document.getElementById('lblQtdEnviados').textContent = `${lista.length} ticket(s)`;
   const tbody = document.getElementById('tbodyEnviados');
   if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Nenhum ticket enviado por ${esc(armazemAtivo)} ainda.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">Nenhum ticket enviado por ${esc(armazemAtivo)} ainda.</td></tr>`;
     return;
   }
   tbody.innerHTML = lista.map(t => `
     <tr>
       <td><strong>${esc(t.navio || '—')}</strong></td>
+      <td>${esc(t.periodo_label || '—')}</td>
       <td><strong>${esc(t.ticket_id)}</strong></td>
       <td><strong>${esc(t.placa)}</strong></td>
       <td>${esc(t.entrada || '—')}</td>
@@ -888,8 +992,12 @@ function limparFormularioTicket() {
 document.getElementById('formTicketExterno').addEventListener('submit', async (e) => {
   e.preventDefault();
   const opId = document.getElementById('selOperacaoAtiva').value;
-  const op = stateOperacoesAtivas.find(o => o.id === opId);
+  const op = stateOperacoesFiltradas.find(o => o.id === opId);
   if (!op) { toast('Selecione uma operação ativa.', 'error'); return; }
+
+  const perId = document.getElementById('selPeriodoAtivo').value;
+  const per = statePeriodos.find(p => p.id === perId);
+  if (!per) { toast('Selecione o período de destino.', 'error'); return; }
 
   const btn = document.getElementById('btnEnviarTicket');
   btn.disabled = true;
@@ -899,6 +1007,8 @@ document.getElementById('formTicketExterno').addEventListener('submit', async (e
     const payload = {
       operacao_id: op.id,
       navio: op.navio || '',
+      periodo_id: per.id,
+      periodo_label: formatarLabelPeriodo(per),
       armazem: armazemAtivo,
       ticket_id: document.getElementById('tkNumero').value.trim(),
       placa: document.getElementById('tkPlaca').value.trim().toUpperCase(),
