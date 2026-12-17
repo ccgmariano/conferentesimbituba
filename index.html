@@ -2381,6 +2381,7 @@
     <form id="formPesagem">
       <input type="hidden" id="pesEditId" />
       <input type="hidden" id="pesOrigemRegistro" value="poseidon" />
+      <input type="hidden" id="pesExtTicketDocId" value="" />
       <div class="form-grid">
         <div class="form-group" id="wrapPesTicket">
           <label>Ticket *</label>
@@ -5214,10 +5215,22 @@ function renderDashboardIntegrado() {
 // ============================================================================
 // 9. CAPTURA POSEIDON (FILTRADA + BOTÕES POR TERNO) & CONFERÊNCIA
 // ============================================================================
+function getTicketsExternosVisiveisNoPeriodo() {
+  const periodoAtualId = periodoAtivo ? periodoAtivo.id : '';
+  return stateTicketsExternos.filter(r => {
+    const st = String(r.status || 'pendente').toLowerCase();
+    // Se já foi conferido em OUTRO período, não exibe neste período
+    if (st === 'conferido' && r.conferido_periodo_id && periodoAtualId && r.conferido_periodo_id !== periodoAtualId) {
+      return false;
+    }
+    return true;
+  });
+}
+
 function getRegistrosCapturaCombinados() {
   const mapa = new Map();
-  // Tickets de armazéns externos (TERFER/SANRY) em tempo real
-  stateTicketsExternos.forEach(r => {
+  // Tickets de armazéns externos (TERFER/SANRY) em tempo real — fila única do navio
+  getTicketsExternosVisiveisNoPeriodo().forEach(r => {
     const tk = String(r.ticket_id || '').trim();
     if (!tk) return;
     mapa.set('EXT_' + tk, r);
@@ -5237,17 +5250,20 @@ function atualizarStatusBoxPesagens() {
   const statusBox = document.getElementById('poseidonStatusBox');
   if (!statusBox) return;
   const armExternos = getArmazensExternosDosTernos();
-  const qtdExt = stateTicketsExternos.length;
+  const extVisiveis = getTicketsExternosVisiveisNoPeriodo();
+  const conferidosSet = getTicketsConferidosSet();
+  const qtdExtPend = extVisiveis.filter(r => String(r.status || 'pendente').toLowerCase() !== 'conferido' && !conferidosSet.has(String(r.ticket_id || '').trim())).length;
+  const qtdExt = extVisiveis.length;
   const qtdPos = statePoseidonRegistros.length;
 
   statusBox.className = 'alert alert-info';
   if (armExternos.length > 0) {
     const listaArm = armExternos.join(' / ');
-    statusBox.innerHTML = `🏭 <strong>Recepção em tempo real ativa (${esc(listaArm)}):</strong> <strong>${qtdExt}</strong> ticket(s) recebido(s) do Portal Armazém` +
-      (qtdPos > 0 ? ` • <strong>${qtdPos}</strong> ticket(s) sincronizado(s) do Poseidon.` : `. Se também operar pelo Porto, clique em <strong>Sincronizar Pesagens</strong>.`);
+    statusBox.innerHTML = `🏭 <strong>Fila em tempo real ativa (${esc(listaArm)}):</strong> <strong>${qtdExtPend}</strong> pendente(s) na fila do navio (${qtdExt} neste turno)` +
+      (qtdPos > 0 ? ` • <strong>${qtdPos}</strong> do Poseidon.` : `. Tickets não lançados passam automaticamente para o próximo período.`);
   } else if (qtdPos > 0 || qtdExt > 0) {
     statusBox.innerHTML = `Sincronizado: <strong>${qtdPos}</strong> ticket(s) do Poseidon` +
-      (qtdExt > 0 ? ` + <strong>${qtdExt}</strong> ticket(s) de Armazém Externo.` : '.');
+      (qtdExt > 0 ? ` + <strong>${qtdExtPend}</strong> pendente(s) de Armazém Externo.` : '.');
   } else {
     statusBox.innerHTML = 'Clique em <strong>Sincronizar Pesagens</strong> para buscar as pesagens do navio neste intervalo de horário (tickets de TERFER/SANRY chegam automaticamente em tempo real).';
   }
@@ -5601,6 +5617,7 @@ function abrirModalLancarTicketCoque(ternoIdx = -1) {
 
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'coque';
+  document.getElementById('pesExtTicketDocId').value = '';
   aplicarModoModalPesagem();
   document.getElementById('modalPesagemTitulo').textContent = tCfg
     ? `Lançar Ticket Coque — ${formatarLabelTerno(tCfg, ternosCfg, false)} (P/${tCfg.porao})`
@@ -5639,6 +5656,7 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
     : `Conferir Ticket #${reg.ticket_id}`;
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = reg._is_externo ? ('armazem_' + (reg._fonte || 'externo').toLowerCase()) : 'poseidon';
+  document.getElementById('pesExtTicketDocId').value = reg._is_externo ? (reg._ext_id || '') : '';
   document.getElementById('pesTicket').value = reg.ticket_id || '';
   document.getElementById('pesTicket').disabled = true;
   document.getElementById('pesPlaca').value = reg.placa || '';
@@ -5673,6 +5691,7 @@ function abrirModalManual() {
   document.getElementById('modalPesagemTitulo').textContent = 'Lançamento Manual de Pesagem';
   document.getElementById('pesEditId').value = '';
   document.getElementById('pesOrigemRegistro').value = 'manual';
+  document.getElementById('pesExtTicketDocId').value = '';
   document.getElementById('pesTicket').value = '';
   document.getElementById('pesTicket').disabled = false;
   document.getElementById('pesPlaca').value = '';
@@ -5706,6 +5725,7 @@ function abrirModalEditarConferida(pesId) {
   document.getElementById('modalPesagemTitulo').textContent = `Editar Pesagem ${p.ticket ? '#' + p.ticket : ''}`;
   document.getElementById('pesEditId').value = p.id;
   document.getElementById('pesOrigemRegistro').value = p.origem_registro || 'poseidon';
+  document.getElementById('pesExtTicketDocId').value = p.ext_ticket_doc_id || '';
   document.getElementById('pesTicket').value = p.ticket || '';
   document.getElementById('pesTicket').disabled = false;
   document.getElementById('pesPlaca').value = p.placa || '';
@@ -5792,7 +5812,8 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
     nota, lote, qtde,
     grabadas, peso_grabada_t,
     observacao: document.getElementById('pesObs').value.trim(),
-    origem_registro: document.getElementById('pesOrigemRegistro').value
+    origem_registro: document.getElementById('pesOrigemRegistro').value,
+    ext_ticket_doc_id: document.getElementById('pesExtTicketDocId').value || ''
   };
 
   try {
@@ -5805,6 +5826,16 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
       payload.conferido_por = currentUser ? currentUser.email : '';
       payload.criado_em = new Date().toISOString();
       await db.collection(COL.PESAGENS).add(payload);
+      const extDocId = payload.ext_ticket_doc_id;
+      if (extDocId) {
+        await db.collection(COL.TICKETS_EXTERNOS).doc(extDocId).update({
+          status: 'conferido',
+          conferido_periodo_id: periodoAtivo.id,
+          conferido_periodo_label: formatarTurnoLabelExibicao(periodoAtivo),
+          conferido_em: new Date().toISOString(),
+          conferido_por: currentUser ? currentUser.email : ''
+        }).catch(() => {});
+      }
       toast(ticket ? `Ticket #${ticket} conferido!` : 'Pesagem lançada!', 'success');
     }
     fecharModal('modalPesagem');
@@ -5853,9 +5884,19 @@ async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
       origem_destino: tCfg.origem_destino || '',
       observacao: '',
       origem_registro: reg._is_externo ? ('armazem_' + (reg._fonte || 'externo').toLowerCase()) : 'poseidon',
+      ext_ticket_doc_id: reg._is_externo ? (reg._ext_id || '') : '',
       conferido_por: currentUser ? currentUser.email : '',
       criado_em: new Date().toISOString()
     });
+    if (reg._is_externo && reg._ext_id) {
+      batch.update(db.collection(COL.TICKETS_EXTERNOS).doc(reg._ext_id), {
+        status: 'conferido',
+        conferido_periodo_id: periodoAtivo.id,
+        conferido_periodo_label: formatarTurnoLabelExibicao(periodoAtivo),
+        conferido_em: new Date().toISOString(),
+        conferido_por: currentUser ? currentUser.email : ''
+      });
+    }
     count++;
   });
 
@@ -5916,9 +5957,29 @@ function atualizarBotoesMassaConf() {
   document.getElementById('btnExcluirMassa').classList.toggle('hidden', qtd === 0);
 }
 
+function encontrarExtTicketIdPorPesagem(p) {
+  if (!p) return '';
+  if (p.ext_ticket_doc_id) return p.ext_ticket_doc_id;
+  if (String(p.origem_registro || '').startsWith('armazem') && p.ticket) {
+    const match = stateTicketsExternos.find(t => String(t.ticket_id || '').trim() === String(p.ticket).trim());
+    if (match && match._ext_id) return match._ext_id;
+  }
+  return '';
+}
+
 async function excluirPesagemUnica(id) {
   if (!confirm('Remover esta pesagem conferida?')) return;
+  const p = statePesagensPeriodo.find(x => x.id === id);
+  const extId = encontrarExtTicketIdPorPesagem(p);
   await db.collection(COL.PESAGENS).doc(id).delete();
+  if (extId) {
+    await db.collection(COL.TICKETS_EXTERNOS).doc(extId).update({
+      status: 'pendente',
+      conferido_periodo_id: '',
+      conferido_periodo_label: '',
+      conferido_em: ''
+    }).catch(() => {});
+  }
   toast('Pesagem removida.', 'success');
 }
 
@@ -5926,7 +5987,19 @@ async function excluirSelecionadosConf() {
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0 || !confirm(`Confirma excluir ${ids.length} pesagem(ns)?`)) return;
   const batch = db.batch();
-  ids.forEach(id => batch.delete(db.collection(COL.PESAGENS).doc(id)));
+  ids.forEach(id => {
+    batch.delete(db.collection(COL.PESAGENS).doc(id));
+    const p = statePesagensPeriodo.find(x => x.id === id);
+    const extId = encontrarExtTicketIdPorPesagem(p);
+    if (extId) {
+      batch.update(db.collection(COL.TICKETS_EXTERNOS).doc(extId), {
+        status: 'pendente',
+        conferido_periodo_id: '',
+        conferido_periodo_label: '',
+        conferido_em: ''
+      });
+    }
+  });
   await batch.commit();
   toast(`${ids.length} pesagem(ns) excluída(s).`, 'success');
 }
