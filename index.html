@@ -569,6 +569,190 @@
       gap: 14px;
       margin-bottom: 12px;
     }
+    .dash-viz-stage {
+      position: relative;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 10px 12px 10px 12px;
+    }
+    .dash-viz-stage.mode-navio {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .dash-viz-stage.mode-barras,
+    .dash-viz-stage.mode-tabela {
+      background: #ffffff;
+      padding: 12px 14px 14px 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .dash-viz-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .dash-viz-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .dash-viz-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .dash-viz-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .dash-viz-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #0369a1;
+    }
+    .dash-bars-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .dash-bars-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 14px;
+      min-height: 225px;
+      padding: 16px 10px 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dash-bar-col {
+      flex: 1 1 0;
+      min-width: 72px;
+      max-width: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .dash-bar-stack {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .dash-bar-rest {
+      background: #cbd5e1;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px 4px 0 0;
+      font-variant-numeric: tabular-nums;
+      padding: 0 3px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .dash-bar-real {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      padding: 0 3px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .dash-bar-real.over { background: #d97706; }
+    .dash-bar-zero {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .dash-bar-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .dash-bars-legend {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .dash-num-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-num-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+    }
+    .dash-num-table th:first-child { text-align: left; }
+    .dash-num-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+      color: #334155;
+      font-weight: 600;
+    }
+    .dash-num-table td:first-child {
+      text-align: left;
+      font-weight: 800;
+      font-size: 11px;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .dash-num-table tr.row-acum td {
+      background: #dbeafe;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .dash-num-table tr.row-saldo td {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    .dash-num-table td.col-total,
+    .dash-num-table th.col-total {
+      background: rgba(15, 23, 42, 0.04);
+      font-weight: 800;
+      color: var(--dark);
+    }
     .ship-float-box {
       background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid var(--border-light);
@@ -5135,6 +5319,20 @@ function atualizarKPIs() {
   renderDashboardIntegrado();
 }
 
+let dashVizMode = (function() {
+  try {
+    const saved = localStorage.getItem('imb_ops_dash_view_mode');
+    return ['navio', 'barras', 'tabela'].includes(saved) ? saved : 'navio';
+  } catch (e) { return 'navio'; }
+})();
+
+function setDashVizMode(mode) {
+  if (!['navio', 'barras', 'tabela'].includes(mode)) return;
+  dashVizMode = mode;
+  try { localStorage.setItem('imb_ops_dash_view_mode', mode); } catch (e) {}
+  renderDashboardIntegrado();
+}
+
 function renderDashboardIntegrado() {
   const box = document.getElementById('dashNavioIntegrado');
   if (!box || !operacaoAtiva || !periodoAtivo) return;
@@ -5516,6 +5714,103 @@ function renderDashboardIntegrado() {
       </div>
     </div>`;
 
+  const modosMeta = {
+    navio: { label: '🚢 Navio', titulo: '' },
+    barras: { label: '📊 Barras', titulo: '▾ Gráfico da Operação por Porão' },
+    tabela: { label: '🔢 Tabela', titulo: '▾ Resumo da Operação por Porão' }
+  };
+  const switcherBtnsHtml = ['navio', 'barras', 'tabela']
+    .filter(m => m !== dashVizMode)
+    .map(m => `<button type="button" class="dash-viz-btn no-print" onclick="setDashVizMode('${m}')">${modosMeta[m].label}</button>`)
+    .join('');
+
+  let visualStageContent = '';
+  if (dashVizMode === 'barras') {
+    const maxHoldBarT = Math.max(10, ...holds.map(h => Math.max(h.previstoT, (acumKgPorPorao[h.porao] || 0) / 1000)));
+    const barsHtml = holds.map(h => {
+      const acumT = (acumKgPorPorao[h.porao] || 0) / 1000;
+      const restT = Math.max(0, h.previstoT - acumT);
+      const isOver = h.previstoT > 0 && acumT > h.previstoT;
+      const hReal = acumT > 0 ? Math.max(20, Math.round((acumT / maxHoldBarT) * 168)) : 0;
+      const hRest = restT > 0 ? Math.max(20, Math.round((restT / maxHoldBarT) * 168)) : 0;
+      return `
+        <div class="dash-bar-col">
+          <div class="dash-bar-stack">
+            ${restT > 0 ? `<div class="dash-bar-rest" style="height:${hRest}px;" title="A Realizar: ${fmtTonDireto(restT)} t">${fmtTonDireto(restT)}</div>` : ''}
+            ${acumT > 0 ? `<div class="dash-bar-real ${isOver ? 'over' : ''}" style="height:${hReal}px;border-radius:${restT > 0 ? '0' : '4px 4px 0 0'};" title="Realizado: ${fmtTonDireto(acumT)} t">${fmtTonDireto(acumT)}</div>` : ''}
+            ${acumT === 0 && restT === 0 ? `<div class="dash-bar-zero">0,000</div>` : ''}
+          </div>
+          <div class="dash-bar-lbl">PORÃO ${esc(h.porao)}</div>
+        </div>`;
+    }).join('');
+
+    visualStageContent = `
+      <div class="dash-bars-scroll">
+        <div class="dash-bars-wrap">${barsHtml}</div>
+      </div>
+      <div class="dash-bars-legend">
+        <span style="display:inline-block;width:10px;height:10px;background:#cbd5e1;border-radius:50%;margin-right:5px;vertical-align:middle;"></span>A Realizar
+        <span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:50%;margin:0 5px 0 16px;vertical-align:middle;"></span>Realizado
+      </div>`;
+  } else if (dashVizMode === 'tabela') {
+    const thPoroes = holds.map(h => `<th>PORÃO ${esc(h.porao)}</th>`).join('');
+    const tdPrev = holds.map(h => `<td>${fmtTonDireto(h.previstoT)}</td>`).join('');
+    const tdPer = holds.map(h => `<td>${fmtTonDireto((perKgPorPorao[h.porao] || 0) / 1000)}</td>`).join('');
+    const tdAcum = holds.map(h => `<td>${fmtTonDireto((acumKgPorPorao[h.porao] || 0) / 1000)}</td>`).join('');
+    const tdSaldo = holds.map(h => {
+      const s = h.previstoT - ((acumKgPorPorao[h.porao] || 0) / 1000);
+      return `<td style="color:${s < 0 ? '#b91c1c' : '#15803d'};">${fmtTonDireto(s)}</td>`;
+    }).join('');
+
+    visualStageContent = `
+      <div class="table-wrap" style="border-radius:8px;">
+        <table class="dash-num-table">
+          <thead>
+            <tr>
+              <th>Métrica (t)</th>
+              ${thPoroes}
+              <th class="col-total">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PREVISTO</td>
+              ${tdPrev}
+              <td class="col-total">${fmtTonDireto(totalPrevistoT)}</td>
+            </tr>
+            <tr>
+              <td>PERÍODO ATUAL</td>
+              ${tdPer}
+              <td class="col-total">${fmtTonDireto(totalPeriodoT)}</td>
+            </tr>
+            <tr class="row-acum">
+              <td>ACUMULADO</td>
+              ${tdAcum}
+              <td class="col-total">${fmtTonDireto(totalAcumT)}</td>
+            </tr>
+            <tr class="row-saldo">
+              <td>SALDO = (Previsto - Acumulado)</td>
+              ${tdSaldo}
+              <td class="col-total" style="color:${saldoGeralT < 0 ? '#b91c1c' : '#15803d'};">${fmtTonDireto(saldoGeralT)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    visualStageContent = `
+      <div class="ship-assembly-scroll">
+        <div class="ship-assembly">
+          ${bowSvg}
+          <div class="ship-midbody-block">
+            <div class="ship-mid-columns">${holdColsHtml}</div>
+            <div class="ship-mid-keel"></div>
+          </div>
+          ${sternSvg}
+        </div>
+        <div class="ship-waterline-bar"></div>
+      </div>`;
+  }
+
   box.innerHTML = `
     <div class="ship-viz-section">
       <div class="ship-viz-top">
@@ -5531,16 +5826,12 @@ function renderDashboardIntegrado() {
         </div>
       </div>
 
-      <div class="ship-assembly-scroll">
-        <div class="ship-assembly">
-          ${bowSvg}
-          <div class="ship-midbody-block">
-            <div class="ship-mid-columns">${holdColsHtml}</div>
-            <div class="ship-mid-keel"></div>
-          </div>
-          ${sternSvg}
+      <div class="dash-viz-stage mode-${dashVizMode}">
+        <div class="dash-viz-bar-top">
+          <span class="dash-viz-title">${modosMeta[dashVizMode].titulo}</span>
+          <div class="dash-viz-switcher">${switcherBtnsHtml}</div>
         </div>
-        <div class="ship-waterline-bar"></div>
+        ${visualStageContent}
       </div>
     </div>
 
