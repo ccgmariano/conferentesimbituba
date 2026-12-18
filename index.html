@@ -3755,7 +3755,7 @@ async function ensureComboSaved(id) {
     const extras = (reg.getExtraOptions() || []).map(normalizarChave);
     if (extras.includes(norm)) { setComboVal(id, norm); return norm; }
   }
-  const salvo = await cadastrarOpcaoUnica(reg.tipo, raw, false);
+  const salvo = await cadastrarOpcaoUnica(reg.tipo, raw, true);
   setComboVal(id, salvo);
   return salvo;
 }
