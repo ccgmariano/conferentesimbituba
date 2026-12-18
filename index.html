@@ -696,7 +696,7 @@
     }
     .ship-hold-col {
       flex: 1 1 0;
-      min-width: 160px;
+      min-width: 220px;
       display: flex;
       flex-direction: column;
       height: 272px;
@@ -712,7 +712,7 @@
     }
     .hold-crane-svg {
       width: 100%;
-      height: 102px;
+      height: 76px;
       display: block;
       overflow: visible;
     }
@@ -776,34 +776,119 @@
       z-index: 0;
       opacity: 0.45;
     }
-    .hold-cell-content { position: relative; z-index: 1; padding-right: 26px; }
-    .hold-vprog-wrap {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      bottom: 6px;
-      width: 18px;
-      background: #ffffff;
-      border: 2px solid var(--h-main, #0284c7);
-      border-radius: 5px;
-      overflow: hidden;
-      z-index: 2;
+    .hold-cell-content {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+      justify-content: space-between;
+      height: 100%;
+      gap: 6px;
     }
-    .hold-vprog-fill {
+    .hold-previsto-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--dark);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .hold-hprog-track {
+      position: relative;
       width: 100%;
-      background: linear-gradient(180deg, var(--h-main, #0284c7) 0%, #0369a1 100%);
-      transition: height 0.35s ease;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
     }
-    .hold-vprog-fill.done {
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    .hold-hprog-fill {
+      height: 100%;
+      background: var(--h-main, #0284c7);
+      transition: width 0.35s ease;
     }
-    .hold-vprog-fill.over {
-      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    .hold-hprog-fill.done { background: #16a34a; }
+    .hold-hprog-fill.over { background: #d97706; }
+    .hold-hprog-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.92);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 0 6px;
     }
+    .hold-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .hold-q-periodo {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .hold-q-periodo .hq-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .hold-q-periodo .hq-val {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #0369a1;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .hold-q-saldo {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: right;
+      padding: 4px 7px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 6px;
+    }
+    .hold-q-saldo.over {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .hold-q-saldo .hq-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      color: #b45309;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .hold-q-saldo.over .hq-lbl { color: #b91c1c; }
+    .hold-q-saldo .hq-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .hold-q-saldo.over .hq-val { color: #b91c1c; }
     /* ================= CONSOLIDADO EMPRESA (ABA 6) ================= */
     .cons-header-bar {
       display: grid;
@@ -1837,8 +1922,8 @@
               <span class="badge badge-blue" id="confBadgeTipo">OPERAÇÃO</span>
               <span class="badge badge-green" id="confBadgePeriodoStatus">PERÍODO CORRENTE</span>
             </div>
-            <h2 id="confTituloNavio" style="font-size:19px;">Navio —</h2>
-            <div id="confSubtituloPeriodo" style="font-size: 16px; font-weight: 800; color: var(--dark); margin-top: 4px;">Empresa • Produto • Período</div>  
+            <h2 id="confTituloNavio" style="font-size:23px;">Navio —</h2>
+            <div class="subtitle" id="confSubtituloPeriodo">Empresa • Produto • Período</div>
           </div>
           <div class="flex-gap no-print">
             <button class="btn btn-sm btn-outline" title="Relatório Diário deste período" onclick="abrirRelatoriosDaOperacaoAtiva('diario')">📄 Diário</button>
@@ -4015,11 +4100,8 @@ document.getElementById('formOperacao').addEventListener('submit', async (e) => 
 });
 
 async function alternarStatusOperacao(opId) {
-  const op = getOperacoesConsolidadoPermitidas().find(o => o.id === opId);
-  if (!op) {
-    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Nenhuma operação disponível para visualização.</div>`;
-    return;
-  }
+  const op = stateOperacoes.find(o => o.id === opId);
+  if (!op) return;
   const encerrando = (op.status || 'ativa') === 'ativa';
   if (encerrando && !confirm(`Encerrar a operação "${op.navio}"? Ela sairá da tela inicial (Ativas), mas todos os dados e relatórios continuam salvos e acessíveis em Encerradas / Relatórios.`)) {
     return;
@@ -4375,10 +4457,15 @@ function atualizarCabecalhoPeriodoAtivo() {
   if (boxPos) boxPos.classList.toggle('hidden', isCoque);
   if (lblTabPos) lblTabPos.textContent = isCoque ? '🪣 Grabadas & Lançamento' : '📡 Captura de Pesagens';
 
+  const hIni = fmtHora(periodoAtivo.inicio);
+  const hFimRaw = fmtHora(periodoAtivo.fim);
+  const hFimMap = { '12:59': '13:00', '18:59': '19:00', '00:59': '01:00', '06:59': '07:00' };
+  const hFim = hFimMap[hFimRaw] || hFimRaw;
+  const txtBadge = `${fmtDataBR(periodoAtivo.data)} • PERÍODO: ${hIni} às ${hFim}`;
+
   const badgeSt = document.getElementById('confBadgePeriodoStatus');
-  if (corrente) { badgeSt.className = 'badge badge-green'; badgeSt.textContent = 'PERÍODO CORRENTE'; }
-  else if (encerrado) { badgeSt.className = 'badge badge-gray'; badgeSt.textContent = 'PERÍODO ENCERRADO (EDITÁVEL)'; }
-  else { badgeSt.className = 'badge badge-amber'; badgeSt.textContent = 'PERÍODO ANTERIOR (EDITÁVEL)'; }
+  badgeSt.className = corrente ? 'badge badge-green' : (encerrado ? 'badge badge-gray' : 'badge badge-amber');
+  badgeSt.textContent = txtBadge;
 
   document.getElementById('bannerPeriodoAnterior').classList.toggle('hidden', corrente);
   const btnToggleSt = document.getElementById('btnToggleStatusPeriodo');
@@ -4393,9 +4480,7 @@ function atualizarCabecalhoPeriodoAtivo() {
   if (btnEnvEnc) btnEnvEnc.textContent = encerrado ? '✉️ Enviar E-mails (Turno Encerrado)' : '✉️ Enviar E-mails e Encerrar Período';
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
 
-  const eqCount = Array.isArray(periodoAtivo.equipe) ? periodoAtivo.equipe.length : 0;
-  document.getElementById('confSubtituloPeriodo').textContent =
-    `${operacaoAtiva.empresa} • ${formatarTurnoLabelExibicao(periodoAtivo)} • Equipe: ${eqCount}`;
+  document.getElementById('confSubtituloPeriodo').textContent = operacaoAtiva.empresa || '';
 }
 
 // --- MÚLTIPLOS TERNOS CONFIGURADOS NO PERÍODO ---
@@ -5183,12 +5268,7 @@ function renderDashboardIntegrado() {
         <path d="M 35 276 L 124 276 L 124 278 L 35 278 Z" fill="#ffffff" />
         <path d="M 35 278 L 124 278 L 124 287 L 26 287 C 14 287, 14 278, 28 278 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2" />
       </svg>
-      <div class="bow-labels-overlay">
-        <div class="bow-lbl-row">Previsto</div>
-        <div class="bow-lbl-row lbl-per">No período</div>
-        <div class="bow-lbl-row">Acumulado</div>
-        <div class="bow-lbl-row lbl-sal">Saldo</div>
-      </div>
+
     </div>`;
 
   // SVG da POPA / CASARIA (Direita — alinhada aos 288px: convés em y=108, quilha em y=272..288)
@@ -5304,27 +5384,40 @@ function renderDashboardIntegrado() {
       return `<span class="hold-terno-chip" style="--t-main:${pT.main};">${esc(formatarLabelTerno(t, ternosCfg, false))}</span>`;
     }).join('');
 
+    const fillClass = pct >= 100 && h.previstoT > 0 ? (saldoT < 0 ? 'over' : 'done') : '';
+    const acumLabel = h.previstoT > 0
+      ? `Acumulado: ${fmtTonDireto(acumT)} t (${pct.toFixed(1)}%)`
+      : `Acumulado: ${fmtTonDireto(acumT)} t`;
+
     return `
       <div class="ship-hold-col">
         <div class="hold-top-deck">
           ${craneHtml}
+          <div class="hold-previsto-pill">Previsto: ${fmtTonClean(h.previstoT)} t</div>
           <div class="hold-hatch-coaming ${operando ? 'open-hatch' : ''}"></div>
         </div>
         <div class="hold-hull-box">
-          <div class="hold-cell ${operando ? 'operating' : ''}" style="--h-main:${pal.main};--h-fill:${operando ? pal.main + '18' : 'rgba(148,163,184,0.14)'};">
-            <div class="hold-vprog-wrap" title="Progresso do Porão ${esc(h.porao)}: ${pct.toFixed(1)}%">
-              <div class="hold-vprog-fill ${pct >= 100 && h.previstoT > 0 ? (saldoT < 0 ? 'over' : 'done') : ''}" style="height:${fillH.toFixed(1)}%;"></div>
-            </div>
+          <div class="hold-cell ${operando ? 'operating' : ''}" style="--h-main:${pal.main};">
             <div class="hold-cell-content">
               <div class="hold-head">
                 <span class="hold-name">PORÃO ${esc(h.porao)}</span>
                 <span class="hold-status-tag">${statusTxt}</span>
               </div>
-              <div class="hold-metrics">
-                <div class="hm-row" title="Previsto"><span class="hm-val">${fmtTonClean(h.previstoT)} t</span></div>
-                <div class="hm-row" title="No período"><span class="hm-val per">${fmtTonDireto(perT)} t</span></div>
-                <div class="hm-row" title="Acumulado"><span class="hm-val">${fmtTonDireto(acumT)} t${h.previstoT > 0 ? `<span class="hm-pct">(${pct.toFixed(1)}%)</span>` : ''}</span></div>
-                <div class="hm-row" title="Saldo"><span class="hm-val ${saldoT < 0 ? 'sal-over' : 'sal'}">${fmtTonDireto(saldoT)} t</span></div>
+
+              <div class="hold-hprog-track" title="${esc(acumLabel)}">
+                <div class="hold-hprog-fill ${fillClass}" style="width:${fillH.toFixed(1)}%;"></div>
+                <div class="hold-hprog-text">${esc(acumLabel)}</div>
+              </div>
+
+              <div class="hold-bottom-grid">
+                <div class="hold-q-periodo">
+                  <span class="hq-lbl">No período</span>
+                  <span class="hq-val">${fmtTonDireto(perT)} t</span>
+                </div>
+                <div class="hold-q-saldo ${saldoT < 0 ? 'over' : ''}">
+                  <span class="hq-lbl">${saldoT < 0 ? 'Excedente' : 'Saldo restante'}</span>
+                  <span class="hq-val">${fmtTonDireto(saldoT)} t</span>
+                </div>
               </div>
             </div>
             ${chips ? `<div class="hold-terno-tags">${chips}</div>` : ''}
@@ -8654,8 +8747,11 @@ async function renderConsolidadoEmpresa() {
     box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Selecione uma operação acima para visualizar o relatório consolidado.</div>`;
     return;
   }
-  const op = stateOperacoes.find(o => o.id === opId);
-  if (!op) return;
+  const op = getOperacoesConsolidadoPermitidas().find(o => o.id === opId);
+  if (!op) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:32px;">Nenhuma operação disponível para visualização.</div>`;
+    return;
+  }
 
   box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:28px;">⏳ Carregando dados consolidados de <strong>${esc(op.navio)}</strong>...</div>`;
 
