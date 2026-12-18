@@ -5693,9 +5693,19 @@ function renderDashboardIntegrado() {
     return `<div class="balanco-seg" style="width:${w.toFixed(1)}%;background:${tc.pal.main};" title="${esc(tc.label)}: ${fmtTon(tc.kg)} t"></div>`;
   }).join('');
 
-  const legendaBalanco = ternoCardsData.filter(tc => tc.kg > 0).map(tc =>
-    `<span style="font-size:11px;font-weight:700;color:${tc.pal.text};">${esc(tc.label)}: ${fmtTon(tc.kg)} t</span>`
-  ).join(' • ');
+    const gruposBalanco = {};
+  ternoCardsData.filter(tc => tc.kg > 0).forEach(tc => {
+    const k = normalizarChave(tc.terno);
+    if (!gruposBalanco[k]) gruposBalanco[k] = [];
+    gruposBalanco[k].push(
+      `<span style="font-size:14px;font-weight:800;color:${tc.pal.text};">${esc(tc.label)}: ${fmtTon(tc.kg)} t</span>`
+    );
+  });
+  const chavesBal = Object.keys(gruposBalanco).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const legendaBalanco = chavesBal.map((k, idx) => {
+    const align = idx === 0 ? 'left' : (idx === chavesBal.length - 1 ? 'right' : 'center');
+    return `<div style="text-align:${align};">${gruposBalanco[k].join(' <span style="color:#94a3b8;">•</span> ')}</div>`;
+  }).join('');
 
   const balancoCardHtml = `
     <div class="terno-perf-card is-balanco">
@@ -5707,11 +5717,14 @@ function renderDashboardIntegrado() {
         <span class="badge badge-blue">${ritmoTotalTH.toFixed(1).replace('.', ',')} t/h</span>
       </div>
       <div class="balanco-stack">${segsHtml}</div>
-      <div style="font-size:11px;color:var(--text-muted);min-height:16px;">${legendaBalanco || 'Aguardando primeiras pesagens do turno.'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:20px;font-size:14px;color:var(--text-muted);">
+        ${legendaBalanco || 'Aguardando primeiras pesagens do turno.'}
+      </div>
       <div class="tp-last">
         Eficiência: <strong>${eficPct}%</strong> • Paralisações: <strong>${totalMinPar} min</strong> (${stateParalisacoesPeriodo.length} ocorr.)
       </div>
     </div>`;
+
 
   const modosMeta = {
     navio: { label: '🚢 Navio', titulo: '' },
