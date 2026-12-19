@@ -924,8 +924,8 @@
     .ship-assembly {
       display: flex;
       align-items: stretch;
-      min-width: 760px;
-      width: 100%;
+      min-width: 100%;
+      width: max-content;
       position: relative;
     }
     .ship-bow-wrap {
@@ -968,11 +968,11 @@
       display: block;
     }
     .ship-midbody-block {
-      flex: 1 1 auto;
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
       height: 288px;
-      min-width: 0;
+      min-width: max-content;
     }
     .ship-mid-columns {
       display: flex;
@@ -5704,10 +5704,10 @@ function renderDashboardIntegrado() {
     const saldoT = h.previstoT - acumT;
     const pct = h.previstoT > 0 ? (acumT / h.previstoT) * 100 : (acumT > 0 ? 100 : 0);
     const tList = ternosPorPorao[h.porao] || [];
-    const operando = tList.length > 0 || perT > 0;
+    const operando = tList.length > 0;
     const principal = tList[0] || { terno: '1', porao: h.porao };
     const pal = tList.length > 0 ? getPaletaTerno(principal.terno) : { main: '#0284c7', hover: '#0369a1', soft: '#e0f2fe' };
-    const statusTxt = operando ? 'EM OPERAÇÃO' : (pct >= 100 && h.previstoT > 0 ? 'CONCLUÍDO' : 'AGUARDANDO');
+    const statusBadgeHtml = operando ? '<span class="hold-status-tag">EM OPERAÇÃO</span>' : '';
     const fillH = Math.min(100, Math.max(0, pct));
 
     // Guindaste treliçado posicionado exatamente no centro acima deste porão
@@ -5773,7 +5773,7 @@ function renderDashboardIntegrado() {
             <div class="hold-cell-content">
               <div class="hold-head">
                 <span class="hold-name">PORÃO ${esc(h.porao)}</span>
-                <span class="hold-status-tag">${statusTxt}</span>
+                ${statusBadgeHtml}
               </div>
 
               <div class="hold-hprog-track" title="${esc(acumLabel)}">
