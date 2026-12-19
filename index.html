@@ -416,6 +416,108 @@
       border-left-style: double;
       border-left-width: 5px;
     }
+    /* ================= LANÇAMENTO AUTOMÁTICO (ADMIN) ================= */
+    .auto-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .auto-mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .auto-mode-btn.active {
+      background: var(--dark);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+    }
+    .auto-mode-btn.active.is-auto {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .auto-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #166534;
+    }
+    .auto-status-strip.is-warn {
+      background: #fefce8;
+      border-color: #fde047;
+      color: #92400e;
+    }
+    .btn-placas-terno {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn-placas-terno:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #0369a1;
+    }
+    .btn-placas-terno.has-placas {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+    .btn-placas-terno.is-demais {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #15803d;
+    }
+    .placas-chips-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 135px;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      margin-top: 8px;
+    }
+    .placa-chip {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+    .placa-chip.conflict {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
     .terno-dot {
       display: inline-block;
       width: 9px;
@@ -2132,7 +2234,30 @@
             <span style="font-size:13px;font-weight:800;color:var(--dark);">⚡ Ternos de Lançamento Rápido</span>
             <span class="subtitle" id="lblQtdTernosCfg" style="margin-left:8px;">0 terno(s) ativo(s)</span>
           </div>
-          <button type="button" class="btn btn-dark btn-sm" onclick="abrirModalCriarTerno()">+ Criar Ternos</button>
+          <div class="flex-gap">
+            <div id="adminAutoModeWrap" class="auto-mode-switch hidden" title="Modo exclusivo Admin para testes de lançamento automático">
+              <button type="button" class="auto-mode-btn active" id="btnModoNormal" onclick="setModoLancamentoAutomatico(false)">✋ Normal</button>
+              <button type="button" class="auto-mode-btn" id="btnModoAuto" onclick="setModoLancamentoAutomatico(true)">🤖 Automático</button>
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="abrirModalCriarTerno()">+ Criar Ternos</button>
+          </div>
+        </div>
+        <div id="autoConfigBar" class="auto-status-strip hidden">
+          <div class="flex-gap" style="gap:8px;">
+            <span id="autoStatusLabel"><span class="status-dot-online"></span><strong>Lançamento Automático Ativo</strong></span>
+            <span id="autoCountdownLabel" style="font-variant-numeric:tabular-nums;font-weight:700;">—</span>
+          </div>
+          <div class="flex-gap" style="gap:6px;">
+            <label for="selAutoIntervalo" style="margin:0;font-size:11px;color:inherit;">Intervalo:</label>
+            <select id="selAutoIntervalo" style="width:auto;padding:4px 8px;font-size:12px;font-weight:700;" onchange="alterarIntervaloAuto(this.value)">
+              <option value="1">1 min</option>
+              <option value="2" selected>2 min</option>
+              <option value="3">3 min</option>
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+            </select>
+            <button type="button" class="btn btn-xs btn-success" id="btnAutoVarrerAgora" onclick="executarVarreduraAutomatica(true)">▶ Varrer agora</button>
+          </div>
         </div>
         <div id="listaTernosConfig" class="ternos-config-list hidden" style="margin-top:10px;padding-top:10px;"></div>
       </div>
@@ -2952,6 +3077,41 @@
       <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="fecharModal('modalEditarTerno')">Cancelar</button>
         <button type="submit" class="btn btn-success">Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PLACAS DO TERNO (LANÇAMENTO AUTOMÁTICO) ==================== -->
+<div id="modalPlacasTerno" class="modal-backdrop">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-header">
+      <h3 id="modalPlacasTernoTitulo">📋 Placas do Terno</h3>
+      <button class="btn btn-sm btn-outline" onclick="fecharModal('modalPlacasTerno')">✕</button>
+    </div>
+    <form id="formPlacasTerno">
+      <input type="hidden" id="placasTernoIdx" />
+      <div class="subcard" style="margin-bottom:12px;">
+        <label class="email-chk-item" style="margin:0;border-color:#86efac;background:#f0fdf4;">
+          <input type="checkbox" id="chkReceberDemaisPlacas" onchange="atualizarPreviewPlacasModal()" />
+          <span><strong>Receber todas as demais placas</strong> (exceto as listadas nos outros ternos)</span>
+        </label>
+        <div id="avisoDemaisOutroTerno" class="subtitle hidden" style="margin-top:6px;color:#b45309;font-weight:700;"></div>
+      </div>
+
+      <div class="form-group" id="wrapTxtPlacasTerno">
+        <label for="txtPlacasTerno">Cole a relação de placas abaixo (qualquer formato: com hífen, espaços, nomes ou uma por linha)</label>
+        <textarea id="txtPlacasTerno" rows="6" placeholder="Ex:&#10;ABC-1234&#10;BRA2E19 - Motorista João&#10;MFF1F27, AMI9496" oninput="atualizarPreviewPlacasModal()"></textarea>
+      </div>
+
+      <div id="previewPlacasTerno"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft-danger btn-sm" onclick="limparPlacasTernoModal()">🗑️ Limpar</button>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-outline" onclick="fecharModal('modalPlacasTerno')">Cancelar</button>
+          <button type="submit" class="btn btn-success">💾 Salvar Placas</button>
+        </div>
       </div>
     </form>
   </div>
@@ -4008,6 +4168,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 });
 
 async function fazerLogout(motivo = 'manual') {
+  pararTimerAutoLancamento();
+  autoLancamentoAtivo = false;
   pararMonitorInatividade();
   await encerrarRegistroAcessoUsuario(motivo);
   encerrarListenersBase();
@@ -4616,6 +4778,8 @@ async function excluirPeriodo(periodoId) {
   if (!confirm('Confirma excluir este período?')) return;
   await db.collection(COL.PERIODOS).doc(periodoId).delete();
   if (periodoAtivo && periodoAtivo.id === periodoId) {
+    pararTimerAutoLancamento();
+    autoLancamentoAtivo = false;
     periodoAtivo = null;
     document.getElementById('navConferencia').classList.add('hidden');
     navegar('operacoes');
@@ -4665,6 +4829,7 @@ function atualizarCabecalhoPeriodoAtivo() {
   document.getElementById('confTituloNavio').textContent = `🚢 ${operacaoAtiva.navio} — ${operacaoAtiva.produto}`;
 
   document.getElementById('confSubtituloPeriodo').textContent = operacaoAtiva.empresa || '';
+  atualizarUIModoAutomatico();
 }
 
 // --- MÚLTIPLOS TERNOS CONFIGURADOS NO PERÍODO ---
@@ -4791,6 +4956,11 @@ function renderTernosConfig() {
           <div class="terno-pill-meta">${esc(t.equipamento || 'Sem equip.')} • ${esc(t.origem_destino || 'Sem origem/dest.')}${Number(t.peso_grabada_t) > 0 ? ` • <strong>Grab: ${fmtTonClean(t.peso_grabada_t)} t</strong>` : ''}</div>
         </div>
         <div class="flex-gap" style="gap:4px;flex-wrap:nowrap;">
+          ${(podeUsarModoAutomatico() && autoLancamentoAtivo)
+            ? (t.receber_demais_placas
+                ? `<button type="button" class="btn-placas-terno is-demais" title="Este terno recebe todas as demais placas não listadas nos outros ternos" onclick="abrirModalPlacasTerno(${idx})">📋 Demais placas</button>`
+                : `<button type="button" class="btn-placas-terno ${(Array.isArray(t.placas) && t.placas.length > 0) ? 'has-placas' : ''}" title="Colar ou editar lista de placas deste terno" onclick="abrirModalPlacasTerno(${idx})">📋 Placas (${Array.isArray(t.placas) ? t.placas.length : 0})</button>`)
+            : ''}
           <button type="button" class="btn btn-xs btn-outline" title="Editar terno" onclick="abrirModalEditarTerno(${idx})">✏️</button>
           <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
         </div>
@@ -5144,6 +5314,10 @@ function somarResumosPeriodos(periodosLista) {
 }
 
 function abrirConferencia(operacaoId, periodoId) {
+  pararTimerAutoLancamento();
+  autoLancamentoAtivo = false;
+  autoUltimaExecStr = '';
+  autoTotalLancadosSessao = 0;
   operacaoAtiva = stateOperacoes.find(o => o.id === operacaoId);
   periodoAtivo = statePeriodos.find(p => p.id === periodoId);
   if (!operacaoAtiva || !periodoAtivo) { toast('Operação ou período não encontrado.', 'error'); return; }
@@ -5910,18 +6084,22 @@ function atualizarStatusBoxPesagens() {
   }
 }
 
-async function capturarPoseidon() {
-  if (!periodoAtivo || !operacaoAtiva) return;
+async function capturarPoseidon(silencioso = false) {
+  if (!periodoAtivo || !operacaoAtiva) return false;
   const statusBox = document.getElementById('poseidonStatusBox');
   const btn = document.getElementById('btnSyncPoseidon');
   const dataInicioBR = isoToPoseidonBR(periodoAtivo.inicio);
   const dataFimBR = isoToPoseidonBR(periodoAtivo.fim);
   const navio = (operacaoAtiva.navio || '').trim();
 
-  btn.disabled = true;
-  btn.textContent = '⏳ Sincronizando...';
-  statusBox.className = 'alert alert-info';
-  statusBox.textContent = `Consultando pesagens para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Sincronizando...';
+  }
+  if (!silencioso && statusBox) {
+    statusBox.className = 'alert alert-info';
+    statusBox.textContent = `Consultando pesagens para ${navio} (${dataInicioBR} até ${dataFimBR})...`;
+  }
 
   try {
     const resp = await fetch(POSEIDON_WORKER_URL, {
@@ -5937,12 +6115,18 @@ async function capturarPoseidon() {
     statePoseidonRegistros = data.registros.filter(isRegistroPoseidonValido);
     atualizarStatusBoxPesagens();
     renderTabelaPoseidon();
+    return true;
   } catch (err) {
-    statusBox.className = 'alert alert-err';
-    statusBox.innerHTML = `Erro ao sincronizar pesagens: <strong>${esc(err.message)}</strong>.`;
+    if (statusBox) {
+      statusBox.className = 'alert alert-err';
+      statusBox.innerHTML = `Erro ao sincronizar pesagens: <strong>${esc(err.message)}</strong>.`;
+    }
+    return false;
   } finally {
-    btn.disabled = false;
-    btn.textContent = '🔄 Sincronizar Pesagens';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🔄 Sincronizar Pesagens';
+    }
   }
 }
 
@@ -9476,6 +9660,430 @@ async function excluirEmpresaAdmin(docId) {
     await carregarEmpresasAdmin();
   } catch (err) {
     toast('Erro ao excluir: ' + err.message, 'error');
+  }
+}
+
+
+// ============================================================================
+// 19. LANÇAMENTO AUTOMÁTICO POR PLACAS (EXCLUSIVO ADMIN)
+// ============================================================================
+let autoLancamentoAtivo = false;
+let autoIntervaloMin = (function() {
+  try {
+    const v = parseInt(localStorage.getItem('imb_ops_auto_interval_min') || '2', 10);
+    return [1, 2, 3, 5, 10].includes(v) ? v : 2;
+  } catch (e) { return 2; }
+})();
+let autoCountdownSeg = 0;
+let autoTickTimer = null;
+let autoVarrendoAgora = false;
+let autoUltimaExecStr = '';
+let autoTotalLancadosSessao = 0;
+
+function podeUsarModoAutomatico() {
+  return Boolean(
+    isAdminUser(currentUser) &&
+    operacaoAtiva &&
+    periodoAtivo &&
+    getModalidadeOp(operacaoAtiva) !== 'coque'
+  );
+}
+
+function normalizarPlaca(raw) {
+  return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function extrairPlacasDeTexto(texto) {
+  const matches = String(texto || '').toUpperCase().match(/\b[A-Z]{3}\s*-?\s*(?:[0-9]{4}|[0-9][A-Z][0-9]{2})\b/g) || [];
+  const set = new Set();
+  matches.forEach(m => {
+    const clean = normalizarPlaca(m);
+    if (clean.length === 7) set.add(clean);
+  });
+  return Array.from(set).sort();
+}
+
+function temRegraPlacasConfigurada() {
+  return getTernosConfigAtivo().some(t =>
+    Boolean(t.receber_demais_placas) || (Array.isArray(t.placas) && t.placas.length > 0)
+  );
+}
+
+function fmtCountdownMMSS(seg) {
+  const s = Math.max(0, Math.floor(seg || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
+function atualizarUIModoAutomatico() {
+  const wrap = document.getElementById('adminAutoModeWrap');
+  const bar = document.getElementById('autoConfigBar');
+  const btnNorm = document.getElementById('btnModoNormal');
+  const btnAuto = document.getElementById('btnModoAuto');
+  const selInt = document.getElementById('selAutoIntervalo');
+  const lblSt = document.getElementById('autoStatusLabel');
+  const lblCd = document.getElementById('autoCountdownLabel');
+  const btnAgora = document.getElementById('btnAutoVarrerAgora');
+
+  const permitido = podeUsarModoAutomatico();
+  if (wrap) wrap.classList.toggle('hidden', !permitido);
+
+  if (!permitido) {
+    if (bar) bar.classList.add('hidden');
+    if (autoLancamentoAtivo) {
+      autoLancamentoAtivo = false;
+      pararTimerAutoLancamento();
+    }
+    return;
+  }
+
+  if (btnNorm) btnNorm.className = `auto-mode-btn ${!autoLancamentoAtivo ? 'active' : ''}`;
+  if (btnAuto) btnAuto.className = `auto-mode-btn ${autoLancamentoAtivo ? 'active is-auto' : ''}`;
+  if (selInt) selInt.value = String(autoIntervaloMin);
+  if (bar) bar.classList.toggle('hidden', !autoLancamentoAtivo);
+
+  if (autoLancamentoAtivo && bar) {
+    const temRegra = temRegraPlacasConfigurada();
+    bar.classList.toggle('is-warn', !temRegra);
+    if (btnAgora) btnAgora.disabled = autoVarrendoAgora;
+
+    if (lblSt) {
+      if (autoVarrendoAgora) {
+        lblSt.innerHTML = `⏳ <strong>Varrendo pesagens e lançando...</strong>`;
+      } else if (!temRegra) {
+        lblSt.innerHTML = `⚠️ <strong>Automático ligado:</strong> clique em <strong>📋 Placas</strong> nos ternos abaixo para colar as listas ou marcar "Demais placas".`;
+      } else {
+        const extra = autoUltimaExecStr
+          ? ` • Última: ${autoUltimaExecStr}${autoTotalLancadosSessao > 0 ? ` (${autoTotalLancadosSessao} lançado(s))` : ''}`
+          : '';
+        lblSt.innerHTML = `<span class="status-dot-online"></span><strong>Automático ativo</strong>${extra}`;
+      }
+    }
+    if (lblCd) {
+      lblCd.textContent = temRegra && !autoVarrendoAgora
+        ? `• Próxima em ${fmtCountdownMMSS(autoCountdownSeg)}`
+        : '';
+    }
+  }
+}
+
+function pararTimerAutoLancamento() {
+  if (autoTickTimer) {
+    clearInterval(autoTickTimer);
+    autoTickTimer = null;
+  }
+  autoCountdownSeg = 0;
+}
+
+function iniciarTimerAutoLancamento() {
+  pararTimerAutoLancamento();
+  autoCountdownSeg = autoIntervaloMin * 60;
+  atualizarUIModoAutomatico();
+
+  autoTickTimer = setInterval(() => {
+    if (!podeUsarModoAutomatico() || !autoLancamentoAtivo) {
+      pararTimerAutoLancamento();
+      return;
+    }
+    if (autoVarrendoAgora || !temRegraPlacasConfigurada()) return;
+
+    autoCountdownSeg -= 1;
+    if (autoCountdownSeg <= 0) {
+      autoCountdownSeg = autoIntervaloMin * 60;
+      executarVarreduraAutomatica(false);
+    } else {
+      const lblCd = document.getElementById('autoCountdownLabel');
+      if (lblCd) lblCd.textContent = `• Próxima em ${fmtCountdownMMSS(autoCountdownSeg)}`;
+    }
+  }, 1000);
+}
+
+function setModoLancamentoAutomatico(ativo) {
+  if (!podeUsarModoAutomatico()) return;
+  autoLancamentoAtivo = Boolean(ativo);
+  renderTernosConfig();
+
+  if (autoLancamentoAtivo) {
+    iniciarTimerAutoLancamento();
+    if (temRegraPlacasConfigurada()) {
+      executarVarreduraAutomatica(false);
+    } else {
+      toast('Modo Automático ativado! Configure as placas em cada terno.', 'info');
+    }
+  } else {
+    pararTimerAutoLancamento();
+    atualizarUIModoAutomatico();
+    toast('Modo Normal ativado (varredura automática pausada).', 'info');
+  }
+}
+
+function alterarIntervaloAuto(val) {
+  const n = parseInt(val, 10);
+  if (![1, 2, 3, 5, 10].includes(n)) return;
+  autoIntervaloMin = n;
+  try { localStorage.setItem('imb_ops_auto_interval_min', String(n)); } catch (e) {}
+  if (autoLancamentoAtivo) {
+    autoCountdownSeg = autoIntervaloMin * 60;
+    atualizarUIModoAutomatico();
+  }
+}
+
+function abrirModalPlacasTerno(idx) {
+  if (!podeUsarModoAutomatico()) return;
+  const lista = getTernosConfigAtivo();
+  const t = lista[idx];
+  if (!t) return;
+
+  document.getElementById('placasTernoIdx').value = String(idx);
+  document.getElementById('modalPlacasTernoTitulo').textContent =
+    `📋 Placas — ${formatarLabelTerno(t, lista, false)} (Porão ${t.porao || '—'})`;
+  document.getElementById('chkReceberDemaisPlacas').checked = Boolean(t.receber_demais_placas);
+  document.getElementById('txtPlacasTerno').value = Array.isArray(t.placas) ? t.placas.join('\n') : '';
+
+  const outroDemais = lista.find((x, i) => i !== idx && x.receber_demais_placas);
+  const avisoEl = document.getElementById('avisoDemaisOutroTerno');
+  if (avisoEl) {
+    if (outroDemais) {
+      avisoEl.textContent = `Obs.: "${formatarLabelTerno(outroDemais, lista, false)}" está marcado como Demais placas. Se marcar aqui, será transferido para este terno.`;
+      avisoEl.classList.remove('hidden');
+    } else {
+      avisoEl.classList.add('hidden');
+    }
+  }
+
+  atualizarPreviewPlacasModal();
+  abrirModal('modalPlacasTerno');
+}
+
+function atualizarPreviewPlacasModal() {
+  const idx = parseInt(document.getElementById('placasTernoIdx').value, 10);
+  const chkDemais = document.getElementById('chkReceberDemaisPlacas').checked;
+  const txtEl = document.getElementById('txtPlacasTerno');
+  const wrapTxt = document.getElementById('wrapTxtPlacasTerno');
+  const prevBox = document.getElementById('previewPlacasTerno');
+
+  if (txtEl) txtEl.disabled = chkDemais;
+  if (wrapTxt) wrapTxt.style.opacity = chkDemais ? '0.45' : '1';
+  if (!prevBox) return;
+
+  if (chkDemais) {
+    prevBox.innerHTML = `<div class="alert alert-info" style="margin-bottom:0;font-size:12px;">✅ Este terno receberá automaticamente todas as placas pendentes que <strong>não estiverem</strong> na lista de nenhum outro terno.</div>`;
+    return;
+  }
+
+  const placas = extrairPlacasDeTexto(txtEl ? txtEl.value : '');
+  const lista = getTernosConfigAtivo();
+  const placasOutros = new Map();
+  lista.forEach((t, i) => {
+    if (i === idx || !Array.isArray(t.placas)) return;
+    t.placas.forEach(p => {
+      const k = normalizarPlaca(p);
+      if (k) placasOutros.set(k, formatarLabelTerno(t, lista, false));
+    });
+  });
+
+  const conflitos = placas.filter(p => placasOutros.has(p));
+  if (placas.length === 0) {
+    prevBox.innerHTML = `<div class="subtitle">Nenhuma placa válida identificada ainda (formato ABC1234 ou ABC1D23).</div>`;
+    return;
+  }
+
+  prevBox.innerHTML = `
+    <div class="flex-between" style="font-size:12px;">
+      <strong>${placas.length} placa(s) identificada(s)</strong>
+      ${conflitos.length > 0 ? `<span style="color:var(--danger);font-weight:700;">⚠️ ${conflitos.length} em conflito com outro terno (não serão lançadas automaticamente)</span>` : ''}
+    </div>
+    <div class="placas-chips-box">
+      ${placas.map(p => {
+        const conf = placasOutros.get(p);
+        return `<span class="placa-chip ${conf ? 'conflict' : ''}" title="${conf ? 'Também está em: ' + esc(conf) : 'Placa válida'}">${esc(p)}</span>`;
+      }).join('')}
+    </div>`;
+}
+
+function limparPlacasTernoModal() {
+  document.getElementById('chkReceberDemaisPlacas').checked = false;
+  document.getElementById('txtPlacasTerno').value = '';
+  atualizarPreviewPlacasModal();
+}
+
+document.getElementById('formPlacasTerno').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!podeUsarModoAutomatico()) return;
+  const idx = parseInt(document.getElementById('placasTernoIdx').value, 10);
+  const atual = getTernosConfigAtivo().map(t => ({ ...t }));
+  if (isNaN(idx) || !atual[idx]) return;
+
+  const receberDemais = document.getElementById('chkReceberDemaisPlacas').checked;
+  const placas = receberDemais ? [] : extrairPlacasDeTexto(document.getElementById('txtPlacasTerno').value);
+
+  if (receberDemais) {
+    atual.forEach((t, i) => {
+      if (i !== idx) t.receber_demais_placas = false;
+    });
+  }
+
+  atual[idx].receber_demais_placas = receberDemais;
+  atual[idx].placas = placas;
+
+  try {
+    await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({ ternos_config: atual });
+    periodoAtivo.ternos_config = atual;
+    fecharModal('modalPlacasTerno');
+    renderTernosConfig();
+    atualizarUIModoAutomatico();
+    toast(
+      receberDemais
+        ? `Terno definido para receber todas as demais placas!`
+        : `${placas.length} placa(s) salva(s) no terno!`,
+      'success'
+    );
+    if (autoLancamentoAtivo && temRegraPlacasConfigurada()) {
+      autoCountdownSeg = autoIntervaloMin * 60;
+      executarVarreduraAutomatica(false);
+    }
+  } catch (err) {
+    toast('Erro ao salvar placas: ' + err.message, 'error');
+  }
+});
+
+async function executarVarreduraAutomatica(manualTrigger = false) {
+  if (!podeUsarModoAutomatico() || !autoLancamentoAtivo || autoVarrendoAgora) return;
+
+  if ((periodoAtivo.status || 'aberto') === 'encerrado' && !manualTrigger) {
+    autoLancamentoAtivo = false;
+    pararTimerAutoLancamento();
+    renderTernosConfig();
+    atualizarUIModoAutomatico();
+    toast('Período encerrado — lançamento automático pausado.', 'info');
+    return;
+  }
+
+  if (!temRegraPlacasConfigurada()) {
+    if (manualTrigger) toast('Configure a lista de placas ou "Demais placas" em pelo menos 1 terno.', 'error');
+    atualizarUIModoAutomatico();
+    return;
+  }
+
+  autoVarrendoAgora = true;
+  atualizarUIModoAutomatico();
+
+  try {
+    await capturarPoseidon(true);
+
+    const ternosCfg = getTernosConfigAtivo();
+    const placaToTernos = {};
+    let ternoDemais = null;
+
+    ternosCfg.forEach(t => {
+      if (t.receber_demais_placas && !ternoDemais) ternoDemais = t;
+      if (Array.isArray(t.placas)) {
+        t.placas.forEach(p => {
+          const k = normalizarPlaca(p);
+          if (!k) return;
+          if (!placaToTernos[k]) placaToTernos[k] = [];
+          placaToTernos[k].push(t);
+        });
+      }
+    });
+
+    const conferidosSet = getTicketsConferidosSet();
+    const pendentes = getRegistrosCapturaCombinados().filter(r => {
+      const tk = String(r.ticket_id || '').trim();
+      return tk && !conferidosSet.has(tk);
+    });
+
+    let lancados = 0;
+    let conflitos = 0;
+    const perIdSnap = periodoAtivo.id;
+    const opIdSnap = operacaoAtiva.id;
+
+    for (const reg of pendentes) {
+      if (!periodoAtivo || periodoAtivo.id !== perIdSnap) break;
+      const tk = String(reg.ticket_id || '').trim();
+      const placaNorm = normalizarPlaca(reg.placa);
+      if (!tk || !placaNorm) continue;
+
+      const matches = placaToTernos[placaNorm] || [];
+      let targetTerno = null;
+      if (matches.length > 1) {
+        conflitos++;
+        continue;
+      } else if (matches.length === 1) {
+        targetTerno = matches[0];
+      } else if (ternoDemais) {
+        targetTerno = ternoDemais;
+      } else {
+        continue;
+      }
+
+      if (!targetTerno || !targetTerno.porao) continue;
+
+      const pesos = extrairPesosPoseidon(reg);
+      const safeTk = tk.replace(/[^A-Za-z0-9_-]/g, '_');
+      const docRef = db.collection(COL.PESAGENS).doc(`auto_${perIdSnap}_${safeTk}`);
+
+      const gravou = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        if (snap.exists) return false;
+        tx.set(docRef, {
+          periodo_id: perIdSnap,
+          operacao_id: opIdSnap,
+          ticket: tk,
+          placa: placaNorm,
+          empresa: operacaoAtiva.empresa || '',
+          carga: obterProdutoPorPorao(targetTerno.porao),
+          operacao_tipo: operacaoAtiva.tipo_operacao || '',
+          data_hora: reg.saida || reg.entrada || '',
+          peso_entrada: Math.round(pesos.entrada),
+          peso_saida: Math.round(pesos.saida),
+          peso_liquido: Math.round(pesos.liquido),
+          terno: targetTerno.terno || '1',
+          porao: targetTerno.porao || '',
+          deck: targetTerno.deck || '',
+          equipamento: targetTerno.equipamento || '',
+          origem_destino: targetTerno.origem_destino || '',
+          observacao: '',
+          origem_registro: reg._is_externo ? ('armazem_' + (reg._fonte || 'externo').toLowerCase()) : 'poseidon',
+          ext_ticket_doc_id: reg._is_externo ? (reg._ext_id || '') : '',
+          lancamento_automatico: true,
+          conferido_por: currentUser ? currentUser.email : '',
+          criado_em: new Date().toISOString()
+        });
+        if (reg._is_externo && reg._ext_id) {
+          tx.update(db.collection(COL.TICKETS_EXTERNOS).doc(reg._ext_id), {
+            status: 'conferido',
+            conferido_periodo_id: perIdSnap,
+            conferido_periodo_label: formatarTurnoLabelExibicao(periodoAtivo),
+            conferido_em: new Date().toISOString(),
+            conferido_por: currentUser ? currentUser.email : ''
+          });
+        }
+        return true;
+      });
+
+      if (gravou) lancados++;
+    }
+
+    const now = new Date();
+    autoUltimaExecStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    autoTotalLancadosSessao += lancados;
+
+    if (lancados > 0) {
+      toast(`🤖 Auto: ${lancados} ticket(s) lançado(s)!${conflitos > 0 ? ` (${conflitos} em conflito)` : ''}`, 'success');
+    } else if (manualTrigger) {
+      toast(conflitos > 0
+        ? `Varredura concluída: ${conflitos} ticket(s) em conflito de placa mantido(s) pendente(s).`
+        : 'Varredura concluída: nenhum ticket novo para lançar.', 'info');
+    }
+  } catch (err) {
+    console.warn('Erro na varredura automática:', err);
+    if (manualTrigger) toast('Erro na varredura automática: ' + (err.message || err), 'error');
+  } finally {
+    autoVarrendoAgora = false;
+    autoCountdownSeg = autoIntervaloMin * 60;
+    atualizarUIModoAutomatico();
   }
 }
 
