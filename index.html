@@ -3401,7 +3401,14 @@
         </div>
       </div>
 
-      <div id="envioStatusMsg" class="alert alert-info hidden" style="margin-bottom:0;"></div>
+      <div id="boxEncerrarTurnoTambem" class="hidden" style="margin-top:12px;background:#fefce8;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 12px;">
+        <label class="email-chk-item" style="margin:0;background:#ffffff;border-color:#fde047;">
+          <input type="checkbox" id="chkEncerrarTurnoTambem" onchange="sincronizarUIEncerrarTurnoTambem()" />
+          <span>🔒 <strong>Encerrar turno também</strong> <span class="subtitle" style="font-weight:500;">(se desmarcado, apenas envia os e-mails sem encerrar o período)</span></span>
+        </label>
+      </div>
+
+      <div id="envioStatusMsg" class="alert alert-info hidden" style="margin-top:12px;margin-bottom:0;"></div>
 
       <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-outline" id="btnCancelarEnvioRel" onclick="fecharModal('modalEnviarRelatorios')">Cancelar</button>
@@ -9268,26 +9275,24 @@ function abrirModalEnviarComContexto(op, periodoSel, encerrarAposEnvio = false) 
   }
 
   const jaEncerrado = periodoSel && (periodoSel.status || 'aberto') === 'encerrado';
-  const vaiEncerrar = Boolean(encerrarAposEnvio && periodoSel && !jaEncerrado);
-  envioContexto = { op, periodo: periodoSel || null, encerrarAposEnvio: vaiEncerrar };
+  const podeOferecerEncerrar = Boolean(encerrarAposEnvio && periodoSel && !jaEncerrado);
+  envioContexto = { op, periodo: periodoSel || null, encerrarAposEnvio: podeOferecerEncerrar };
+
+  const boxEnc = document.getElementById('boxEncerrarTurnoTambem');
+  const chkEnc = document.getElementById('chkEncerrarTurnoTambem');
+  if (boxEnc) boxEnc.classList.toggle('hidden', !podeOferecerEncerrar);
+  if (chkEnc) chkEnc.checked = false;
 
   const perTxt = periodoSel
     ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
     : 'Consolidado (todos os turnos)';
 
-  const tituloEl = document.getElementById('modalEnviarRelTitulo');
-  if (tituloEl) {
-    tituloEl.textContent = vaiEncerrar ? '✉️ Enviar E-mails e Encerrar Período' : '✉️ Enviar Relatórios em PDF';
-  }
-  const btnConf = document.getElementById('btnConfirmarEnvioRel');
-  if (btnConf) {
-    btnConf.textContent = vaiEncerrar ? '✉️ ENVIAR E ENCERRAR' : '✉️ ENVIAR';
-  }
-
   document.getElementById('envioResumoContexto').innerHTML =
     `<strong>Navio:</strong> ${esc(op.navio)} &nbsp;•&nbsp; <strong>Operador:</strong> ${esc(op.empresa)}<br>` +
     `<strong>Período de referência:</strong> ${esc(perTxt)}` +
-    (vaiEncerrar ? `<br><span style="color:#b45309;font-weight:700;">🔒 Ao concluir o envio, este período será encerrado automaticamente.</span>` : '');
+    (jaEncerrado ? `<br><span class="subtitle">Turno já encerrado.</span>` : '');
+
+  sincronizarUIEncerrarTurnoTambem();
 
   // Marca todos os 3 relatórios por padrão
   document.querySelectorAll('.chk-rel-envio').forEach(chk => { chk.checked = true; });
@@ -9318,6 +9323,19 @@ function abrirModalEnviarComContexto(op, periodoSel, encerrarAposEnvio = false) 
   }
 
   abrirModal('modalEnviarRelatorios');
+}
+
+function sincronizarUIEncerrarTurnoTambem() {
+  const chkEnc = document.getElementById('chkEncerrarTurnoTambem');
+  const marcado = Boolean(envioContexto && envioContexto.encerrarAposEnvio && chkEnc && chkEnc.checked);
+  const tituloEl = document.getElementById('modalEnviarRelTitulo');
+  if (tituloEl) {
+    tituloEl.textContent = marcado ? '✉️ Enviar E-mails e Encerrar Período' : '✉️ Enviar Relatórios em PDF';
+  }
+  const btnConf = document.getElementById('btnConfirmarEnvioRel');
+  if (btnConf) {
+    btnConf.textContent = marcado ? '✉️ ENVIAR E ENCERRAR' : '✉️ ENVIAR';
+  }
 }
 
 function abrirModalEnviarRelatorios() {
@@ -9435,7 +9453,8 @@ document.getElementById('formEnviarRelatorios').addEventListener('submit', async
   const periodoSel = (envioContexto && envioContexto.op)
     ? envioContexto.periodo
     : (statePeriodos.find(p => p.id === document.getElementById('selRelatorioPeriodo').value) || null);
-  const encerrarApos = Boolean(envioContexto && envioContexto.encerrarAposEnvio && periodoSel);
+  const chkEnc = document.getElementById('chkEncerrarTurnoTambem');
+  const encerrarApos = Boolean(envioContexto && envioContexto.encerrarAposEnvio && periodoSel && chkEnc && chkEnc.checked);
   const periodoLabel = periodoSel
     ? `${periodoSel.turno_label || fmtDataBR(periodoSel.data)} (${fmtHora(periodoSel.inicio)} x ${fmtHora(periodoSel.fim)})`
     : 'Consolidado';
