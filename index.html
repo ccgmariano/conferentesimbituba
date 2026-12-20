@@ -3130,6 +3130,12 @@
       <h3>Edição em Massa (<span id="massaCountTitle">0</span> pesagens)</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalEdicaoMassa')">✕</button>
     </div>
+    <div id="boxTrocaRapidaMassa" class="subcard hidden" style="padding:10px 12px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:7px;">
+        ⚡ Troca rápida de terno em massa (salva e fecha na hora)
+      </div>
+      <div id="btnsTrocaRapidaMassa" class="flex-gap" style="gap:6px;"></div>
+    </div>
     <p class="subtitle" style="margin-bottom:12px;">Preencha apenas os campos que deseja alterar nos registros selecionados. Campos em branco serão mantidos.</p>
     <form id="formEdicaoMassa">
       <div class="form-grid">
@@ -6925,7 +6931,118 @@ function abrirModalEdicaoMassa() {
   document.getElementById('wrapMassaCargaGeral').classList.toggle('hidden', mod !== 'carga_geral');
   document.getElementById('wrapMassaCoque').classList.toggle('hidden', mod !== 'coque');
   document.getElementById('massaCountTitle').textContent = ids.length;
+  renderTrocaRapidaTernoMassa(ids);
   abrirModal('modalEdicaoMassa');
+}
+
+function renderTrocaRapidaTernoMassa(ids) {
+  const box = document.getElementById('boxTrocaRapidaMassa');
+  const btnsBox = document.getElementById('btnsTrocaRapidaMassa');
+  if (!box || !btnsBox) return;
+
+  const ternosCfg = getTernosConfigAtivo();
+  const selecionadas = (ids || [])
+    .map(id => statePesagensPeriodo.find(x => x.id === id))
+    .filter(Boolean);
+
+  if (ternosCfg.length === 0 || selecionadas.length === 0) {
+    box.classList.add('hidden');
+    btnsBox.innerHTML = '';
+    return;
+  }
+
+  const disponiveis = [];
+  ternosCfg.forEach((t, idx) => {
+    const info = analisarVariacaoTerno(t, ternosCfg);
+    const todosJaNeste = selecionadas.every(p => {
+      const sameTerno = normalizarChave(t.terno) === normalizarChave(p.terno);
+      const samePorao = normalizarChave(t.porao) === normalizarChave(p.porao);
+      const sameEquip = normalizarChave(t.equipamento) === normalizarChave(p.equipamento);
+      const sameOrig = normalizarChave(t.origem_destino) === normalizarChave(p.origem_destino);
+      return info.multiplo
+        ? (sameTerno && samePorao && sameEquip && sameOrig)
+        : (sameTerno && samePorao && sameEquip && sameOrig);
+    });
+    if (!todosJaNeste) disponiveis.push({ t, idx });
+  });
+
+  if (disponiveis.length === 0) {
+    box.classList.add('hidden');
+    btnsBox.innerHTML = '';
+    return;
+  }
+
+  btnsBox.innerHTML = disponiveis.map(({ t, idx }) => {
+    const tip = `Terno ${t.terno} • Porão ${t.porao || '—'}${t.deck ? ' (' + t.deck + ')' : ''} • ${t.equipamento || 'S/ equip.'} • ${t.origem_destino || 'S/ dest.'}`;
+    return renderBotaoTernoHtml(t, ternosCfg, {
+      sizeClass: 'btn-sm',
+      prefixo: '⇄ Trocar todos para',
+      title: tip,
+      onClick: `trocarPesagensMassaParaTernoRapido(${idx})`
+    });
+  }).join('');
+  box.classList.remove('hidden');
+}
+
+async function trocarPesagensMassaParaTernoRapido(ternoIdx) {
+  if (!periodoAtivo || !operacaoAtiva) return;
+  const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = ternosCfg[ternoIdx];
+  if (ids.length === 0 || !tCfg) return;
+
+  const btns = document.querySelectorAll('#btnsTrocaRapidaMassa button');
+  btns.forEach(b => { b.disabled = true; });
+
+  const novaCarga = obterProdutoPorPorao(tCfg.porao || '');
+  const agoraIso = new Date().toISOString();
+  const autor = currentUser ? currentUser.email : '';
+
+  const paraAtualizar = ids.filter(id => {
+    const p = statePesagensPeriodo.find(x => x.id === id);
+    if (!p) return false;
+    return (
+      normalizarChave(p.terno) !== normalizarChave(tCfg.terno) ||
+      normalizarChave(p.porao) !== normalizarChave(tCfg.porao) ||
+      normalizarChave(p.deck) !== normalizarChave(tCfg.deck) ||
+      normalizarChave(p.equipamento) !== normalizarChave(tCfg.equipamento) ||
+      normalizarChave(p.origem_destino) !== normalizarChave(tCfg.origem_destino) ||
+      normalizarChave(p.carga) !== normalizarChave(novaCarga)
+    );
+  });
+
+  if (paraAtualizar.length === 0) {
+    fecharModal('modalEdicaoMassa');
+    toast(`Todos os selecionados já estão em ${formatarLabelTerno(tCfg, ternosCfg, false)}.`, 'info');
+    return;
+  }
+
+  const updates = {
+    terno: tCfg.terno || '',
+    porao: tCfg.porao || '',
+    deck: tCfg.deck || '',
+    equipamento: tCfg.equipamento || '',
+    origem_destino: tCfg.origem_destino || '',
+    carga: novaCarga,
+    atualizado_em: agoraIso,
+    atualizado_por: autor
+  };
+
+  try {
+    for (let i = 0; i < paraAtualizar.length; i += 450) {
+      const lote = paraAtualizar.slice(i, i + 450);
+      const batch = db.batch();
+      lote.forEach(id => batch.update(db.collection(COL.PESAGENS).doc(id), updates));
+      await batch.commit();
+    }
+    fecharModal('modalEdicaoMassa');
+    const mantidos = ids.length - paraAtualizar.length;
+    const extraTxt = mantidos > 0 ? ` (${mantidos} já estava(m) nele)` : '';
+    toast(`${paraAtualizar.length} ticket(s) transferido(s) para ${formatarLabelTerno(tCfg, ternosCfg, false)} (Porão ${tCfg.porao || '—'})${extraTxt}!`, 'success');
+  } catch (err) {
+    toast('Erro ao trocar terno em massa: ' + err.message, 'error');
+    btns.forEach(b => { b.disabled = false; });
+  }
 }
 
 document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) => {
