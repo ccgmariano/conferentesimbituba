@@ -4479,6 +4479,59 @@ function aplicarPermissoesNavegacao() {
   }
 }
 
+function exibirTelaAcessoRestritoUsuario(user, perfil, tipo) {
+  pararMonitorInatividade();
+  encerrarListenersBase();
+  if (unsubPesagens) { unsubPesagens(); unsubPesagens = null; }
+  if (unsubPesagensOp) { unsubPesagensOp(); unsubPesagensOp = null; operacaoAtivaPesagensId = null; }
+  if (unsubParalisacoes) { unsubParalisacoes(); unsubParalisacoes = null; }
+  if (unsubTicketsExternos) { unsubTicketsExternos(); unsubTicketsExternos = null; }
+  if (unsubAcessosAdmin) { unsubAcessosAdmin(); unsubAcessosAdmin = null; }
+  if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
+
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.add('hidden');
+  const pendView = document.getElementById('empresaPendenteView');
+  if (!pendView) return;
+
+  const badgeEl = document.getElementById('empPendBadge');
+  const tituloEl = document.getElementById('empPendTitulo');
+  const subEl = document.getElementById('empPendSub');
+  const infoEl = document.getElementById('empPendInfo');
+
+  if (tipo === 'FUNCAO_RESTRITA') {
+    if (badgeEl) { badgeEl.textContent = '🔒 ACESSO RESTRITO'; badgeEl.style.background = '#dc2626'; }
+    if (tituloEl) tituloEl.textContent = 'Acesso Exclusivo para Conferentes';
+    if (subEl) subEl.textContent = 'O sistema Conferentes Imbituba é restrito a Conferentes e Administradores.';
+    if (infoEl) {
+      infoEl.innerHTML =
+        `<strong>Nome:</strong> ${esc(perfil.nome || '—')}<br>` +
+        `<strong>Função:</strong> ${esc(roleLabelUsuario(perfil.funcao, perfil.funcaoCustom))}<br>` +
+        `<strong>E-mail:</strong> ${esc(user.email || '—')}<br><br>` +
+        `Seu login continua ativo normalmente no sistema <strong>Descarga Bags</strong>, seguindo as regras de lá.`;
+    }
+  } else {
+    const bloq = tipo === 'BLOQUEADO';
+    if (badgeEl) { badgeEl.textContent = '👤 CADASTRO DE USUÁRIO'; badgeEl.style.background = bloq ? '#dc2626' : '#b45309'; }
+    if (tituloEl) tituloEl.textContent = bloq ? 'Acesso Bloqueado' : 'Cadastro Aguardando Liberação';
+    if (subEl) {
+      subEl.textContent = bloq
+        ? 'Seu acesso foi bloqueado pelo Administrador.'
+        : 'Assim que o Administrador aprovar seu cadastro, o acesso será liberado.';
+    }
+    if (infoEl) {
+      infoEl.innerHTML =
+        `<strong>Nome:</strong> ${esc(perfil.nome || '—')}<br>` +
+        `<strong>Função solicitada:</strong> ${esc(roleLabelUsuario(perfil.funcao, perfil.funcaoCustom))}<br>` +
+        `<strong>Matrícula:</strong> ${esc(perfil.matricula || '—')}<br>` +
+        `<strong>E-mail:</strong> ${esc(user.email || '—')}<br>` +
+        `<strong>Status:</strong> ${bloq ? 'BLOQUEADO' : 'PENDENTE DE APROVAÇÃO'}`;
+    }
+  }
+
+  pendView.classList.remove('hidden');
+}
+
 auth.onAuthStateChanged(async user => {
   currentUser = user;
   perfilUsuario = null;
@@ -4531,29 +4584,16 @@ auth.onAuthStateChanged(async user => {
         console.warn('Verificação perfil empresa:', err.message || err);
       }
 
-      // 3. Se tiver cadastro na coleção `users` ainda pendente/bloqueado, segura na tela de espera
-      if (!perfilEmpresa && perfilUsuario && perfilUsuario.status !== 'APROVADO') {
-        pararMonitorInatividade();
-        encerrarListenersBase();
-        document.getElementById('loginView').classList.add('hidden');
-        document.getElementById('appView').classList.add('hidden');
-        if (pendView) {
-          const bloq = perfilUsuario.status === 'BLOQUEADO';
-          const badgeEl = document.getElementById('empPendBadge');
-          if (badgeEl) badgeEl.textContent = '👤 CADASTRO DE USUÁRIO';
-          document.getElementById('empPendTitulo').textContent = bloq ? 'Acesso Bloqueado' : 'Cadastro Aguardando Liberação';
-          document.getElementById('empPendSub').textContent = bloq
-            ? 'Seu acesso foi bloqueado pelo Administrador.'
-            : 'Assim que o Administrador aprovar seu cadastro, o acesso será liberado.';
-          document.getElementById('empPendInfo').innerHTML =
-            `<strong>Nome:</strong> ${esc(perfilUsuario.nome || '—')}<br>` +
-            `<strong>Função solicitada:</strong> ${esc(roleLabelUsuario(perfilUsuario.funcao, perfilUsuario.funcaoCustom))}<br>` +
-            `<strong>Matrícula:</strong> ${esc(perfilUsuario.matricula || '—')}<br>` +
-            `<strong>E-mail:</strong> ${esc(user.email || '—')}<br>` +
-            `<strong>Status:</strong> ${bloq ? 'BLOQUEADO' : 'PENDENTE DE APROVAÇÃO'}`;
-          pendView.classList.remove('hidden');
+      // 3. Bloqueio total para cadastros pendentes, bloqueados ou funções que não sejam CONFERENTE/ADMIN
+      if (!perfilEmpresa && perfilUsuario) {
+        if (perfilUsuario.status !== 'APROVADO') {
+          exibirTelaAcessoRestritoUsuario(user, perfilUsuario, perfilUsuario.status === 'BLOQUEADO' ? 'BLOQUEADO' : 'PENDENTE');
+          return;
         }
-        return;
+        if (!['CONFERENTE', 'ADMIN'].includes(perfilUsuario.funcao)) {
+          exibirTelaAcessoRestritoUsuario(user, perfilUsuario, 'FUNCAO_RESTRITA');
+          return;
+        }
       }
     }
 
@@ -4810,6 +4850,17 @@ function iniciarListenersBase() {
         perfilUsuario = meuDoc;
         const lblNome = document.getElementById('userEmailLabel');
         if (lblNome && meuDoc.nome) lblNome.textContent = meuDoc.nome;
+
+        if (!isAdminUser(currentUser) && !isEmpresaUser()) {
+          if (meuDoc.status !== 'APROVADO') {
+            exibirTelaAcessoRestritoUsuario(currentUser, meuDoc, meuDoc.status === 'BLOQUEADO' ? 'BLOQUEADO' : 'PENDENTE');
+            return;
+          }
+          if (!['CONFERENTE', 'ADMIN'].includes(meuDoc.funcao)) {
+            exibirTelaAcessoRestritoUsuario(currentUser, meuDoc, 'FUNCAO_RESTRITA');
+            return;
+          }
+        }
       }
       aplicarPermissoesNavegacao();
     }
@@ -4825,6 +4876,9 @@ function iniciarListenersBase() {
     }
     if (isAdminUser(currentUser)) {
       renderTabelaUsuariosAdmin();
+    }
+    if (telaAtual === 'cadastros') {
+      renderTelaCadastro();
     }
   }, err => {
     console.warn('Listener users:', err.message || err);
@@ -8992,10 +9046,40 @@ function removerEmailOperadorDraft(idx) {
 function renderTelaCadastro() {
   const tabsBox = document.getElementById('tabsCadastros');
   if (!tabsBox) return;
-  tabsBox.innerHTML = Object.entries(CADASTROS_META).map(([key, meta]) => `
+  const elegiveisAssociados = getConferentesElegiveisEscala();
+  tabsBox.innerHTML = Object.entries(CADASTROS_META).map(([key, meta]) => {
+    const qtd = key === 'associados' ? elegiveisAssociados.length : (stateCadastros[key] || []).length;
+    return `
     <button class="sub-tab-btn ${key === abaCadAtual ? 'active' : ''}" onclick="selecionarAbaCadastro('${key}')">
-      ${meta.titulo} (${(stateCadastros[key] || []).length})
-    </button>`).join('');
+      ${meta.titulo} (${qtd})
+    </button>`;
+  }).join('');
+
+  if (abaCadAtual === 'associados') {
+    document.getElementById('cadTituloSecao').textContent = 'Associados / Conferentes Aprovados (Vínculo Automático)';
+    document.getElementById('btnCancelarEditCad').classList.add('hidden');
+    document.getElementById('formCadastro').innerHTML = `
+      <div class="alert alert-info" style="grid-column:1 / -1;margin-bottom:0;">
+        <strong>Lista sincronizada automaticamente:</strong> aparecem aqui apenas associados com cadastro (login e senha) <strong>aprovados</strong> pelo Administrador.
+        Não é permitido digitar novos nomes nem excluir registros por esta tela — para remover alguém, basta <strong>bloquear</strong> o usuário no <strong>5. PAINEL ADMIN</strong>.
+      </div>`;
+    document.getElementById('theadCadastro').innerHTML =
+      `<tr><th>Nome Completo</th><th>Matrícula</th><th>CPF</th><th>Função</th><th>Status</th></tr>`;
+    const tbody = document.getElementById('tbodyCadastro');
+    if (elegiveisAssociados.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:18px;">Nenhum conferente aprovado encontrado.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = elegiveisAssociados.map(u => `
+      <tr>
+        <td><strong>${esc(u.nome || '—')}</strong></td>
+        <td>${esc(u.matricula || '—')}</td>
+        <td>${esc(u.cpf || '—')}</td>
+        <td><span class="badge ${u.funcao === 'ADMIN' ? 'badge-blue' : 'badge-gray'}">${u.funcao === 'ADMIN' ? '🛡️ Administrador' : 'Conferente'}</span></td>
+        <td><span class="badge badge-green">Aprovado</span></td>
+      </tr>`).join('');
+    return;
+  }
 
   const meta = CADASTROS_META[abaCadAtual];
   const itemEdit = cadEditId ? (stateCadastros[abaCadAtual] || []).find(x => x.id === cadEditId) : null;
@@ -9062,11 +9146,15 @@ function renderTelaCadastro() {
 }
 
 function selecionarAbaCadastro(key) { abaCadAtual = key; cadEditId = null; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
-function editarCadastro(id) { cadEditId = id; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
+function editarCadastro(id) { if (abaCadAtual === 'associados') return; cadEditId = id; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
 function cancelarEdicaoCadastro() { cadEditId = null; cadOperadorEditLoadedId = null; renderTelaCadastro(); }
 
 document.getElementById('formCadastro').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (abaCadAtual === 'associados') {
+    toast('Associados são gerenciados automaticamente pelo cadastro com login e aprovação no Painel Admin.', 'info');
+    return;
+  }
   const meta = CADASTROS_META[abaCadAtual];
   const docData = { tipo: abaCadAtual };
   meta.campos.forEach(c => {
@@ -9102,8 +9190,9 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
   renderTelaCadastro();
 });
 
-async function toggleAtivoCadastro(id, atualAtivo) { await db.collection(COL.CADASTROS).doc(id).update({ ativo: !atualAtivo }); }
+async function toggleAtivoCadastro(id, atualAtivo) { if (abaCadAtual === 'associados') return; await db.collection(COL.CADASTROS).doc(id).update({ ativo: !atualAtivo }); }
 async function excluirCadastro(id) {
+  if (abaCadAtual === 'associados') return;
   if (!confirm('Confirma excluir este item?')) return;
   if (cadEditId === id) cadEditId = null;
   await db.collection(COL.CADASTROS).doc(id).delete();
