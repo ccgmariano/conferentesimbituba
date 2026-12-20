@@ -4180,6 +4180,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 });
 
 async function fazerLogout(motivo = 'manual') {
+  flushSyncResumoPeriodo();
   pararTimerAutoLancamento();
   autoLancamentoAtivo = false;
   pararMonitorInatividade();
@@ -4253,6 +4254,9 @@ function iniciarListenersBase() {
     if (relOpAtual && telaAtual === 'relatorios') {
       atualizarSelectRelatorioPeriodos(relOpAtual.id);
       renderRelatorioAtual();
+    }
+    if (telaAtual === 'consolidado') {
+      renderConsolidadoEmpresa();
     }
   });
 
@@ -5241,7 +5245,13 @@ function calcularResumoPeriodo(pesagens) {
   const por_equipamento = {};
   const por_origem_destino = {};
   const por_hora = {};
+  const ternosSet = new Set();
+  const placasSet = new Set();
   let total_kg = 0;
+  let primeiraKey = '';
+  let primeiraStr = '';
+  let ultimaKey = '';
+  let ultimaStr = '';
 
   (pesagens || []).forEach(p => {
     const kg = Math.round(parsePesoKg(p.peso_liquido));
@@ -5263,6 +5273,17 @@ function calcularResumoPeriodo(pesagens) {
     if (!por_hora[hInfo.sortKey]) por_hora[hInfo.sortKey] = { label: hInfo.label, kg: 0, viagens: 0 };
     por_hora[hInfo.sortKey].kg += kg;
     por_hora[hInfo.sortKey].viagens += 1;
+
+    if (p.terno) ternosSet.add(normalizarChave(p.terno));
+    const pl = normalizarChave(p.placa);
+    if (pl) placasSet.add(pl);
+
+    const sortK = String(p.criado_em || p.data_hora || '');
+    const dispStr = p.data_hora || (p.criado_em ? fmtIsoLocalBR(p.criado_em) : '');
+    if (sortK) {
+      if (!primeiraKey || sortK < primeiraKey) { primeiraKey = sortK; primeiraStr = dispStr; }
+      if (!ultimaKey || sortK > ultimaKey) { ultimaKey = sortK; ultimaStr = dispStr; }
+    }
   });
 
   return {
@@ -5271,9 +5292,61 @@ function calcularResumoPeriodo(pesagens) {
     por_porao,
     por_equipamento,
     por_origem_destino,
-    por_hora
+    por_hora,
+    ternos_unicos: Array.from(ternosSet).sort(),
+    placas_unicas: Array.from(placasSet).sort(),
+    primeira_pesagem_key: primeiraKey,
+    primeira_pesagem_str: primeiraStr,
+    ultima_pesagem_key: ultimaKey,
+    ultima_pesagem_str: ultimaStr
   };
 }
+
+function calcularResumoParalisacoes(paralisacoes) {
+  let total_min = 0;
+  const por_motivo = {};
+  (paralisacoes || []).forEach(x => {
+    const mins = Number(x.duracao_min) || 0;
+    total_min += mins;
+    const mot = normalizarChave(x.motivo || 'OUTROS') || 'OUTROS';
+    por_motivo[mot] = (por_motivo[mot] || 0) + mins;
+  });
+  return { total_min, por_motivo };
+}
+
+let resumoSyncTimer = null;
+let resumoSyncPendente = null;
+const RESUMO_SYNC_DEBOUNCE_MS = 4000;
+
+function flushSyncResumoPeriodo() {
+  if (resumoSyncTimer) {
+    clearTimeout(resumoSyncTimer);
+    resumoSyncTimer = null;
+  }
+  if (!resumoSyncPendente) return;
+  const { periodoId, payload } = resumoSyncPendente;
+  resumoSyncPendente = null;
+  if (!periodoId || !payload || Object.keys(payload).length === 0) return;
+  db.collection(COL.PERIODOS).doc(periodoId).update(payload).catch(() => {});
+}
+
+function agendarSyncResumoPeriodo(periodoId, payloadParcial) {
+  if (!periodoId || !payloadParcial) return;
+  if (resumoSyncPendente && resumoSyncPendente.periodoId !== periodoId) {
+    flushSyncResumoPeriodo();
+  }
+  if (!resumoSyncPendente) {
+    resumoSyncPendente = { periodoId, payload: { ...payloadParcial } };
+  } else {
+    Object.assign(resumoSyncPendente.payload, payloadParcial);
+  }
+  if (resumoSyncTimer) clearTimeout(resumoSyncTimer);
+  resumoSyncTimer = setTimeout(flushSyncResumoPeriodo, RESUMO_SYNC_DEBOUNCE_MS);
+}
+
+window.addEventListener('beforeunload', () => {
+  flushSyncResumoPeriodo();
+});
 
 function somarResumosPeriodos(periodosLista) {
   const agg = {
@@ -5326,6 +5399,7 @@ function somarResumosPeriodos(periodosLista) {
 }
 
 function abrirConferencia(operacaoId, periodoId) {
+  flushSyncResumoPeriodo();
   pararTimerAutoLancamento();
   autoLancamentoAtivo = false;
   autoUltimaExecStr = '';
@@ -5390,11 +5464,11 @@ function abrirConferencia(operacaoId, periodoId) {
       periodoAtivo.total_kg = resumoNovo.total_kg;
       periodoAtivo.total_viagens = resumoNovo.total_viagens;
       periodoAtivo.resumo = resumoNovo;
-      db.collection(COL.PERIODOS).doc(periodoId).update({
+      agendarSyncResumoPeriodo(periodoId, {
         total_kg: resumoNovo.total_kg,
         total_viagens: resumoNovo.total_viagens,
         resumo: resumoNovo
-      }).catch(() => {});
+      });
     }
 
     atualizarKPIs();
@@ -5411,12 +5485,17 @@ function abrirConferencia(operacaoId, periodoId) {
     stateParalisacoesPeriodo.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
     delete cacheRelPeriodo[periodoId];
 
-    const totMinPar = stateParalisacoesPeriodo.reduce((acc, x) => acc + (Number(x.duracao_min) || 0), 0);
-    if ((Number(periodoAtivo.total_paralisacao_min) || 0) !== totMinPar) {
-      periodoAtivo.total_paralisacao_min = totMinPar;
-      db.collection(COL.PERIODOS).doc(periodoId).update({
-        total_paralisacao_min: totMinPar
-      }).catch(() => {});
+    const parRes = calcularResumoParalisacoes(stateParalisacoesPeriodo);
+    const mudouPar =
+      (Number(periodoAtivo.total_paralisacao_min) || 0) !== parRes.total_min ||
+      JSON.stringify(periodoAtivo.paralisacoes_por_motivo || null) !== JSON.stringify(parRes.por_motivo);
+    if (mudouPar) {
+      periodoAtivo.total_paralisacao_min = parRes.total_min;
+      periodoAtivo.paralisacoes_por_motivo = parRes.por_motivo;
+      agendarSyncResumoPeriodo(periodoId, {
+        total_paralisacao_min: parRes.total_min,
+        paralisacoes_por_motivo: parRes.por_motivo
+      });
     }
 
     atualizarKPIs();
@@ -7315,20 +7394,27 @@ async function garantirDadosPeriodoRelatorio(periodoId) {
   paralisacoes.sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
   cacheRelPeriodo[periodoId] = { pesagens, paralisacoes };
 
-  // Aproveita a leitura para gravar o resumo se este turno antigo ainda não tiver resumo consolidado
+  // Aproveita a leitura para gravar o resumo se este turno antigo ainda não tiver resumo completo
   const perDoc = statePeriodos.find(p => p.id === periodoId);
-  if (perDoc && !perDoc.resumo) {
+  const faltaCamposResumo = perDoc && (
+    !perDoc.resumo ||
+    !Array.isArray(perDoc.resumo.placas_unicas) ||
+    perDoc.paralisacoes_por_motivo === undefined
+  );
+  if (faltaCamposResumo) {
     const res = calcularResumoPeriodo(pesagens);
-    const totPar = paralisacoes.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
+    const parRes = calcularResumoParalisacoes(paralisacoes);
     perDoc.resumo = res;
     perDoc.total_kg = res.total_kg;
     perDoc.total_viagens = res.total_viagens;
-    perDoc.total_paralisacao_min = totPar;
+    perDoc.total_paralisacao_min = parRes.total_min;
+    perDoc.paralisacoes_por_motivo = parRes.por_motivo;
     db.collection(COL.PERIODOS).doc(periodoId).update({
       resumo: res,
       total_kg: res.total_kg,
       total_viagens: res.total_viagens,
-      total_paralisacao_min: totPar
+      total_paralisacao_min: parRes.total_min,
+      paralisacoes_por_motivo: parRes.por_motivo
     }).catch(() => {});
   }
 
@@ -8745,7 +8831,7 @@ async function encerrarRegistroAcessoUsuario(motivo = 'manual') {
 
 async function consolidarTurnosAntigosAdmin() {
   if (!isAdminUser(currentUser)) return;
-  const pendentes = statePeriodos.filter(p => !p.resumo);
+  const pendentes = statePeriodos.filter(p => !p.resumo || !Array.isArray(p.resumo.placas_unicas) || p.paralisacoes_por_motivo === undefined);
   let alvo = pendentes;
   if (pendentes.length === 0) {
     if (!confirm('Todos os períodos já possuem resumo consolidado. Deseja recalcular todos mesmo assim?')) return;
@@ -8768,12 +8854,13 @@ async function consolidarTurnosAntigosAdmin() {
       const pes = snapPes.docs.map(d => d.data());
       const par = snapPar.docs.map(d => d.data());
       const resumo = calcularResumoPeriodo(pes);
-      const totPar = par.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
+      const parRes = calcularResumoParalisacoes(par);
       await db.collection(COL.PERIODOS).doc(per.id).update({
         resumo,
         total_kg: resumo.total_kg,
         total_viagens: resumo.total_viagens,
-        total_paralisacao_min: totPar
+        total_paralisacao_min: parRes.total_min,
+        paralisacoes_por_motivo: parRes.por_motivo
       });
       ok++;
     }
@@ -9443,30 +9530,33 @@ async function renderConsolidadoEmpresa() {
   box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:28px;">⏳ Carregando dados consolidados de <strong>${esc(op.navio)}</strong>...</div>`;
 
   try {
-    const [snapPes, snapPar] = await Promise.all([
-      db.collection(COL.PESAGENS).where('operacao_id', '==', op.id).get(),
-      db.collection(COL.PARALISACOES).where('operacao_id', '==', op.id).get()
-    ]);
-    const pesagens = snapPes.docs.map(d => ({ id: d.id, ...d.data() }));
-    const paralisacoes = snapPar.docs.map(d => ({ id: d.id, ...d.data() }));
     const periodosOp = statePeriodos
       .filter(p => p.operacao_id === op.id)
       .sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || '')));
 
+    // Só consulta o banco para turnos antigos que ainda não têm o resumo completo salvo
+    const faltantes = periodosOp.filter(p =>
+      !p.resumo ||
+      !Array.isArray(p.resumo.placas_unicas) ||
+      p.paralisacoes_por_motivo === undefined
+    );
+    if (faltantes.length > 0) {
+      await Promise.all(faltantes.map(p => garantirDadosPeriodoRelatorio(p.id)));
+    }
+
     const plano = Array.isArray(op.plano_poroes) ? op.plano_poroes : [];
     const totalPrevT = plano.reduce((s, x) => s + (Number(x.quantidade_planejada_t) || 0), 0);
-    const totalRealKg = pesagens.reduce((s, p) => s + parsePesoKg(p.peso_liquido), 0);
-    const totalRealT = totalRealKg / 1000;
-    const pctAndamento = totalPrevT > 0 ? Math.min(100, Math.round((totalRealT / totalPrevT) * 100)) : (totalRealT > 0 ? 100 : 0);
 
-    // Datas de início e última pesagem
-    const pesOrdenadas = [...pesagens].sort((a, b) => String(a.criado_em || a.data_hora || '').localeCompare(String(b.criado_em || b.data_hora || '')));
-    const primeiraPes = pesOrdenadas[0];
-    const ultimaPes = pesOrdenadas[pesOrdenadas.length - 1];
-    const inicioTxt = primeiraPes ? (primeiraPes.data_hora || fmtIsoLocalBR(primeiraPes.criado_em)) : (periodosOp[0] ? fmtDataHoraBR(periodosOp[0].inicio) : '—');
-    const ultPesTxt = ultimaPes ? (ultimaPes.data_hora || fmtIsoLocalBR(ultimaPes.criado_em)) : '—';
-    const isAtiva = (op.status || 'ativa') === 'ativa';
-    const terminoTxt = isAtiva ? 'EM OPERAÇÃO' : (periodosOp.length > 0 ? fmtDataHoraBR(periodosOp[periodosOp.length - 1].fim) : 'ENCERRADA');
+    let totalRealKg = 0;
+    let totalViagens = 0;
+    let primeiraKey = '';
+    let primeiraStr = '';
+    let ultimaKey = '';
+    let ultimaStr = '';
+    const placasUnicasSet = new Set();
+    const parPorMotivo = {};
+    let totalMinPar = 0;
+    const horas24 = Array.from({ length: 24 }, (_, h) => ({ h, label: `${String(h).padStart(2, '0')}h00m`, veic: 0, kg: 0 }));
 
     // Mapa por porão
     const holdsMap = new Map();
@@ -9475,11 +9565,63 @@ async function renderConsolidadoEmpresa() {
       if (!holdsMap.has(k)) holdsMap.set(k, { porao: k, estimadoT: 0, acumKg: 0, carga: item.produto || op.produto });
       holdsMap.get(k).estimadoT += Number(item.quantidade_planejada_t) || 0;
     });
-    pesagens.forEach(p => {
-      const k = normalizarChave(p.porao || '1');
-      if (!holdsMap.has(k)) holdsMap.set(k, { porao: k, estimadoT: 0, acumKg: 0, carga: p.carga || op.produto });
-      holdsMap.get(k).acumKg += parsePesoKg(p.peso_liquido);
+
+    const pesPorPer = {};
+    periodosOp.forEach(p => {
+      const r = p.resumo || {};
+      const kgPer = r.total_kg !== undefined ? (Number(r.total_kg) || 0) : (Number(p.total_kg) || 0);
+      const vgPer = r.total_viagens !== undefined ? (Number(r.total_viagens) || 0) : (Number(p.total_viagens) || 0);
+      totalRealKg += kgPer;
+      totalViagens += vgPer;
+
+      const ternosLista = Array.isArray(r.ternos_unicos) ? r.ternos_unicos : [];
+      pesPorPer[p.id] = { kg: kgPer, qtdTernos: ternosLista.length };
+
+      if (Array.isArray(r.placas_unicas)) {
+        r.placas_unicas.forEach(pl => { if (pl) placasUnicasSet.add(pl); });
+      }
+
+      if (r.primeira_pesagem_key && (!primeiraKey || r.primeira_pesagem_key < primeiraKey)) {
+        primeiraKey = r.primeira_pesagem_key;
+        primeiraStr = r.primeira_pesagem_str || '';
+      }
+      if (r.ultima_pesagem_key && (!ultimaKey || r.ultima_pesagem_key > ultimaKey)) {
+        ultimaKey = r.ultima_pesagem_key;
+        ultimaStr = r.ultima_pesagem_str || '';
+      }
+
+      Object.entries(r.por_porao || {}).forEach(([kPor, vPor]) => {
+        const k = normalizarChave(kPor || '1');
+        if (!holdsMap.has(k)) holdsMap.set(k, { porao: k, estimadoT: 0, acumKg: 0, carga: op.produto });
+        holdsMap.get(k).acumKg += Number(vPor.kg) || 0;
+      });
+
+      Object.entries(r.por_hora || {}).forEach(([sortKey, vH]) => {
+        const mH = String(sortKey || '').match(/_(\d{2})$/);
+        if (mH) {
+          const hh = parseInt(mH[1], 10);
+          if (hh >= 0 && hh < 24) {
+            horas24[hh].veic += Number(vH.viagens) || 0;
+            horas24[hh].kg += Number(vH.kg) || 0;
+          }
+        }
+      });
+
+      totalMinPar += Number(p.total_paralisacao_min) || 0;
+      Object.entries(p.paralisacoes_por_motivo || {}).forEach(([mot, mins]) => {
+        const mNorm = normalizarChave(mot || 'OUTROS');
+        parPorMotivo[mNorm] = (parPorMotivo[mNorm] || 0) + (Number(mins) || 0);
+      });
     });
+
+    const totalRealT = totalRealKg / 1000;
+    const pctAndamento = totalPrevT > 0 ? Math.min(100, Math.round((totalRealT / totalPrevT) * 100)) : (totalRealT > 0 ? 100 : 0);
+
+    const inicioTxt = primeiraStr || (periodosOp[0] ? fmtDataHoraBR(periodosOp[0].inicio) : '—');
+    const ultPesTxt = ultimaStr || '—';
+    const isAtiva = (op.status || 'ativa') === 'ativa';
+    const terminoTxt = isAtiva ? 'EM OPERAÇÃO' : (periodosOp.length > 0 ? fmtDataHoraBR(periodosOp[periodosOp.length - 1].fim) : 'ENCERRADA');
+
     const holds = Array.from(holdsMap.values()).sort((a, b) => a.porao.localeCompare(b.porao, undefined, { numeric: true }));
 
     // 1) Gráfico da Operação (barras empilhadas por porão)
@@ -9531,17 +9673,11 @@ async function renderConsolidadoEmpresa() {
       const fk = classificarFaixaPeriodoConsolidado(p);
       porData[dt].slots[fk] = p;
     });
-    const pesPorPer = {};
-    pesagens.forEach(x => {
-      if (!pesPorPer[x.periodo_id]) pesPorPer[x.periodo_id] = { kg: 0, ternos: new Set() };
-      pesPorPer[x.periodo_id].kg += parsePesoKg(x.peso_liquido);
-      if (x.terno) pesPorPer[x.periodo_id].ternos.add(normalizarChave(x.terno));
-    });
 
     const renderSlotCell = (p) => {
       if (!p) return `<td colspan="2" style="text-align:center;color:#94a3b8;font-size:11px;">SEM OPERAÇÃO</td>`;
-      const info = pesPorPer[p.id] || { kg: Number(p.total_kg) || 0, ternos: new Set() };
-      const qtdTernos = info.ternos.size || (Array.isArray(p.ternos_config) ? p.ternos_config.length : 0);
+      const info = pesPorPer[p.id] || { kg: Number(p.total_kg) || 0, qtdTernos: 0 };
+      const qtdTernos = info.qtdTernos || (Array.isArray(p.ternos_config) ? p.ternos_config.length : 0);
       return `
         <td style="text-align:center;"><span class="cons-badge-terno">${qtdTernos}</span></td>
         <td>
@@ -9582,35 +9718,16 @@ async function renderConsolidadoEmpresa() {
         totalMinOp += 360;
       }
     });
-    const totalMinPar = paralisacoes.reduce((s, x) => s + (Number(x.duracao_min) || 0), 0);
     const emOpMin = Math.max(0, totalMinOp - totalMinPar);
     const maxMinBar = Math.max(60, totalMinOp);
-
-    const parPorMotivo = {};
-    paralisacoes.forEach(x => {
-      const m = normalizarChave(x.motivo || 'OUTROS');
-      parPorMotivo[m] = (parPorMotivo[m] || 0) + (Number(x.duracao_min) || 0);
-    });
     const parMotivosOrd = Object.entries(parPorMotivo).sort((a, b) => b[1] - a[1]);
 
     // 5) Performance Geral + Tabela 00h..23h
-    const placasUnicas = new Set(pesagens.map(p => normalizarChave(p.placa)).filter(Boolean)).size;
-    const mediaTonVeic = pesagens.length > 0 ? totalRealT / pesagens.length : 0;
+    const placasUnicas = placasUnicasSet.size;
+    const mediaTonVeic = totalViagens > 0 ? totalRealT / totalViagens : 0;
     const horasEfetivas = Math.max(1, emOpMin / 60);
     const mediaTonHora = totalRealT / horasEfetivas;
-    const mediaVeicHora = pesagens.length / horasEfetivas;
-
-    const horas24 = Array.from({ length: 24 }, (_, h) => ({ h, label: `${String(h).padStart(2, '0')}h00m`, veic: 0, kg: 0 }));
-    pesagens.forEach(p => {
-      const m = String(p.data_hora || '').match(/(\d{2}):\d{2}/);
-      if (m) {
-        const hh = parseInt(m[1], 10);
-        if (hh >= 0 && hh < 24) {
-          horas24[hh].veic += 1;
-          horas24[hh].kg += parsePesoKg(p.peso_liquido);
-        }
-      }
-    });
+    const mediaVeicHora = totalViagens / horasEfetivas;
 
     const renderTabela12h = (slice) => `
       <div class="table-wrap">
