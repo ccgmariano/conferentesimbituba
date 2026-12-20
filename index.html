@@ -2871,6 +2871,12 @@
       <h3 id="modalPesagemTitulo">Conferir Pesagem</h3>
       <button class="btn btn-sm btn-outline" onclick="fecharModal('modalPesagem')">✕</button>
     </div>
+    <div id="boxTrocaRapidaTerno" class="subcard hidden" style="padding:10px 12px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:7px;">
+        ⚡ Troca rápida de terno (salva e fecha na hora)
+      </div>
+      <div id="btnsTrocaRapidaTerno" class="flex-gap" style="gap:6px;"></div>
+    </div>
     <form id="formPesagem">
       <input type="hidden" id="pesEditId" />
       <input type="hidden" id="pesOrigemRegistro" value="poseidon" />
@@ -6465,6 +6471,7 @@ function abrirModalLancarTicketCoque(ternoIdx = -1) {
   setComboVal('pesNota', '');
   setComboVal('pesLote', '');
   document.getElementById('pesQtde').value = '';
+  renderTrocaRapidaTernoModal(null);
   document.getElementById('pesObs').value = '';
   abrirModal('modalPesagem');
 }
@@ -6502,6 +6509,7 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
   document.getElementById('pesPesoGrabada').value = '';
   document.getElementById('pesPesoLancamento').value = '';
   document.getElementById('pesObs').value = '';
+  renderTrocaRapidaTernoModal(null);
   aplicarModoModalPesagem();
   abrirModal('modalPesagem');
 }
@@ -6536,6 +6544,7 @@ function abrirModalManual() {
   document.getElementById('pesPesoGrabada').value = '';
   document.getElementById('pesPesoLancamento').value = '';
   document.getElementById('pesObs').value = '';
+  renderTrocaRapidaTernoModal(null);
   aplicarModoModalPesagem();
   abrirModal('modalPesagem');
 }
@@ -6572,7 +6581,82 @@ function abrirModalEditarConferida(pesId) {
   document.getElementById('pesObs').value = p.observacao || '';
   aplicarModoModalPesagem(modEdit);
   if (modEdit === 'coque') recalcularPesoCoqueModal();
+  renderTrocaRapidaTernoModal(p);
   abrirModal('modalPesagem');
+}
+
+function renderTrocaRapidaTernoModal(pesagem) {
+  const box = document.getElementById('boxTrocaRapidaTerno');
+  const btnsBox = document.getElementById('btnsTrocaRapidaTerno');
+  if (!box || !btnsBox) return;
+
+  if (!pesagem || !pesagem.id) {
+    box.classList.add('hidden');
+    btnsBox.innerHTML = '';
+    return;
+  }
+
+  const ternosCfg = getTernosConfigAtivo();
+  const outros = [];
+  ternosCfg.forEach((t, idx) => {
+    const info = analisarVariacaoTerno(t, ternosCfg);
+    const sameTerno = normalizarChave(t.terno) === normalizarChave(pesagem.terno);
+    const samePorao = normalizarChave(t.porao) === normalizarChave(pesagem.porao);
+    const sameEquip = normalizarChave(t.equipamento) === normalizarChave(pesagem.equipamento);
+    const sameOrig = normalizarChave(t.origem_destino) === normalizarChave(pesagem.origem_destino);
+    const isAtual = info.multiplo
+      ? (sameTerno && samePorao && sameEquip && sameOrig)
+      : (sameTerno && samePorao);
+    if (!isAtual) outros.push({ t, idx });
+  });
+
+  if (outros.length === 0) {
+    box.classList.add('hidden');
+    btnsBox.innerHTML = '';
+    return;
+  }
+
+  btnsBox.innerHTML = outros.map(({ t, idx }) => {
+    const tip = `Terno ${t.terno} • Porão ${t.porao || '—'}${t.deck ? ' (' + t.deck + ')' : ''} • ${t.equipamento || 'S/ equip.'} • ${t.origem_destino || 'S/ dest.'}`;
+    return renderBotaoTernoHtml(t, ternosCfg, {
+      sizeClass: 'btn-sm',
+      prefixo: '⇄ Trocar para',
+      title: tip,
+      onClick: `trocarPesagemParaTernoRapido('${esc(pesagem.id)}', ${idx})`
+    });
+  }).join('');
+  box.classList.remove('hidden');
+}
+
+async function trocarPesagemParaTernoRapido(pesId, ternoIdx) {
+  if (!periodoAtivo || !operacaoAtiva) return;
+  const p = statePesagensPeriodo.find(x => x.id === pesId);
+  const ternosCfg = getTernosConfigAtivo();
+  const tCfg = ternosCfg[ternoIdx];
+  if (!p || !tCfg) return;
+
+  const btns = document.querySelectorAll('#btnsTrocaRapidaTerno button');
+  btns.forEach(b => { b.disabled = true; });
+
+  const updates = {
+    terno: tCfg.terno || '',
+    porao: tCfg.porao || '',
+    deck: tCfg.deck || '',
+    equipamento: tCfg.equipamento || '',
+    origem_destino: tCfg.origem_destino || '',
+    carga: obterProdutoPorPorao(tCfg.porao || ''),
+    atualizado_em: new Date().toISOString(),
+    atualizado_por: currentUser ? currentUser.email : ''
+  };
+
+  try {
+    await db.collection(COL.PESAGENS).doc(pesId).update(updates);
+    fecharModal('modalPesagem');
+    toast(`Ticket ${p.ticket ? '#' + p.ticket + ' ' : ''}transferido para ${formatarLabelTerno(tCfg, ternosCfg, false)} (Porão ${tCfg.porao || '—'})!`, 'success');
+  } catch (err) {
+    toast('Erro ao trocar terno: ' + err.message, 'error');
+    btns.forEach(b => { b.disabled = false; });
+  }
 }
 
 document.getElementById('formPesagem').addEventListener('submit', async (e) => {
