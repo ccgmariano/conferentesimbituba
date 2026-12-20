@@ -73,8 +73,8 @@
     }
     .auth-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       background: var(--surface-2);
       padding: 4px;
       border-radius: 10px;
@@ -2113,7 +2113,8 @@
 
     <div class="auth-tabs">
       <button type="button" class="auth-tab-btn active" id="tabAuthLoginBtn" onclick="trocarModoLogin('login')">Entrar</button>
-      <button type="button" class="auth-tab-btn" id="tabAuthEmpBtn" onclick="trocarModoLogin('cadastro_empresa')">🏢 Cadastro Empresa</button>
+      <button type="button" class="auth-tab-btn" id="tabAuthConfBtn" onclick="trocarModoLogin('cadastro_conferente')">👤 Cadastro</button>
+      <button type="button" class="auth-tab-btn" id="tabAuthEmpBtn" onclick="trocarModoLogin('cadastro_empresa')">🏢 Empresa</button>
     </div>
 
     <div id="loginError" class="alert alert-err hidden"></div>
@@ -2131,6 +2132,58 @@
       <button type="submit" id="btnLoginSubmit" class="btn btn-dark" style="width:100%; margin-top:8px;">
         Entrar no Sistema
       </button>
+    </form>
+
+    <form id="cadastroConferenteForm" class="hidden">
+      <div class="form-group">
+        <label for="cadConfNome">Nome Completo *</label>
+        <input type="text" id="cadConfNome" required placeholder="Ex: João da Silva" />
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;">
+        <div class="form-group">
+          <label for="cadConfCpf">CPF *</label>
+          <input type="text" id="cadConfCpf" required placeholder="000.000.000-00" />
+        </div>
+        <div class="form-group">
+          <label for="cadConfMatricula">Matrícula *</label>
+          <input type="text" id="cadConfMatricula" required placeholder="Ex: 12345" />
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;">
+        <div class="form-group">
+          <label for="cadConfEmail">E-mail *</label>
+          <input type="email" id="cadConfEmail" required placeholder="seu@email.com" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="cadConfCelular">Celular *</label>
+          <input type="tel" id="cadConfCelular" required placeholder="(48) 99999-9999" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="cadConfFuncao">Função *</label>
+        <select id="cadConfFuncao" required onchange="onCadConfFuncaoChange()">
+          <option value="CONFERENTE">Conferente</option>
+          <option value="GATE">Gate</option>
+          <option value="TERMINAL">Terminal Externo / Interno</option>
+          <option value="AUXILIAR_CAIS">Auxiliar de Cais</option>
+          <option value="SUPERVISOR">Supervisor</option>
+          <option value="OUTROS">Outros (Somente Leitura)</option>
+        </select>
+      </div>
+      <div class="form-group hidden" id="cadConfFuncaoCustomWrap">
+        <label for="cadConfFuncaoCustom">Descreva sua Função *</label>
+        <input type="text" id="cadConfFuncaoCustom" placeholder="Ex: Agência Marítima, Armador, Cliente..." />
+      </div>
+      <div class="form-group">
+        <label for="cadConfPass">Senha (mín. 6 caracteres) *</label>
+        <input type="password" id="cadConfPass" required minlength="6" placeholder="Crie uma senha" autocomplete="new-password" />
+      </div>
+      <button type="submit" id="btnCadConfSubmit" class="btn btn-accent" style="width:100%; margin-top:6px;">
+        Solicitar Cadastro
+      </button>
+      <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">
+        Cadastro unificado (IMB • OPS e Descarga Bags). Após o envio, aguarde aprovação do administrador.
+      </div>
     </form>
 
     <form id="cadastroEmpresaForm" class="hidden">
@@ -2175,7 +2228,7 @@
 <div id="empresaPendenteView" class="login-wrapper hidden">
   <div class="login-card" style="text-align:center;">
     <div class="login-brand" style="margin-bottom:16px;">
-      <div class="brand-pill" style="background:#b45309;">🏢 PORTAL EMPRESA</div>
+      <div class="brand-pill" id="empPendBadge" style="background:#b45309;">🏢 PORTAL EMPRESA</div>
       <h1 id="empPendTitulo">Cadastro em Análise</h1>
       <p id="empPendSub">Aguardando aprovação do administrador</p>
     </div>
@@ -2282,6 +2335,9 @@
         <div id="bannerPeriodoAnterior" class="alert alert-warn hidden no-print" style="margin-bottom:12px;">
           <strong>Período Anterior / Encerrado:</strong> modo de consulta e correção liberado. Você pode editar, excluir ou incluir pesagens e paralisações normalmente.
         </div>
+        <div id="bannerSomenteLeituraPeriodo" class="alert alert-err hidden no-print" style="margin-bottom:12px;">
+          <strong>🔒 Modo Somente Leitura:</strong> <span id="bannerSomenteLeituraMsg"></span>
+        </div>
 
         <!-- DASHBOARD INTEGRADO: VISÃO DO NAVIO + DESEMPENHO DOS TERNOS -->
         <div id="dashNavioIntegrado"></div>
@@ -2299,7 +2355,7 @@
               <button type="button" class="auto-mode-btn active" id="btnModoNormal" onclick="setModoLancamentoAutomatico(false)">✋ Normal</button>
               <button type="button" class="auto-mode-btn" id="btnModoAuto" onclick="setModoLancamentoAutomatico(true)">🤖 Automático</button>
             </div>
-            <button type="button" class="btn btn-dark btn-sm" onclick="abrirModalCriarTerno()">+ Criar Ternos</button>
+            <button type="button" id="btnCriarTernos" class="btn btn-dark btn-sm" onclick="abrirModalCriarTerno()">+ Criar Ternos</button>
           </div>
         </div>
         <div id="autoConfigBar" class="auto-status-strip hidden">
@@ -2337,7 +2393,7 @@
           📋 Resumo Rápido do Turno
         </button>
         <div class="flex-gap" style="margin-left:auto;">
-          <button class="btn btn-success" onclick="abrirModalManual()">+ Manual</button>
+          <button class="btn btn-success" id="btnManualConf" onclick="abrirModalManual()">+ Manual</button>
           <button class="btn btn-enviar-destaque" id="btnEnviarEEncerrarPeriodo" onclick="abrirModalEnviarEEncerrarPeriodo()">
             ✉️ Enviar E-mails e Encerrar Período
           </button>
@@ -2453,7 +2509,7 @@
 
       <!-- ABA 3: PARALISAÇÕES -->
       <div id="paneConfParalisacoes" class="hidden">
-        <div class="card">
+        <div class="card" id="cardFormParalisacao">
           <div class="card-header">
             <span class="card-title" id="tituloFormParalisacao">Registrar Paralisação</span>
             <button type="button" id="btnCancelarEditPar" class="btn btn-sm btn-outline hidden" onclick="cancelarEdicaoParalisacao()">Cancelar Edição</button>
@@ -2643,6 +2699,33 @@
               <span>Ocultar meus acessos (Admin)</span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">👥 Aprovação de Usuários &amp; Administradores (Coleção Unificada)</span>
+            <div class="subtitle">Aprove cadastros, altere funções ou promova usuários a <strong>Administrador</strong> (compartilhado com Descarga Bags). Conferentes e Admins aprovados entram automaticamente na escala.</div>
+          </div>
+          <span class="badge badge-amber" id="adminUsersPendentesBadge">0 pendente(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome / E-mail</th>
+                <th>CPF / Matrícula</th>
+                <th>Celular</th>
+                <th>Função</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAdminUsers">
+              <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando usuários cadastrados...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -2921,8 +3004,10 @@
             <div class="combo-wrap" data-combo="perEqFuncao"></div>
           </div>
           <div>
-            <label>Conferente / Associado</label>
-            <div class="combo-wrap" data-combo="perEqAssociado"></div>
+            <label>Conferente (Seleção Fechada)</label>
+            <select id="perEqAssociado">
+              <option value="">Selecione o conferente...</option>
+            </select>
           </div>
           <div>
             <button type="button" class="btn btn-accent" style="width:100%;" onclick="adicionarMembroEquipeDraft()">+ Escalar</button>
@@ -3625,8 +3710,24 @@ iniciarMonitoramentoConsumoFirestore();
 const ADMIN_EMAILS = ['cristiano14053@gmail.com'];
 
 function isAdminUser(user) {
-  const em = (user && user.email ? user.email : '').toLowerCase().trim();
-  return ADMIN_EMAILS.includes(em);
+  if (!user) return false;
+  const em = (user.email || '').toLowerCase().trim();
+  if (ADMIN_EMAILS.includes(em)) return true;
+  if (currentUser && user.uid && user.uid === currentUser.uid && perfilUsuario) {
+    return perfilUsuario.status === 'APROVADO' && perfilUsuario.funcao === 'ADMIN';
+  }
+  const uDoc = stateUsersSistema.find(u =>
+    (user.uid && u.uid === user.uid) || (em && (u.email || '').toLowerCase().trim() === em)
+  );
+  return Boolean(uDoc && uDoc.status === 'APROVADO' && uDoc.funcao === 'ADMIN');
+}
+
+function isAdminEmail(email) {
+  const em = (email || '').toLowerCase().trim();
+  if (!em) return false;
+  if (ADMIN_EMAILS.includes(em)) return true;
+  const uDoc = stateUsersSistema.find(u => (u.email || '').toLowerCase().trim() === em);
+  return Boolean(uDoc && uDoc.status === 'APROVADO' && uDoc.funcao === 'ADMIN');
 }
 
 const COL = {
@@ -3638,15 +3739,19 @@ const COL = {
   ACESSOS: 'conf_acessos',
   TICKETS_EXTERNOS: 'conf_tickets_externos',
   PLANOS_CARGA: 'conf_planos_carga',
-  USUARIOS_EMPRESA: 'conf_usuarios_empresa'
+  USUARIOS_EMPRESA: 'conf_usuarios_empresa',
+  USERS: 'users'
 };
 
 // ============================================================================
 // 2. ESTADO GLOBAL EM MEMÓRIA
 // ============================================================================
 let currentUser = null;
+let perfilUsuario = null;
 let perfilEmpresa = null;
+let stateUsersSistema = [];
 let stateEmpresasAdmin = [];
+let unsubUsersBase = null;
 
 function isEmpresaUser() {
   return Boolean(perfilEmpresa && !isAdminUser(currentUser));
@@ -4267,7 +4372,6 @@ function inicializarTodosCombos() {
   initCombo({ id: 'massaOrigemDestino', tipo: 'origem_destino', placeholder: '(manter atual)' });
 
   initCombo({ id: 'perEqFuncao', tipo: 'funcoes', placeholder: 'Função...' });
-  initCombo({ id: 'perEqAssociado', tipo: 'associados', placeholder: 'Conferente...' });
 
   initCombo({ id: 'parMotivo', tipo: 'motivos_paralisacao', placeholder: 'Motivo...' });
   initCombo({ id: 'parPorao', tipo: 'poroes', placeholder: 'Ex: 1 ou GERAL', getExtraOptions: getPoroesNavio });
@@ -4300,14 +4404,43 @@ function labelModalidadeOp(mod) {
 // ============================================================================
 // 5. AUTENTICAÇÃO FIREBASE
 // ============================================================================
+function roleLabelUsuario(role, custom) {
+  if (role === 'OUTROS' && custom) return `Outros (${custom})`;
+  const map = {
+    ADMIN: 'Administrador',
+    CONFERENTE: 'Conferente',
+    GATE: 'Gate',
+    TERMINAL: 'Terminal (Ext./Int.)',
+    AUXILIAR_CAIS: 'Auxiliar de Cais',
+    SUPERVISOR: 'Supervisor',
+    OUTROS: 'Outros (Somente Leitura)'
+  };
+  return map[role] || role || 'Conferente';
+}
+
 function trocarModoLogin(modo) {
   const isLogin = modo === 'login';
+  const isConf = modo === 'cadastro_conferente';
+  const isEmp = modo === 'cadastro_empresa';
   document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-  document.getElementById('cadastroEmpresaForm').classList.toggle('hidden', isLogin);
+  const fConf = document.getElementById('cadastroConferenteForm');
+  if (fConf) fConf.classList.toggle('hidden', !isConf);
+  document.getElementById('cadastroEmpresaForm').classList.toggle('hidden', !isEmp);
   document.getElementById('tabAuthLoginBtn').classList.toggle('active', isLogin);
-  document.getElementById('tabAuthEmpBtn').classList.toggle('active', !isLogin);
+  const btnConf = document.getElementById('tabAuthConfBtn');
+  if (btnConf) btnConf.classList.toggle('active', isConf);
+  document.getElementById('tabAuthEmpBtn').classList.toggle('active', isEmp);
   document.getElementById('loginError').classList.add('hidden');
   document.getElementById('loginSuccess').classList.add('hidden');
+}
+
+function onCadConfFuncaoChange() {
+  const sel = document.getElementById('cadConfFuncao');
+  const wrap = document.getElementById('cadConfFuncaoCustomWrap');
+  const inp = document.getElementById('cadConfFuncaoCustom');
+  const isOutros = sel && sel.value === 'OUTROS';
+  if (wrap) wrap.classList.toggle('hidden', !isOutros);
+  if (inp) inp.required = isOutros;
 }
 
 function aplicarPermissoesNavegacao() {
@@ -4338,19 +4471,35 @@ function aplicarPermissoesNavegacao() {
     if (navAdmin) navAdmin.classList.toggle('hidden', !admin);
     if (navCons) navCons.classList.toggle('hidden', !admin);
     if (btnTopArm) btnTopArm.classList.toggle('hidden', !admin);
-    if (roleLbl) roleLbl.textContent = admin ? 'ADMINISTRADOR' : 'CONFERENTE';
+    if (roleLbl) {
+      roleLbl.textContent = admin
+        ? 'ADMINISTRADOR'
+        : (perfilUsuario ? roleLabelUsuario(perfilUsuario.funcao, perfilUsuario.funcaoCustom).toUpperCase() : 'CONFERENTE');
+    }
   }
 }
 
 auth.onAuthStateChanged(async user => {
   currentUser = user;
+  perfilUsuario = null;
   perfilEmpresa = null;
   const pendView = document.getElementById('empresaPendenteView');
   if (pendView) pendView.classList.add('hidden');
 
   if (user) {
+    // 1. Busca perfil unificado na coleção `users` (compartilhada com Descarga Bags)
+    try {
+      const usrSnap = await db.collection(COL.USERS).doc(user.uid).get();
+      if (usrSnap.exists) {
+        perfilUsuario = { uid: usrSnap.id, ...usrSnap.data() };
+      }
+    } catch (err) {
+      console.warn('Verificação perfil users:', err.message || err);
+    }
+
     const admin = isAdminUser(user);
     if (!admin) {
+      // 2. Verifica perfil de Empresa (se houver)
       try {
         const empSnap = await db.collection(COL.USUARIOS_EMPRESA).doc(user.uid).get();
         if (empSnap.exists) {
@@ -4362,6 +4511,8 @@ auth.onAuthStateChanged(async user => {
             document.getElementById('appView').classList.add('hidden');
             if (pendView) {
               const bloq = perfilEmpresa.status === 'bloqueado';
+              const badgeEl = document.getElementById('empPendBadge');
+              if (badgeEl) badgeEl.textContent = '🏢 PORTAL EMPRESA';
               document.getElementById('empPendTitulo').textContent = bloq ? 'Acesso Bloqueado' : 'Cadastro em Análise';
               document.getElementById('empPendSub').textContent = bloq
                 ? 'Entre em contato com o administrador.'
@@ -4379,12 +4530,37 @@ auth.onAuthStateChanged(async user => {
       } catch (err) {
         console.warn('Verificação perfil empresa:', err.message || err);
       }
+
+      // 3. Se tiver cadastro na coleção `users` ainda pendente/bloqueado, segura na tela de espera
+      if (!perfilEmpresa && perfilUsuario && perfilUsuario.status !== 'APROVADO') {
+        pararMonitorInatividade();
+        encerrarListenersBase();
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.add('hidden');
+        if (pendView) {
+          const bloq = perfilUsuario.status === 'BLOQUEADO';
+          const badgeEl = document.getElementById('empPendBadge');
+          if (badgeEl) badgeEl.textContent = '👤 CADASTRO DE USUÁRIO';
+          document.getElementById('empPendTitulo').textContent = bloq ? 'Acesso Bloqueado' : 'Cadastro Aguardando Liberação';
+          document.getElementById('empPendSub').textContent = bloq
+            ? 'Seu acesso foi bloqueado pelo Administrador.'
+            : 'Assim que o Administrador aprovar seu cadastro, o acesso será liberado.';
+          document.getElementById('empPendInfo').innerHTML =
+            `<strong>Nome:</strong> ${esc(perfilUsuario.nome || '—')}<br>` +
+            `<strong>Função solicitada:</strong> ${esc(roleLabelUsuario(perfilUsuario.funcao, perfilUsuario.funcaoCustom))}<br>` +
+            `<strong>Matrícula:</strong> ${esc(perfilUsuario.matricula || '—')}<br>` +
+            `<strong>E-mail:</strong> ${esc(user.email || '—')}<br>` +
+            `<strong>Status:</strong> ${bloq ? 'BLOQUEADO' : 'PENDENTE DE APROVAÇÃO'}`;
+          pendView.classList.remove('hidden');
+        }
+        return;
+      }
     }
 
     aplicarPermissoesNavegacao();
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
-    document.getElementById('userEmailLabel').textContent = user.email;
+    document.getElementById('userEmailLabel').textContent = (perfilUsuario && perfilUsuario.nome) ? perfilUsuario.nome : user.email;
 
     const telaInicial = isEmpresaUser() ? 'consolidado' : 'operacoes';
     registrarHistorico({ tela: telaInicial, sub: '' }, true);
@@ -4399,9 +4575,67 @@ auth.onAuthStateChanged(async user => {
     if (sessaoHeartbeatTimer) { clearInterval(sessaoHeartbeatTimer); sessaoHeartbeatTimer = null; }
     stateAcessosAdmin = [];
     stateEmpresasAdmin = [];
+    stateUsersSistema = [];
+    perfilUsuario = null;
     acessosAdminCarregados = false;
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
+  }
+});
+
+document.getElementById('cadastroConferenteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('loginError');
+  const okBox = document.getElementById('loginSuccess');
+  const btn = document.getElementById('btnCadConfSubmit');
+  errBox.classList.add('hidden');
+  okBox.classList.add('hidden');
+
+  const nome = document.getElementById('cadConfNome').value.trim();
+  const cpf = document.getElementById('cadConfCpf').value.trim();
+  const matricula = document.getElementById('cadConfMatricula').value.trim();
+  const email = document.getElementById('cadConfEmail').value.trim().toLowerCase();
+  const celular = document.getElementById('cadConfCelular').value.trim();
+  const funcao = document.getElementById('cadConfFuncao').value;
+  const funcaoCustom = funcao === 'OUTROS' ? document.getElementById('cadConfFuncaoCustom').value.trim() : '';
+  const pass = document.getElementById('cadConfPass').value;
+
+  if (!nome || !cpf || !matricula || !email || !celular || pass.length < 6) {
+    errBox.textContent = 'Preencha todos os campos obrigatórios (senha mín. 6 caracteres).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (funcao === 'OUTROS' && !funcaoCustom) {
+    errBox.textContent = 'Descreva sua função para concluir o cadastro.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando cadastro...';
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await db.collection(COL.USERS).doc(cred.user.uid).set({
+      uid: cred.user.uid,
+      nome,
+      cpf,
+      matricula,
+      email,
+      celular,
+      funcao,
+      funcaoCustom,
+      status: 'PENDENTE',
+      createdAt: new Date().toISOString()
+    });
+    document.getElementById('cadastroConferenteForm').reset();
+    onCadConfFuncaoChange();
+    toast('Cadastro enviado! Aguarde a liberação do Administrador.', 'success');
+  } catch (err) {
+    errBox.textContent = 'Não foi possível cadastrar: ' + (err.message || err);
+    errBox.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Solicitar Cadastro';
   }
 });
 
@@ -4499,6 +4733,7 @@ function encerrarListenersBase() {
   if (unsubOperacoesBase) { unsubOperacoesBase(); unsubOperacoesBase = null; }
   if (unsubPeriodosBase) { unsubPeriodosBase(); unsubPeriodosBase = null; }
   if (unsubCadastrosBase) { unsubCadastrosBase(); unsubCadastrosBase = null; }
+  if (unsubUsersBase) { unsubUsersBase(); unsubUsersBase = null; }
   listenersBaseAtivos = false;
 }
 
@@ -4562,6 +4797,37 @@ function iniciarListenersBase() {
     });
     stateCadastros = mapa;
     renderTelaCadastro();
+  });
+
+  unsubUsersBase = db.collection(COL.USERS).onSnapshot(snap => {
+    stateUsersSistema = snap.docs
+      .map(d => ({ uid: d.id, ...d.data() }))
+      .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+
+    if (currentUser) {
+      const meuDoc = stateUsersSistema.find(u => u.uid === currentUser.uid) || null;
+      if (meuDoc) {
+        perfilUsuario = meuDoc;
+        const lblNome = document.getElementById('userEmailLabel');
+        if (lblNome && meuDoc.nome) lblNome.textContent = meuDoc.nome;
+      }
+      aplicarPermissoesNavegacao();
+    }
+
+    renderSelectConferentesEscala();
+    if (periodoAtivo) {
+      atualizarCabecalhoPeriodoAtivo();
+      renderTernosConfig();
+      renderTabelaPoseidon();
+      renderTabelaConferidas();
+      renderTabelaParalisacoes();
+      renderPainelCoqueGrabadas();
+    }
+    if (isAdminUser(currentUser)) {
+      renderTabelaUsuariosAdmin();
+    }
+  }, err => {
+    console.warn('Listener users:', err.message || err);
   });
 }
 
@@ -4944,6 +5210,121 @@ function renderOperacoes() {
 // ============================================================================
 // 8. PERÍODOS (COM EQUIPE INTEGRADA), TERNOS CONFIGURÁVEIS & CONFERÊNCIA
 // ============================================================================
+function getConferentesElegiveisEscala() {
+  return stateUsersSistema
+    .filter(u => u.status === 'APROVADO' && ['CONFERENTE', 'ADMIN'].includes(u.funcao))
+    .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+}
+
+function renderSelectConferentesEscala() {
+  const sel = document.getElementById('perEqAssociado');
+  if (!sel) return;
+  const atual = sel.value;
+  const lista = getConferentesElegiveisEscala();
+  sel.innerHTML = `<option value="">${lista.length === 0 ? 'Nenhum conferente aprovado' : 'Selecione o conferente...'}</option>` +
+    lista.map(u => `<option value="${esc(u.uid)}">${esc(u.nome || 'Sem nome')}</option>`).join('');
+  if (atual && lista.some(u => u.uid === atual)) sel.value = atual;
+}
+
+function isUsuarioEscaladoNoPeriodo(periodo, user = currentUser) {
+  if (!periodo || !user || !Array.isArray(periodo.equipe)) return false;
+  const uid = user.uid || '';
+  const email = (user.email || '').toLowerCase().trim();
+  const cpf = perfilUsuario ? String(perfilUsuario.cpf || '').replace(/\D/g, '') : '';
+  const mat = perfilUsuario ? normalizarChave(perfilUsuario.matricula || '') : '';
+  const nome = perfilUsuario ? normalizarChave(perfilUsuario.nome || '') : '';
+
+  return periodo.equipe.some(m => {
+    if (!m) return false;
+    if (m.uid && uid && m.uid === uid) return true;
+    if (m.email && email && String(m.email).toLowerCase().trim() === email) return true;
+    if (m.cpf && cpf && String(m.cpf).replace(/\D/g, '') === cpf) return true;
+    if (m.matricula && mat && normalizarChave(m.matricula) === mat) return true;
+    if (!m.uid && !m.email && nome && normalizarChave(m.nome) === nome) return true;
+    return false;
+  });
+}
+
+function getPermissaoPeriodo(periodo, opId = null) {
+  if (!periodo || !currentUser) {
+    return { podeEditar: false, motivo: 'Sessão inválida.' };
+  }
+  if (isEmpresaUser()) {
+    return { podeEditar: false, motivo: 'Acesso exclusivo de visualização (Empresa).' };
+  }
+  if (isAdminUser(currentUser)) {
+    return { podeEditar: true, motivo: 'Administrador' };
+  }
+
+  const targetOpId = opId || periodo.operacao_id;
+  const periodosOp = statePeriodos.filter(p => p.operacao_id === targetOpId);
+  const periodoVigente = periodosOp.find(p => isPeriodoCorrente(p)) || null;
+  const escaladoNoVigente = Boolean(periodoVigente && isUsuarioEscaladoNoPeriodo(periodoVigente));
+
+  // Escalado no período vigente: opera no vigente e pode corrigir períodos anteriores
+  if (escaladoNoVigente) {
+    if (periodo.id === periodoVigente.id) {
+      return { podeEditar: true, motivo: 'Escalado no período vigente' };
+    }
+    if (String(periodo.inicio || '') < String(periodoVigente.inicio || '')) {
+      return { podeEditar: true, motivo: 'Escalado no período vigente (correção de turno anterior)' };
+    }
+    return { podeEditar: false, motivo: 'Período futuro: lançamento e edição bloqueados.' };
+  }
+
+  // Escalado de período anterior: pode editar apenas o próprio período (nunca futuros)
+  if (isUsuarioEscaladoNoPeriodo(periodo)) {
+    if (isPeriodoFuturo(periodo)) {
+      return { podeEditar: false, motivo: 'Período futuro: aguarde o início do seu turno.' };
+    }
+    return { podeEditar: true, motivo: 'Escalado neste período' };
+  }
+
+  return {
+    podeEditar: false,
+    motivo: 'Apenas administradores, a equipe escalada neste período ou a equipe do período vigente podem capturar, lançar ou editar.'
+  };
+}
+
+function podeEditarPeriodoAtivo() {
+  return getPermissaoPeriodo(periodoAtivo, operacaoAtiva ? operacaoAtiva.id : null).podeEditar;
+}
+
+function exigirPermissaoEdicaoPeriodo() {
+  const perm = getPermissaoPeriodo(periodoAtivo, operacaoAtiva ? operacaoAtiva.id : null);
+  if (!perm.podeEditar) {
+    toast('Modo Somente Leitura: ' + perm.motivo, 'error');
+    return false;
+  }
+  return true;
+}
+
+function aplicarPermissoesPeriodoUI() {
+  if (!periodoAtivo) return;
+  const perm = getPermissaoPeriodo(periodoAtivo, operacaoAtiva ? operacaoAtiva.id : null);
+  const pode = perm.podeEditar;
+
+  const bannerRO = document.getElementById('bannerSomenteLeituraPeriodo');
+  const msgRO = document.getElementById('bannerSomenteLeituraMsg');
+  if (bannerRO) bannerRO.classList.toggle('hidden', pode);
+  if (msgRO) msgRO.textContent = perm.motivo;
+
+  const bannerAnt = document.getElementById('bannerPeriodoAnterior');
+  if (bannerAnt && !pode) bannerAnt.classList.add('hidden');
+
+  ['btnCriarTernos', 'btnSyncPoseidon', 'btnManualConf', 'btnEnviarEEncerrarPeriodo', 'cardFormParalisacao'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', !pode);
+  });
+
+  if (!pode) {
+    const btnMassa = document.getElementById('btnEdicaoMassa');
+    const btnExcMassa = document.getElementById('btnExcluirMassa');
+    if (btnMassa) btnMassa.classList.add('hidden');
+    if (btnExcMassa) btnExcMassa.classList.add('hidden');
+  }
+}
+
 function renderListaEquipeDraft() {
   const box = document.getElementById('listaEquipeDraft');
   const lbl = document.getElementById('lblQtdEquipeDraft');
@@ -4960,14 +5341,27 @@ function renderListaEquipeDraft() {
 
 async function adicionarMembroEquipeDraft() {
   const funcao = await ensureComboSaved('perEqFuncao');
-  const nome = await ensureComboSaved('perEqAssociado');
-  if (!funcao || !nome) { toast('Informe função e conferente.', 'error'); return; }
-  if (equipePeriodoDraft.some(m => normalizarChave(m.funcao) === funcao && normalizarChave(m.nome) === nome)) {
+  const selEl = document.getElementById('perEqAssociado');
+  const uidSel = selEl ? selEl.value : '';
+  const usuario = getConferentesElegiveisEscala().find(u => u.uid === uidSel);
+
+  if (!funcao || !usuario) {
+    toast('Selecione a função e um conferente aprovado na lista.', 'error');
+    return;
+  }
+  if (equipePeriodoDraft.some(m => normalizarChave(m.funcao) === funcao && ((m.uid && m.uid === usuario.uid) || normalizarChave(m.nome) === normalizarChave(usuario.nome)))) {
     toast('Conferente já escalado nessa função.', 'info');
     return;
   }
-  equipePeriodoDraft.push({ funcao, nome });
-  setComboVal('perEqAssociado', '');
+  equipePeriodoDraft.push({
+    funcao,
+    nome: usuario.nome,
+    uid: usuario.uid,
+    email: (usuario.email || '').toLowerCase().trim(),
+    cpf: usuario.cpf || '',
+    matricula: usuario.matricula || ''
+  });
+  if (selEl) selEl.value = '';
   renderListaEquipeDraft();
 }
 
@@ -4988,7 +5382,9 @@ function abrirModalPeriodo(operacaoId) {
 
   equipePeriodoDraft = [];
   setComboVal('perEqFuncao', '');
-  setComboVal('perEqAssociado', '');
+  renderSelectConferentesEscala();
+  const selEqNew = document.getElementById('perEqAssociado');
+  if (selEqNew) selEqNew.value = '';
   renderListaEquipeDraft();
   abrirModal('modalPeriodo');
 }
@@ -5008,7 +5404,9 @@ function abrirModalEditarPeriodoPorId(periodoId) {
 
   equipePeriodoDraft = Array.isArray(p.equipe) ? p.equipe.map(m => ({ ...m })) : [];
   setComboVal('perEqFuncao', '');
-  setComboVal('perEqAssociado', '');
+  renderSelectConferentesEscala();
+  const selEqEd = document.getElementById('perEqAssociado');
+  if (selEqEd) selEqEd.value = '';
   renderListaEquipeDraft();
   abrirModal('modalPeriodo');
 }
@@ -5136,6 +5534,7 @@ function atualizarCabecalhoPeriodoAtivo() {
 
   document.getElementById('confSubtituloPeriodo').textContent = operacaoAtiva.empresa || '';
   atualizarUIModoAutomatico();
+  aplicarPermissoesPeriodoUI();
 }
 
 // --- MÚLTIPLOS TERNOS CONFIGURADOS NO PERÍODO ---
@@ -5248,6 +5647,7 @@ function renderTernosConfig() {
     return;
   }
 
+  const podeEditar = podeEditarPeriodoAtivo();
   box.classList.remove('hidden');
   box.innerHTML = lista.map((t, idx) => {
     const info = analisarVariacaoTerno(t, lista);
@@ -5267,8 +5667,8 @@ function renderTernosConfig() {
                 ? `<button type="button" class="btn-placas-terno is-demais" title="Este terno recebe todas as demais placas não listadas nos outros ternos" onclick="abrirModalPlacasTerno(${idx})">📋 Demais placas</button>`
                 : `<button type="button" class="btn-placas-terno ${(Array.isArray(t.placas) && t.placas.length > 0) ? 'has-placas' : ''}" title="Colar ou editar lista de placas deste terno" onclick="abrirModalPlacasTerno(${idx})">📋 Placas (${Array.isArray(t.placas) ? t.placas.length : 0})</button>`)
             : ''}
-          <button type="button" class="btn btn-xs btn-outline" title="Editar terno" onclick="abrirModalEditarTerno(${idx})">✏️</button>
-          <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>
+          ${podeEditar ? `<button type="button" class="btn btn-xs btn-outline" title="Editar terno" onclick="abrirModalEditarTerno(${idx})">✏️</button>
+          <button type="button" class="btn btn-xs btn-soft-danger" title="Remover terno" onclick="removerTernoConfig(${idx})">✕</button>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -5297,7 +5697,7 @@ function limparCamposCriarTerno() {
 }
 
 function abrirModalCriarTerno() {
-  if (!periodoAtivo) return;
+  if (!periodoAtivo || !exigirPermissaoEdicaoPeriodo()) return;
   limparCamposCriarTerno();
   const isCoque = getModalidadeOp(operacaoAtiva) === 'coque';
   const wrapPG = document.getElementById('wrapDefPesoGrabada');
@@ -5333,7 +5733,7 @@ function atualizarPreviaCriarTerno() {
 }
 
 async function criarTernoConfig() {
-  if (!periodoAtivo) return false;
+  if (!periodoAtivo || !exigirPermissaoEdicaoPeriodo()) return false;
   const terno = await ensureComboSaved('defTerno');
   const porao = await ensureComboSaved('defPorao');
   const deck = await ensureComboSaved('defDeck');
@@ -5404,7 +5804,7 @@ document.getElementById('formCriarTerno').addEventListener('submit', async (e) =
 });
 
 async function removerTernoConfig(idx) {
-  if (!periodoAtivo) return;
+  if (!periodoAtivo || !exigirPermissaoEdicaoPeriodo()) return;
   const atual = getTernosConfigAtivo().map(t => ({ ...t }));
   atual.splice(idx, 1);
   await db.collection(COL.PERIODOS).doc(periodoAtivo.id).update({
@@ -5421,7 +5821,7 @@ async function removerTernoConfig(idx) {
 }
 
 function abrirModalEditarTerno(idx) {
-  if (!periodoAtivo) return;
+  if (!periodoAtivo || !exigirPermissaoEdicaoPeriodo()) return;
   const lista = getTernosConfigAtivo();
   const t = lista[idx];
   if (!t) return;
@@ -6467,6 +6867,8 @@ function atualizarStatusBoxPesagens() {
 
 async function capturarPoseidon(silencioso = false) {
   if (!periodoAtivo || !operacaoAtiva) return false;
+  if (!silencioso && !exigirPermissaoEdicaoPeriodo()) return false;
+  if (silencioso && !podeEditarPeriodoAtivo()) return false;
   const statusBox = document.getElementById('poseidonStatusBox');
   const btn = document.getElementById('btnSyncPoseidon');
   const dataInicioBR = isoToPoseidonBR(periodoAtivo.inicio);
@@ -6555,8 +6957,11 @@ function renderTabelaPoseidon() {
     const jaFoi = conferidosSet.has(tk);
     const pesos = extrairPesosPoseidon(r);
 
+    const podeEditar = podeEditarPeriodoAtivo();
     let acaoHtml = `<span style="color:#94a3b8;font-size:12px;">Conferido</span>`;
-    if (!jaFoi) {
+    if (!jaFoi && !podeEditar) {
+      acaoHtml = `<span style="color:#94a3b8;font-size:11px;">🔒 Leitura</span>`;
+    } else if (!jaFoi) {
       if (ternosCfg.length > 0) {
         acaoHtml = `<div class="flex-gap" style="gap:5px;">` +
           ternosCfg.map((t, idx) => {
@@ -6576,7 +6981,7 @@ function renderTabelaPoseidon() {
 
     return `
       <tr class="${jaFoi ? 'row-conferida' : ''}">
-        <td>${jaFoi ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotoesLotePoseidon()" />`}</td>
+        <td>${(jaFoi || !podeEditar) ? '' : `<input type="checkbox" class="chk-poseidon" value="${esc(tk)}" onchange="atualizarBotoesLotePoseidon()" />`}</td>
         <td>${acaoHtml}</td>
         <td>${jaFoi ? '<span class="badge badge-green">Conferido</span>' : '<span class="badge badge-amber">Pendente</span>'}${r._is_externo ? ` <span class="badge-armazem-ext">🏭 ${esc(r._fonte)}</span>` : ''}</td>
         <td><strong>${esc(tk)}</strong></td>
@@ -6741,6 +7146,7 @@ function renderPainelCoqueGrabadas() {
     return;
   }
 
+  const podeEditar = podeEditarPeriodoAtivo();
   box.innerHTML = `<div class="grab-grid">` + ternosCfg.map((t, idx) => {
     const vars = getCssVarsTerno(t.terno);
     const labelT = formatarLabelTerno(t, ternosCfg, false);
@@ -6756,10 +7162,10 @@ function renderPainelCoqueGrabadas() {
           <span class="grab-slot-lbl">${esc(f.label)}</span>
           <div class="grab-slot-ctrl">
             <input type="number" min="0" step="1" class="grab-slot-input"
-                   value="${val}"
+                   value="${val}" ${podeEditar ? '' : 'disabled'}
                    onchange="salvarGrabadaHora('${esc(t.id)}', '${esc(f.key)}', this.value)" />
-            <button type="button" class="btn btn-xs btn-outline" title="+1 grabada"
-                    onclick="incrementarGrabadaHora('${esc(t.id)}', '${esc(f.key)}')">+1</button>
+            ${podeEditar ? `<button type="button" class="btn btn-xs btn-outline" title="+1 grabada"
+                    onclick="incrementarGrabadaHora('${esc(t.id)}', '${esc(f.key)}')">+1</button>` : ''}
           </div>
         </div>`;
     }).join('');
@@ -6776,19 +7182,19 @@ function renderPainelCoqueGrabadas() {
         <div class="grab-slots-grid">${slotsHtml}</div>
         <div class="flex-between" style="padding-top:6px;border-top:1px solid var(--border-light);">
           <span class="subtitle">${pesoEstT > 0 ? `Est.: <strong>${fmtTonDireto(pesoEstT)} t</strong>` : 'Defina peso da grabada no lançamento'}</span>
-          ${renderBotaoTernoHtml(t, ternosCfg, {
+          ${podeEditar ? renderBotaoTernoHtml(t, ternosCfg, {
             sizeClass: 'btn-sm',
             prefixo: '+ Lançar Ticket',
             title: 'Abrir lançamento de ticket puxando o total de grabadas deste terno/porão',
             onClick: `abrirModalLancarTicketCoque(${idx})`
-          })}
+          }) : '<span class="subtitle">🔒 Somente leitura</span>'}
         </div>
       </div>`;
   }).join('') + `</div>`;
 }
 
 async function salvarGrabadaHora(ternoId, faixaKey, novoValor) {
-  if (!periodoAtivo) return;
+  if (!periodoAtivo || !exigirPermissaoEdicaoPeriodo()) return;
   const val = Math.max(0, parseInt(novoValor, 10) || 0);
   const ternosCfg = getTernosConfigAtivo();
   const tCfg = ternosCfg.find(x => x.id === ternoId);
@@ -6818,6 +7224,7 @@ async function incrementarGrabadaHora(ternoId, faixaKey) {
 }
 
 function abrirModalLancarTicketCoque(ternoIdx = -1) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const ternosCfg = getTernosConfigAtivo();
   const tCfg = (ternoIdx >= 0 && ternosCfg[ternoIdx]) ? ternosCfg[ternoIdx] : (ternosCfg[0] || null);
   const totalGrabs = tCfg ? getTotalGrabadasTerno(periodoAtivo, tCfg.id) : 0;
@@ -6854,6 +7261,7 @@ function abrirModalLancarTicketCoque(ternoIdx = -1) {
 }
 
 function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const reg = getRegistrosCapturaCombinados().find(r => String(r.ticket_id).trim() === String(ticketId).trim());
   if (!reg) return;
   const pesos = extrairPesosPoseidon(reg);
@@ -6892,6 +7300,7 @@ function abrirModalConferirTicket(ticketId, ternoIdx = -1) {
 }
 
 function abrirModalManual() {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   if (getModalidadeOp(operacaoAtiva) === 'coque') {
     abrirModalLancarTicketCoque(-1);
     return;
@@ -6927,6 +7336,7 @@ function abrirModalManual() {
 }
 
 function abrirModalEditarConferida(pesId) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const p = statePesagensPeriodo.find(x => x.id === pesId);
   if (!p) return;
   let modEdit = getModalidadePeriodo(operacaoAtiva, periodoAtivo, [p]);
@@ -7006,7 +7416,7 @@ function renderTrocaRapidaTernoModal(pesagem) {
 }
 
 async function trocarPesagemParaTernoRapido(pesId, ternoIdx) {
-  if (!periodoAtivo || !operacaoAtiva) return;
+  if (!periodoAtivo || !operacaoAtiva || !exigirPermissaoEdicaoPeriodo()) return;
   const p = statePesagensPeriodo.find(x => x.id === pesId);
   const ternosCfg = getTernosConfigAtivo();
   const tCfg = ternosCfg[ternoIdx];
@@ -7038,7 +7448,7 @@ async function trocarPesagemParaTernoRapido(pesId, ternoIdx) {
 
 document.getElementById('formPesagem').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!periodoAtivo || !operacaoAtiva) return;
+  if (!periodoAtivo || !operacaoAtiva || !exigirPermissaoEdicaoPeriodo()) return;
   const editId = document.getElementById('pesEditId').value;
   const ticket = document.getElementById('pesTicket').value.trim();
 
@@ -7131,6 +7541,7 @@ document.getElementById('formPesagem').addEventListener('submit', async (e) => {
 });
 
 async function confirmarSelecionadosPoseidon(ternoIdx = 0) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const selecionados = [...document.querySelectorAll('.chk-poseidon:checked')].map(c => c.value);
   if (selecionados.length === 0) return;
 
@@ -7206,12 +7617,13 @@ function renderTabelaConferidas() {
     return;
   }
 
+  const podeEditar = podeEditarPeriodoAtivo();
   tbody.innerHTML = filtradas.map(p => {
     const ent = parsePesoKg(p.peso_entrada);
     const sai = parsePesoKg(p.peso_saida);
     return `
       <tr>
-        <td><input type="checkbox" class="chk-conf" value="${p.id}" onchange="atualizarBotoesMassaConf()" /></td>
+        <td>${podeEditar ? `<input type="checkbox" class="chk-conf" value="${p.id}" onchange="atualizarBotoesMassaConf()" />` : ''}</td>
         <td><strong>${esc(p.ticket)}</strong></td>
         <td><strong>${esc(p.placa)}</strong></td>
         <td>${esc(p.data_hora || '—')}</td>
@@ -7225,8 +7637,8 @@ function renderTabelaConferidas() {
         <td>${esc(p.origem_destino || '—')}</td>
         <td>${esc(p.observacao || '')}</td>
         <td>
-          <button class="btn btn-sm btn-outline" onclick="abrirModalEditarConferida('${p.id}')">✏️</button>
-          <button class="btn btn-sm btn-soft-danger" onclick="excluirPesagemUnica('${p.id}')">🗑️</button>
+          ${podeEditar ? `<button class="btn btn-sm btn-outline" onclick="abrirModalEditarConferida('${p.id}')">✏️</button>
+          <button class="btn btn-sm btn-soft-danger" onclick="excluirPesagemUnica('${p.id}')">🗑️</button>` : '<span style="color:#94a3b8;font-size:11px;">🔒</span>'}
         </td>
       </tr>`;
   }).join('');
@@ -7254,6 +7666,7 @@ function encontrarExtTicketIdPorPesagem(p) {
 }
 
 async function excluirPesagemUnica(id) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   if (!confirm('Remover esta pesagem conferida?')) return;
   const p = statePesagensPeriodo.find(x => x.id === id);
   const extId = encontrarExtTicketIdPorPesagem(p);
@@ -7270,6 +7683,7 @@ async function excluirPesagemUnica(id) {
 }
 
 async function excluirSelecionadosConf() {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0 || !confirm(`Confirma excluir ${ids.length} pesagem(ns)?`)) return;
   const batch = db.batch();
@@ -7291,6 +7705,7 @@ async function excluirSelecionadosConf() {
 }
 
 function abrirModalEdicaoMassa() {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0) return;
   ['massaTerno', 'massaPorao', 'massaDeck', 'massaEquipamento', 'massaOrigemDestino', 'massaNota', 'massaLote'].forEach(k => setComboVal(k, ''));
@@ -7356,7 +7771,7 @@ function renderTrocaRapidaTernoMassa(ids) {
 }
 
 async function trocarPesagensMassaParaTernoRapido(ternoIdx) {
-  if (!periodoAtivo || !operacaoAtiva) return;
+  if (!periodoAtivo || !operacaoAtiva || !exigirPermissaoEdicaoPeriodo()) return;
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   const ternosCfg = getTernosConfigAtivo();
   const tCfg = ternosCfg[ternoIdx];
@@ -7418,6 +7833,7 @@ async function trocarPesagensMassaParaTernoRapido(ternoIdx) {
 
 document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const ids = [...document.querySelectorAll('.chk-conf:checked')].map(c => c.value);
   if (ids.length === 0) return;
   const updates = {};
@@ -7467,6 +7883,7 @@ document.getElementById('formEdicaoMassa').addEventListener('submit', async (e) 
 // 10. PARALISAÇÕES & RESUMO RÁPIDO
 // ============================================================================
 function editarParalisacao(id) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   const p = stateParalisacoesPeriodo.find(x => x.id === id);
   if (!p) return;
   document.getElementById('parEditId').value = p.id;
@@ -7492,7 +7909,7 @@ function cancelarEdicaoParalisacao() {
 
 document.getElementById('formParalisacao').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!periodoAtivo || !operacaoAtiva) return;
+  if (!periodoAtivo || !operacaoAtiva || !exigirPermissaoEdicaoPeriodo()) return;
   const editId = document.getElementById('parEditId').value;
   const ini = document.getElementById('parInicio').value;
   const fim = document.getElementById('parFim').value;
@@ -7525,6 +7942,7 @@ function renderTabelaParalisacoes() {
     tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px;">Nenhuma paralisação registrada neste turno.</td></tr>`;
     return;
   }
+  const podeEditar = podeEditarPeriodoAtivo();
   tbody.innerHTML = stateParalisacoesPeriodo.map(p => `
     <tr>
       <td>${fmtDataHoraBR(p.inicio)}</td>
@@ -7535,13 +7953,14 @@ function renderTabelaParalisacoes() {
       <td>${esc(p.terno || '—')}</td>
       <td>${esc(p.observacao || '')}</td>
       <td>
-        <button class="btn btn-sm btn-outline" onclick="editarParalisacao('${p.id}')">✏️</button>
-        <button class="btn btn-sm btn-soft-danger" onclick="excluirParalisacao('${p.id}')">🗑️</button>
+        ${podeEditar ? `<button class="btn btn-sm btn-outline" onclick="editarParalisacao('${p.id}')">✏️</button>
+        <button class="btn btn-sm btn-soft-danger" onclick="excluirParalisacao('${p.id}')">🗑️</button>` : '<span style="color:#94a3b8;font-size:11px;">🔒</span>'}
       </td>
     </tr>`).join('');
 }
 
 async function excluirParalisacao(id) {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   if (!confirm('Excluir esta paralisação?')) return;
   await db.collection(COL.PARALISACOES).doc(id).delete();
   toast('Paralisação excluída.', 'success');
@@ -8823,6 +9242,7 @@ function abrirModalEnviarRelatorios() {
 }
 
 function abrirModalEnviarEEncerrarPeriodo() {
+  if (!exigirPermissaoEdicaoPeriodo()) return;
   if (!operacaoAtiva || !periodoAtivo) {
     toast('Abra uma operação e período antes de enviar e encerrar.', 'error');
     return;
@@ -9193,6 +9613,7 @@ async function carregarAcessosAdmin(mostrarToast = false) {
     stateAcessosAdmin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     acessosAdminCarregados = true;
     await carregarEmpresasAdmin();
+    renderTabelaUsuariosAdmin();
     renderPainelAdmin();
     if (mostrarToast) toast('Acessos atualizados!', 'success');
   } catch (err) {
@@ -9343,7 +9764,7 @@ function getAcessosAdminFiltrados() {
 
   return stateAcessosAdmin.filter(r => {
     const em = (r.email || '').toLowerCase();
-    if (ocultarAdmin && ADMIN_EMAILS.includes(em)) return false;
+    if (ocultarAdmin && isAdminEmail(em)) return false;
     if (usr && em !== usr) return false;
     if (corteMs > 0) {
       const tMs = new Date(r.login_em || r.ultimo_ping_em || 0).getTime();
@@ -9682,7 +10103,7 @@ function renderPainelAdmin() {
     const cur = selUsr.value;
     const emailsUnicos = [...new Set(stateAcessosAdmin.map(r => (r.email || '').toLowerCase()).filter(Boolean))].sort();
     selUsr.innerHTML = `<option value="">Todos os usuários (${emailsUnicos.length})</option>` +
-      emailsUnicos.map(em => `<option value="${esc(em)}">${esc(em)}${ADMIN_EMAILS.includes(em) ? ' (Admin)' : ''}</option>`).join('');
+      emailsUnicos.map(em => `<option value="${esc(em)}">${esc(em)}${isAdminEmail(em) ? ' (Admin)' : ''}</option>`).join('');
     selUsr.value = cur;
   }
 
@@ -10428,6 +10849,91 @@ async function renderConsolidadoEmpresa() {
   }
 }
 
+
+// ============================================================================
+// 17B. APROVAÇÃO DE USUÁRIOS & ADMINISTRADORES (COLEÇÃO `users` UNIFICADA)
+// ============================================================================
+function renderTabelaUsuariosAdmin() {
+  const tbody = document.getElementById('tbodyAdminUsers');
+  const badge = document.getElementById('adminUsersPendentesBadge');
+  if (!tbody) return;
+
+  const ordenados = [...stateUsersSistema].sort((a, b) => {
+    const pa = a.status === 'PENDENTE' ? 0 : (a.status === 'APROVADO' ? 1 : 2);
+    const pb = b.status === 'PENDENTE' ? 0 : (b.status === 'APROVADO' ? 1 : 2);
+    return (pa - pb) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+  });
+
+  const qtdPend = ordenados.filter(u => u.status === 'PENDENTE').length;
+  if (badge) {
+    badge.textContent = `${qtdPend} pendente(s)`;
+    badge.className = qtdPend > 0 ? 'badge badge-amber' : 'badge badge-green';
+  }
+
+  if (ordenados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhum usuário cadastrado ainda.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = ordenados.map(u => {
+    const isSelf = currentUser && u.uid === currentUser.uid;
+    const st = u.status || 'PENDENTE';
+    const stBadge = st === 'APROVADO'
+      ? '<span class="badge badge-green">APROVADO</span>'
+      : (st === 'BLOQUEADO' ? '<span class="badge badge-red">BLOQUEADO</span>' : '<span class="badge badge-amber">PENDENTE</span>');
+
+    return `
+      <tr>
+        <td>
+          <strong>${esc(u.nome || '—')}</strong>${isSelf ? ' <span class="badge badge-blue">Você</span>' : ''}
+          <div class="subtitle">${esc(u.email || '')}</div>
+        </td>
+        <td>
+          <div>${esc(u.cpf || '—')}</div>
+          <div class="subtitle">Mat: ${esc(u.matricula || '—')}</div>
+        </td>
+        <td>${esc(u.celular || '—')}</td>
+        <td>
+          <select ${isSelf ? 'disabled' : ''} onchange="atualizarUsuarioSistemaAdmin('${esc(u.uid)}', { funcao: this.value })" style="min-width:155px;padding:5px 8px;font-size:12px;font-weight:700;">
+            <option value="CONFERENTE" ${u.funcao === 'CONFERENTE' ? 'selected' : ''}>Conferente</option>
+            <option value="GATE" ${u.funcao === 'GATE' ? 'selected' : ''}>Gate</option>
+            <option value="TERMINAL" ${u.funcao === 'TERMINAL' ? 'selected' : ''}>Terminal</option>
+            <option value="AUXILIAR_CAIS" ${u.funcao === 'AUXILIAR_CAIS' ? 'selected' : ''}>Auxiliar de Cais</option>
+            <option value="SUPERVISOR" ${u.funcao === 'SUPERVISOR' ? 'selected' : ''}>Supervisor</option>
+            <option value="OUTROS" ${u.funcao === 'OUTROS' ? 'selected' : ''}>Outros (Leitura)</option>
+            <option value="ADMIN" ${u.funcao === 'ADMIN' ? 'selected' : ''}>🛡️ Administrador</option>
+          </select>
+          ${u.funcao === 'OUTROS' && u.funcaoCustom ? `<div class="subtitle" style="margin-top:2px;">${esc(u.funcaoCustom)}</div>` : ''}
+        </td>
+        <td>${stBadge}</td>
+        <td>
+          <div class="flex-gap" style="gap:5px;flex-wrap:nowrap;">
+            ${!isSelf && st !== 'APROVADO'
+              ? `<button type="button" class="btn btn-xs btn-success" onclick="atualizarUsuarioSistemaAdmin('${esc(u.uid)}', { status: 'APROVADO' })">✅ Aprovar</button>`
+              : ''}
+            ${!isSelf && st !== 'BLOQUEADO'
+              ? `<button type="button" class="btn btn-xs btn-warning" onclick="atualizarUsuarioSistemaAdmin('${esc(u.uid)}', { status: 'BLOQUEADO' })">🚫 Bloquear</button>`
+              : ''}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function atualizarUsuarioSistemaAdmin(uid, payload) {
+  if (!isAdminUser(currentUser)) return;
+  if (currentUser && uid === currentUser.uid) {
+    toast('Você não pode alterar seu próprio status ou função de administrador.', 'error');
+    renderTabelaUsuariosAdmin();
+    return;
+  }
+  try {
+    await db.collection(COL.USERS).doc(uid).update(payload);
+    toast('Usuário atualizado com sucesso!', 'success');
+  } catch (err) {
+    toast('Erro ao atualizar usuário: ' + (err.message || err), 'error');
+  }
+}
 
 // ============================================================================
 // 18. APROVAÇÃO DE USUÁRIOS DE EMPRESAS (PAINEL ADMIN)
