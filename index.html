@@ -2736,29 +2736,35 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div>
-            <span class="card-title">🏢 Aprovação de Acessos — Empresas</span>
-            <div class="subtitle">Libere, ajuste o nome exato da operadora ou bloqueie contas cadastradas por empresas (acesso exclusivo à Aba 6).</div>
+        <div class="card-header" onclick="toggleCardAdminEmpresas()" style="cursor:pointer; user-select:none; margin-bottom:0; padding-bottom:0; border-bottom:none;" id="hdrAdminEmpresas">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="setaAdminEmpresas" style="display:inline-block; font-size:14px; transition:transform 0.2s; color:var(--dark);">▶</span>
+            <div>
+              <span class="card-title">🏢 Aprovação de Acessos — Empresas</span>
+              <div class="subtitle">Clique para expandir/recolher • <span id="adminEmpTotalResumo">0 cadastrada(s)</span></div>
+            </div>
           </div>
           <span class="badge badge-amber" id="adminEmpPendentesBadge">0 pendente(s)</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Empresa / Operador (vínculo)</th>
-                <th>Usuário</th>
-                <th>Celular</th>
-                <th>Status</th>
-                <th>Cadastro</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyAdminEmpresas">
-              <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando cadastros de empresas...</td></tr>
-            </tbody>
-          </table>
+
+        <div id="bodyAdminEmpresas" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-light);">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empresa / Operador (vínculo)</th>
+                  <th>Usuário</th>
+                  <th>Celular</th>
+                  <th>Status</th>
+                  <th>Cadastro</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdminEmpresas">
+                <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando cadastros de empresas...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -11080,6 +11086,15 @@ async function carregarEmpresasAdmin() {
   }
 }
 
+function toggleCardAdminEmpresas(forcarAbrir = null) {
+  const body = document.getElementById('bodyAdminEmpresas');
+  const seta = document.getElementById('setaAdminEmpresas');
+  if (!body || !seta) return;
+  const abrir = forcarAbrir !== null ? forcarAbrir : body.classList.contains('hidden');
+  body.classList.toggle('hidden', !abrir);
+  seta.style.transform = abrir ? 'rotate(90deg)' : 'rotate(0deg)';
+}
+
 function renderTabelaEmpresasAdmin() {
   const tbody = document.getElementById('tbodyAdminEmpresas');
   const badge = document.getElementById('adminEmpPendentesBadge');
@@ -11089,6 +11104,9 @@ function renderTabelaEmpresasAdmin() {
     badge.textContent = `${qtdPend} pendente(s)`;
     badge.className = qtdPend > 0 ? 'badge badge-amber' : 'badge badge-green';
   }
+  const elResumo = document.getElementById('adminEmpTotalResumo');
+  if (elResumo) elResumo.textContent = `${stateEmpresasAdmin.length} cadastrada(s)`;
+  if (qtdPend > 0) toggleCardAdminEmpresas(true);
   if (stateEmpresasAdmin.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhuma empresa cadastrada ainda.</td></tr>';
     return;
