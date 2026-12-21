@@ -889,8 +889,7 @@ function normalizarPesoParaKg(numStr, unidade = '') {
 }
 
 function extrairDadosTicketTexto(raw) {
-  const txt = String(raw || '').replace(/
-/g, '');
+  const txt = String(raw || '').replace(/\r/g, '');
   const res = { ticket_id: '', placa: '', entrada: '', saida: '', peso_entrada: 0, peso_saida: 0, peso_liquido: 0 };
 
   // Ticket / Movimento (A11 - MGRANEIS usa "Movimento:")
@@ -902,13 +901,13 @@ function extrairDadosTicketTexto(raw) {
   if (mPlacaRot) {
     res.placa = mPlacaRot[1].replace(/[-\s]/g, '').toUpperCase();
   } else {
-    const mPlacaAny = txt.match(/ ([A-Z]{3}[0-9][A-Z0-9][0-9]{2}) /);
+    const mPlacaAny = txt.match(/\b([A-Z]{3}[0-9][A-Z0-9][0-9]{2})\b/);
     if (mPlacaAny) res.placa = mPlacaAny[1].toUpperCase();
   }
 
   // Regex flexível para capturar peso + data/hora opcional na mesma linha
   const rxPeso = (rotulos) => new RegExp(
-    `(?:${rotulos})\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?(?:\s*[-–—]?\s*(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?))?`,
+    '(?:' + rotulos + ')\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?(?:\s*[-–—]?\s*(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?))?',
     'i'
   );
 
@@ -972,7 +971,6 @@ function extrairDadosTicketTexto(raw) {
   }
   return res;
 }
-
 function recalcularLiquido() {
   const ent = Number(document.getElementById('tkPesoEntrada').value) || 0;
   const sai = Number(document.getElementById('tkPesoSaida').value) || 0;
