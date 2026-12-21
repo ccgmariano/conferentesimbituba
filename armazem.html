@@ -292,7 +292,6 @@
         <select id="cadArmazemSel" required onchange="toggleOutroArmazem()">
           <option value="TERFER">TERFER (Fertisanta)</option>
           <option value="SANRY">SANRY (Redex)</option>
-          <option value="A11">A11 (MGRANEIS)</option>
           <option value="OUTRO">Outro Terminal...</option>
         </select>
       </div>
@@ -346,7 +345,6 @@
         <select id="adminArmazemSelect" style="width:auto;padding:5px 8px;font-size:12px;font-weight:700;" onchange="trocarArmazemAdmin(this.value)">
           <option value="TERFER">TERFER</option>
           <option value="SANRY">SANRY</option>
-          <option value="A11">A11</option>
         </select>
       </div>
       <a href="index.html" id="btnVoltarConfTop" class="btn-sair hidden" style="text-decoration:none;">← Conferentes</a>
@@ -373,7 +371,7 @@
           <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
             <div class="dropzone-icon">📋</div>
             <div class="dropzone-title">Clique para escolher imagem ou pressione Ctrl+V</div>
-            <div class="dropzone-sub">Suporta prints de tela e fotos dos tickets TERFER, SANRY e A11</div>
+            <div class="dropzone-sub">Suporta prints de tela e fotos dos tickets TERFER e SANRY</div>
             <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="processarArquivoImagem(this.files[0])" />
             <img id="previewImg" class="preview-img hidden" alt="Prévia local do ticket" />
           </div>
@@ -399,8 +397,8 @@
 
           <div class="form-grid">
             <div class="form-group">
-              <label for="tkNumero">Nº Ticket / Movimento *</label>
-              <input type="text" id="tkNumero" required placeholder="Ex: 393028 ou 158522" />
+              <label for="tkNumero">Nº Ticket *</label>
+              <input type="text" id="tkNumero" required placeholder="Ex: 393028" />
             </div>
             <div class="form-group">
               <label for="tkPlaca">Placa *</label>
@@ -421,11 +419,11 @@
 
           <div class="form-grid">
             <div class="form-group">
-              <label for="tkPesoEntrada">Peso Entrada / Bruto (kg)</label>
+              <label for="tkPesoEntrada">Peso Entrada (kg)</label>
               <input type="number" step="1" id="tkPesoEntrada" placeholder="Ex: 14460" oninput="recalcularLiquido()" />
             </div>
             <div class="form-group">
-              <label for="tkPesoSaida">Peso Saída / Tara (kg)</label>
+              <label for="tkPesoSaida">Peso Saída (kg)</label>
               <input type="number" step="1" id="tkPesoSaida" placeholder="Ex: 38590" oninput="recalcularLiquido()" />
             </div>
             <div class="form-group">
@@ -892,63 +890,30 @@ function extrairDadosTicketTexto(raw) {
   const txt = String(raw || '').replace(/\r/g, '');
   const res = { ticket_id: '', placa: '', entrada: '', saida: '', peso_entrada: 0, peso_saida: 0, peso_liquido: 0 };
 
-  // Ticket / Movimento (A11 - MGRANEIS usa "Movimento:")
-  const mTk = txt.match(/(?:T[IÍ]QUETE|TICKET|IQUETE|MOVIMENTO)\s*[:;.]?\s*(\d{4,9})/i);
+  const mTk = txt.match(/(?:T[IÍ]QUETE|TICKET|IQUETE)\s*[:;.]?\s*(\d{4,9})/i);
   if (mTk) res.ticket_id = mTk[1];
 
-  // Placa (trata também leitura de "I" no lugar de "1" em placas antigas/Mercosul)
-  const mPlacaRot = txt.match(/(?:PLACA(?:\s*VE[IÍ]CULO)?|CA)\s*[:;.]?\s*([A-Z]{3}[-\s]?[0-9I][A-Z0-9][0-9I]{2})/i);
-  if (mPlacaRot) {
-    res.placa = mPlacaRot[1].replace(/[-\s]/g, '').toUpperCase();
-  } else {
+  const mPlacaRot = txt.match(/(?:PLACA(?:\s*VE[IÍ]CULO)?|CA)\s*[:;.]?\s*([A-Z]{3}[-\s]?[0-9][A-Z0-9][0-9]{2})/i);
+  if (mPlacaRot) res.placa = mPlacaRot[1].replace(/[-\s]/g, '').toUpperCase();
+  else {
     const mPlacaAny = txt.match(/\b([A-Z]{3}[0-9][A-Z0-9][0-9]{2})\b/);
     if (mPlacaAny) res.placa = mPlacaAny[1].toUpperCase();
   }
 
-  // Regex flexível para capturar peso + data/hora opcional na mesma linha
-  const rxPeso = (rotulos) => new RegExp(
-    '(?:' + rotulos + ')\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?(?:\s*[-–—]?\s*(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?))?',
-    'i'
-  );
-
-  const mEnt = txt.match(rxPeso('P\.?\s*ENTRADA|PESO\s*(?:DE\s*)?ENTRADA|NTRADA'));
-  const mSai = txt.match(rxPeso('P\.?\s*SA[IÍ]DA|PESO\s*(?:DE\s*)?SA[IÍ]DA|AIDA'));
-  const mBru = txt.match(rxPeso('PESO\s*BRUTO|BRUTO'));
-  const mTar = txt.match(rxPeso('PESO\s*TARA|TARA'));
-  const mLiq = txt.match(rxPeso('PESO\s*L[IÍ]QUIDO|L[IÍ]QUIDO|UIDO'));
-
-  if (mLiq) res.peso_liquido = normalizarPesoParaKg(mLiq[1], mLiq[2]);
-
-  if (mEnt || mSai) {
-    if (mEnt) {
-      res.peso_entrada = normalizarPesoParaKg(mEnt[1], mEnt[2]);
-      if (mEnt[3]) res.entrada = mEnt[3].slice(0, 16);
-    }
-    if (mSai) {
-      res.peso_saida = normalizarPesoParaKg(mSai[1], mSai[2]);
-      if (mSai[3]) res.saida = mSai[3].slice(0, 16);
-    }
-  } else if (mBru || mTar) {
-    const brutoKg = mBru ? normalizarPesoParaKg(mBru[1], mBru[2]) : 0;
-    const taraKg = mTar ? normalizarPesoParaKg(mTar[1], mTar[2]) : 0;
-    const dtBru = mBru && mBru[3] ? mBru[3].slice(0, 16) : '';
-    const dtTar = mTar && mTar[3] ? mTar[3].slice(0, 16) : '';
-
-    const toTs = (dt) => {
-      const m = dt && dt.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
-      return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]).getTime() : 0;
-    };
-
-    // Se ambos têm data/hora, o mais cedo vira Entrada e o mais tarde vira Saída
-    // (ex.: no carregamento, Bruto sai primeiro e Tara volta depois)
-    if (dtBru && dtTar && toTs(dtTar) < toTs(dtBru)) {
-      res.peso_entrada = taraKg;  res.entrada = dtTar;
-      res.peso_saida = brutoKg;   res.saida = dtBru;
-    } else {
-      res.peso_entrada = brutoKg; res.entrada = dtBru;
-      res.peso_saida = taraKg;    res.saida = dtTar;
-    }
+  const mEntLinha = txt.match(/(?:P\.?\s*ENTRADA|PESO\s*ENTRADA|NTRADA)\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?(?:\s+(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?))?/i);
+  if (mEntLinha) {
+    res.peso_entrada = normalizarPesoParaKg(mEntLinha[1], mEntLinha[2]);
+    if (mEntLinha[3]) res.entrada = mEntLinha[3].slice(0, 16);
   }
+
+  const mSaiLinha = txt.match(/(?:P\.?\s*SA[IÍ]DA|PESO\s*SA[IÍ]DA|AIDA)\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?(?:\s+(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?))?/i);
+  if (mSaiLinha) {
+    res.peso_saida = normalizarPesoParaKg(mSaiLinha[1], mSaiLinha[2]);
+    if (mSaiLinha[3]) res.saida = mSaiLinha[3].slice(0, 16);
+  }
+
+  const mLiqLinha = txt.match(/(?:PESO\s*L[IÍ]QUIDO|L[IÍ]QUIDO|UIDO)\s*(?:\(KG\))?\s*[:;.]?\s*([\d.,]+)\s*(ton|kg)?/i);
+  if (mLiqLinha) res.peso_liquido = normalizarPesoParaKg(mLiqLinha[1], mLiqLinha[2]);
 
   if (!res.entrada) {
     const mDE = txt.match(/DATA\s*ENTRADA\s*[:;.]?\s*(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/i);
@@ -971,6 +936,7 @@ function extrairDadosTicketTexto(raw) {
   }
   return res;
 }
+
 function recalcularLiquido() {
   const ent = Number(document.getElementById('tkPesoEntrada').value) || 0;
   const sai = Number(document.getElementById('tkPesoSaida').value) || 0;
