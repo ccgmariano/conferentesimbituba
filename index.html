@@ -2703,29 +2703,35 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div>
-            <span class="card-title">👥 Aprovação de Usuários &amp; Administradores (Coleção Unificada)</span>
-            <div class="subtitle">Aprove cadastros, altere funções ou promova usuários a <strong>Administrador</strong> (compartilhado com Descarga Bags). Conferentes e Admins aprovados entram automaticamente na escala.</div>
+        <div class="card-header" onclick="toggleCardAdminUsers()" style="cursor:pointer; user-select:none; margin-bottom:0; padding-bottom:0; border-bottom:none;" id="hdrAdminUsers">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="setaAdminUsers" style="display:inline-block; font-size:14px; transition:transform 0.2s; color:var(--dark);">▶</span>
+            <div>
+              <span class="card-title">👥 Aprovação de Usuários &amp; Administradores (Coleção Unificada)</span>
+              <div class="subtitle">Clique para expandir/recolher • <span id="adminUsersTotalResumo">0 cadastrado(s)</span></div>
+            </div>
           </div>
           <span class="badge badge-amber" id="adminUsersPendentesBadge">0 pendente(s)</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nome / E-mail</th>
-                <th>CPF / Matrícula</th>
-                <th>Celular</th>
-                <th>Função</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyAdminUsers">
-              <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando usuários cadastrados...</td></tr>
-            </tbody>
-          </table>
+
+        <div id="bodyAdminUsers" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-light);">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome / E-mail</th>
+                  <th>CPF / Matrícula</th>
+                  <th>Celular</th>
+                  <th>Função</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdminUsers">
+                <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Carregando usuários cadastrados...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -10961,6 +10967,15 @@ async function renderConsolidadoEmpresa() {
 // ============================================================================
 // 17B. APROVAÇÃO DE USUÁRIOS & ADMINISTRADORES (COLEÇÃO `users` UNIFICADA)
 // ============================================================================
+function toggleCardAdminUsers(forcarAbrir = null) {
+  const body = document.getElementById('bodyAdminUsers');
+  const seta = document.getElementById('setaAdminUsers');
+  if (!body || !seta) return;
+  const abrir = forcarAbrir !== null ? forcarAbrir : body.classList.contains('hidden');
+  body.classList.toggle('hidden', !abrir);
+  seta.style.transform = abrir ? 'rotate(90deg)' : 'rotate(0deg)';
+}
+
 function renderTabelaUsuariosAdmin() {
   const tbody = document.getElementById('tbodyAdminUsers');
   const badge = document.getElementById('adminUsersPendentesBadge');
@@ -10977,6 +10992,9 @@ function renderTabelaUsuariosAdmin() {
     badge.textContent = `${qtdPend} pendente(s)`;
     badge.className = qtdPend > 0 ? 'badge badge-amber' : 'badge badge-green';
   }
+  const elResumo = document.getElementById('adminUsersTotalResumo');
+  if (elResumo) elResumo.textContent = `${ordenados.length} cadastrado(s)`;
+  if (qtdPend > 0) toggleCardAdminUsers(true);
 
   if (ordenados.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhum usuário cadastrado ainda.</td></tr>';
