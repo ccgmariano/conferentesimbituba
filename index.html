@@ -1576,29 +1576,56 @@
     }
     .op-plan-head {
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
       font-size: 12px;
       color: var(--text-muted);
     }
-    .op-plan-head strong { color: var(--dark); }
-    .op-plan-pct {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
+    .op-plan-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
     }
-    .op-plan-pct.done { color: var(--success-hover); }
-    .op-plan-pct.over { color: var(--warning); }
+    .op-plan-col.right {
+      text-align: right;
+      align-items: flex-end;
+    }
+    .op-plan-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .op-plan-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--dark);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .op-plan-val.done { color: var(--success-hover); }
+    .op-plan-val.over { color: var(--warning); }
     .op-plan-track {
+      position: relative;
       width: 100%;
-      height: 11px;
+      height: 16px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 7px;
+      margin-top: 8px;
+    }
+    .op-plan-track-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--dark);
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.92);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
     }
     .plano-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
     .plano-chip {
@@ -5186,6 +5213,7 @@ function renderOperacoes() {
       return acc + kg;
     }, 0);
     const totalRealTOp = totalRealKgOp / 1000;
+    const saldoTOp = totalPlanoT - totalRealTOp;
     const pctRaw = totalPlanoT > 0 ? (totalRealTOp / totalPlanoT) * 100 : 0;
     const pctBar = Math.min(100, Math.max(0, pctRaw));
     const barClass = totalPlanoT > 0 && pctRaw >= 100 ? (totalRealTOp > totalPlanoT ? 'over' : 'done') : '';
@@ -5241,21 +5269,24 @@ function renderOperacoes() {
                 <span class="badge ${op.tipo_operacao === 'carga' ? 'badge-blue' : 'badge-amber'}">${esc((op.tipo_operacao || '').toUpperCase())}</span>
                 <span class="badge ${isAtiva ? 'badge-green' : 'badge-gray'}">${isAtiva ? 'ATIVA' : 'ENCERRADA'}</span>
               </div>
-              <div class="op-cargo-right">${esc(op.produto)}</div>
+              <div class="op-cargo-right">${esc(op.produto)}${totalPlanoT > 0 ? `: <span style="text-transform:none;">${fmtTonClean(totalPlanoT)} t</span>` : ''}</div>
             </div>
           </div>
 
           <div class="op-plan-progress">
             <div class="op-plan-head">
-              <div>${totalPlanoT > 0 ? `Planejado: <strong>${fmtTonClean(totalPlanoT)} t</strong> (${plano.length} ${plano.length === 1 ? 'porão' : 'porões'})` : `Realizado: <strong>${fmtTonDireto(totalRealTOp)} t</strong>`}</div>
-              <div>
-                ${totalPlanoT > 0
-                  ? `<span>${fmtTonDireto(totalRealTOp)} t</span> • <span class="op-plan-pct ${barClass}">${pctRaw.toFixed(1).replace('.', ',')}%</span>`
-                  : `<span class="op-plan-pct">—</span>`}
+              <div class="op-plan-col">
+                <span class="op-plan-lbl">Realizado:</span>
+                <span class="op-plan-val">${fmtTonDireto(totalRealTOp)} t</span>
+              </div>
+              <div class="op-plan-col right">
+                <span class="op-plan-lbl">Saldo:</span>
+                <span class="op-plan-val ${saldoTOp < 0 && totalPlanoT > 0 ? 'over' : ''}">${totalPlanoT > 0 ? `${fmtTonDireto(saldoTOp)} t` : '—'}</span>
               </div>
             </div>
             <div class="op-plan-track">
               <div class="prog-fill ${barClass}" style="width:${pctBar.toFixed(1)}%;"></div>
+              <div class="op-plan-track-pct">${totalPlanoT > 0 ? `${pctRaw.toFixed(1).replace('.', ',')}%` : '—'}</div>
             </div>
           </div>
 
